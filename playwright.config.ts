@@ -22,6 +22,7 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.TEST_SUPABASE_ANON_KEY!,
       SUPABASE_SERVICE_ROLE_KEY: process.env.TEST_SUPABASE_SERVICE_ROLE_KEY!,
       NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`,
+      NEXT_DIST_DIR: ".next-e2e",
     },
   },
 });
