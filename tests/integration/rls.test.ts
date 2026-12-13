@@ -291,7 +291,7 @@ describe("answers", () => {
   });
 
   it("rejects an option that belongs to a different question", async () => {
-    const attempt = await seedAttempt({ userId: bob.id, templateId, questionId: q.questionId });
+    const attempt = await seedAttempt({ userId: bob.id, templateId: await seedTemplate(q.subjectId), questionId: q.questionId });
     const { error } = await bob.client.from("answers").insert({
       attempt_id: attempt,
       question_id: q.questionId,
@@ -303,7 +303,7 @@ describe("answers", () => {
   it("rejects a late answer after ends_at", async () => {
     const attempt = await seedAttempt({
       userId: bob.id,
-      templateId,
+      templateId: await seedTemplate(q.subjectId),
       questionId: q.questionId,
       endsInMs: -5000,
     });
@@ -331,7 +331,7 @@ describe("answers", () => {
   });
 
   it("ignores a client-supplied answered_at", async () => {
-    const attempt = await seedAttempt({ userId: bob.id, templateId, questionId: q.questionId });
+    const attempt = await seedAttempt({ userId: bob.id, templateId: await seedTemplate(q.subjectId), questionId: q.questionId });
     await bob.client.from("answers").insert({
       attempt_id: attempt,
       question_id: q.questionId,

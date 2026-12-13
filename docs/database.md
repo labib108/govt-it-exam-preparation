@@ -53,3 +53,6 @@ Snake_case, uuid PKs, `created_at` on all tables, index on every FK and on (`use
 
 ## Import and duplicates
 A duplicate is the same question text after `question_key()` (lower case, trimmed, whitespace collapsed), anywhere in the bank (any topic, any earlier import, added by hand) or earlier in the same file. Functions (security invoker, so RLS keeps them admin-only): `find_duplicates(rows)` for the preview, `import_questions(file, total, rows)` skips duplicates and stamps `import_id`, `undo_import(id)` deletes the import's questions and marks it undone; it is refused if any of them is used in an attempt.
+
+## One running attempt
+Partial unique index `attempts_one_running_per_template` on (`user_id`, `template_id`) where `status = 'running'`. A parallel second start fails with 23505 and the server resumes the first attempt.

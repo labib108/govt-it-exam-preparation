@@ -66,7 +66,20 @@ export async function startAttempt(templateId: string): Promise<StartResult> {
     })
     .select("id")
     .single();
-  if (attempt.error) return { error: "Could not start the exam. Please try again." };
+  if (attempt.error) {
+    // 23505: a parallel start won (one running attempt per template); resume it.
+    if (attempt.error.code === "23505") {
+      const winner = await svc
+        .from("attempts")
+        .select("id")
+        .eq("user_id", identity.id)
+        .eq("template_id", template.id)
+        .eq("status", "running")
+        .maybeSingle();
+      if (winner.data) return { attemptId: winner.data.id };
+    }
+    return { error: "Could not start the exam. Please try again." };
+  }
 
   const frozen = await svc.from("attempt_questions").insert(
     questionIds.map((question_id, i) => ({ attempt_id: attempt.data.id, question_id, position: i + 1 })),

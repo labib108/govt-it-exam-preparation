@@ -45,6 +45,11 @@ const start = async (u: TestUser, templateId: string) => {
   as(u);
   return exam.startAttempt(templateId);
 };
+const freshTemplate = async () => {
+  const t = await seedMixTemplate({ mix: { [a.subjectId]: 1 } });
+  templates.push(t);
+  return t;
+};
 const attemptId = (r: Awaited<ReturnType<typeof exam.startAttempt>>) => {
   if ("error" in r) throw new Error(r.error);
   return r.attemptId;
@@ -102,6 +107,31 @@ describe("starting an attempt", () => {
       .eq("user_id", bob.id)
       .eq("template_id", mixTemplate);
     expect(count).toBe(1);
+  });
+
+  it("gives parallel starts the same attempt", async () => {
+    const u = await createUser();
+    as(u);
+    const results = await Promise.all([1, 2, 3, 4].map(() => exam.startAttempt(mixTemplate)));
+    const ids = new Set(results.map(attemptId));
+    expect(ids.size).toBe(1);
+    const { count } = await admin()
+      .from("attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", u.id);
+    expect(count).toBe(1);
+    await admin().from("attempts").delete().eq("user_id", u.id);
+    await deleteUser(u.id);
+  });
+
+  it("refuses a second running attempt for the same template at the database", async () => {
+    const u = await createUser();
+    await seedAttempt({ userId: u.id, templateId: mixTemplate, questionId: a.questionId });
+    await expect(seedAttempt({ userId: u.id, templateId: mixTemplate, questionId: a.questionId })).rejects.toMatchObject({
+      code: "23505",
+    });
+    await admin().from("attempts").delete().eq("user_id", u.id);
+    await deleteUser(u.id);
   });
 
   it("fails clearly when a subject is short and creates no attempt", async () => {
@@ -232,7 +262,7 @@ describe("saving answers", () => {
   it("rejects an answer after ends_at and auto-submits the attempt", async () => {
     const late = await seedAttempt({
       userId: alice.id,
-      templateId: mixTemplate,
+      templateId: await freshTemplate(),
       questionId: a.questionId,
       endsInMs: -5_000,
     });
@@ -311,7 +341,7 @@ describe("submitting", () => {
   });
 
   it("marks a late submit as auto_submitted", async () => {
-    const late = await seedAttempt({ userId: bob.id, templateId: mixTemplate, questionId: a.questionId, endsInMs: -5_000 });
+    const late = await seedAttempt({ userId: bob.id, templateId: await freshTemplate(), questionId: a.questionId, endsInMs: -5_000 });
     as(bob);
     await exam.submitAttempt(late);
     const { data } = await admin().from("attempts").select("status").eq("id", late).single();
