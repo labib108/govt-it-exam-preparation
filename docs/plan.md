@@ -7,17 +7,17 @@ Finish one step, then stop and show the user before the next. Each step ends wit
 ## Step 1 — Foundation
 **Goal:** structure, DB with RLS, auth, middleware, role guards, empty pages, theme.
 **Read:** architecture.md, database.md, security.md, ui.md, testing.md
-- [ ] `git init` and first commit of scaffolding docs
-- [ ] Next.js + TS + Tailwind scaffold; folders `app/`, `modules/*`, `shared/`
-- [ ] Lint rule for module boundaries (index-only imports, one-way deps)
-- [ ] Migrations for all tables with RLS and policies; view/query that hides `is_correct`
-- [ ] Supabase auth (sign up, login, logout); profile row created on signup
-- [ ] Middleware: session refresh, redirects for `/dashboard` and `/admin`
-- [ ] Role and plan guards in `identity` (read from `profiles`)
-- [ ] Empty pages for (public), (user), (admin) with layouts (white sidebar for admin)
-- [ ] Theme tokens in Tailwind; Inter + Noto Sans Bengali
-- [ ] Vitest setup; permission helper unit tests; RLS integration tests; E2E redirect tests
-- [ ] GitHub Actions workflow
+- [x] `git init` and first commit of scaffolding docs
+- [x] Next.js + TS + Tailwind scaffold; folders `app/`, `modules/*`, `shared/`
+- [x] Lint rule for module boundaries (index-only imports, one-way deps)
+- [x] Migrations for all tables with RLS and policies; view/query that hides `is_correct`
+- [x] Supabase auth (sign up, login, logout); profile row created on signup
+- [x] Middleware (Next 16 `proxy.ts`): session refresh, redirects for `/dashboard` and `/admin`
+- [x] Role and plan guards in `identity` (read from `profiles`)
+- [x] Empty pages for (public), (user), (admin) with layouts (white sidebar for admin)
+- [x] Theme tokens in Tailwind; Inter + Noto Sans Bengali
+- [x] Vitest setup; permission helper unit tests; RLS integration tests; E2E redirect tests
+- [x] GitHub Actions workflow
 **Done when:** migrations apply clean; RLS tests pass (cross-user read, role/plan change, student write blocked); logged-out and student redirects work; no hard-coded hex; lint, typecheck, tests green; security checklist reported.
 
 ## Step 2 — Admin catalog and CSV import
