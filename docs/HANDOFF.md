@@ -3,7 +3,7 @@
 **Rule:** update this file at the end of every session so a fresh session can continue with no history. Keep it short and current; overwrite stale items.
 
 ## Current step
-Step 5 — Public pages and polish is complete and awaiting user review. Next is Step 6 (deploy to Vercel), not started. See `docs/plan.md`.
+Step 6 — Deploy to Vercel is in progress. Done locally: security headers, bundle secret check (`npm run check:bundle`, also in CI), smoke script (`npm run smoke -- <url>`). Waiting on the user for the outward actions: push to GitHub (CI has never run), production Supabase project, Vercel project and env vars, Supabase auth redirect URLs. See `docs/plan.md` and the README deploy guide.
 
 
 ## Done
@@ -23,6 +23,8 @@ Step 5 — Public pages and polish is complete and awaiting user review. Next is
 
 - Step 5 (commits `9b0913f` to `af5dd7e`): migration `20261214000600_notices.sql` (table `notices`); public pages (home, about, syllabus, pricing, notices, contact, free sample mock, robots, sitemap, not-found, error); admin Users (read-only), Notices CRUD, Subscription placeholder; skip link, contrast test, README with Supabase and Vercel guide.
 - Results: lint, typecheck, unit 111, integration 177, E2E 39 pass locally. `next build` succeeds.
+
+- Step 6 prep (commits `76de505`, `132ee2a`): security headers in `next.config.ts` (no CSP yet: needs nonces), `scripts/check-bundle.mjs`, `scripts/smoke.mjs`, CI builds with a sentinel service key and runs the bundle check. Local production build: bundle check and smoke test pass.
 
 ## In progress
 - Nothing.
