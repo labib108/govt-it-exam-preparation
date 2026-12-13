@@ -1,4 +1,5 @@
 import "server-only";
+import { z } from "zod";
 import { requireAdmin } from "@/modules/identity";
 import { createAdminSupabase } from "@/shared/supabase/admin";
 import { createServerSupabase } from "@/shared/supabase/server";
@@ -24,6 +25,7 @@ export async function listNotices(): Promise<Notice[]> {
 
 export async function getNotice(id: string): Promise<Notice | null> {
   await requireAdmin();
+  if (!z.uuid().safeParse(id).success) return null;
   const supabase = await createServerSupabase();
   const { data } = await supabase.from("notices").select(columns).eq("id", id).maybeSingle();
   return data;

@@ -15,7 +15,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     <>
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-          <Link href="/" className="text-lg font-semibold text-text">
+          <Link href="/" className="inline-flex min-h-11 items-center text-lg font-semibold text-text">
             BB AD ICT Mock
           </Link>
           <nav aria-label="Account" className="flex items-center gap-2">

@@ -23,7 +23,7 @@ async function Notice({ params }: { params: Params }) {
   if (!notice) notFound();
   return (
     <article className="max-w-2xl space-y-4">
-      <Link href="/notices" className="text-sm text-primary underline">
+      <Link href="/notices" className="inline-flex min-h-11 items-center text-sm text-primary underline">
         All notices
       </Link>
       <h1 className="text-2xl font-semibold">{notice.title}</h1>

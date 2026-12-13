@@ -230,6 +230,18 @@ export function ExamScreen({ view }: { view: Running }) {
     };
   }, [view.attemptId]);
 
+  // Escape closes either popup.
+  useEffect(() => {
+    if (!leaving && !confirming) return;
+    const close = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || submitting) return;
+      setLeaving(false);
+      setConfirming(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [leaving, confirming, submitting]);
+
   // No copying, cutting, pasting, dragging or context menu on the exam page.
   useEffect(() => {
     const block = (e: Event) => e.preventDefault();
@@ -327,11 +339,13 @@ export function ExamScreen({ view }: { view: Running }) {
                     className={`min-h-11 w-full rounded-control border text-sm font-medium ${paletteClass[state]}`}
                   >
                     {i + 1}
+                    {flags.has(q.id) && <span aria-hidden="true" className="ml-0.5 text-xs">F</span>}
                   </button>
                 </li>
               );
             })}
           </ul>
+          <p className="text-xs text-muted">F marks a flagged question. Blue is answered, solid blue is the current one.</p>
           <p className="text-sm text-muted">
             Answered {answeredCount} of {total}. Flagged {flaggedCount}.
           </p>
@@ -350,7 +364,9 @@ export function ExamScreen({ view }: { view: Running }) {
             You are leaving the exam page. Your {answeredCount} answered question(s) will be submitted automatically and you cannot continue.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => void leaveNow()}>Leave and submit</Button>
+            <Button autoFocus onClick={() => void leaveNow()}>
+              Leave and submit
+            </Button>
             <Button variant="secondary" onClick={() => setLeaving(false)}>
               Stay in the exam
             </Button>
@@ -369,7 +385,7 @@ export function ExamScreen({ view }: { view: Running }) {
             {flaggedCount > 0 && ` ${flaggedCount} flagged.`} You cannot change answers after you submit.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => void submit()} disabled={submitting} aria-busy={submitting}>
+            <Button autoFocus onClick={() => void submit()} disabled={submitting} aria-busy={submitting}>
               {submitting ? "Submitting…" : "Yes, submit"}
             </Button>
             <Button variant="secondary" onClick={() => setConfirming(false)} disabled={submitting}>

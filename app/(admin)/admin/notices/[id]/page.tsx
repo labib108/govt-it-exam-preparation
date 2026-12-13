@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { z } from "zod";
 import { deleteNotice, getNotice } from "@/modules/catalog";
 import { ActionForm } from "@/shared/ui/action-form";
 import { NoticeForm } from "../notice-form";
@@ -8,7 +7,6 @@ export const metadata = { title: "Edit notice" };
 
 export default async function EditNoticePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!z.uuid().safeParse(id).success) notFound();
   const notice = await getNotice(id);
   if (!notice) notFound();
   return (

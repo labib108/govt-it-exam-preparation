@@ -12,7 +12,7 @@ export function Textarea({
       </label>
       <textarea
         id={id}
-        className="min-h-24 rounded-control border border-muted bg-background px-3 py-2 text-base text-text placeholder:text-muted"
+        className="min-h-24 rounded-control border border-muted bg-background disabled:opacity-60 px-3 py-2 text-base text-text placeholder:text-muted"
         {...props}
       />
     </div>
