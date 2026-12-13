@@ -170,6 +170,53 @@ describe("exam templates", () => {
       .in("id", [templateId, draftTemplateId]);
     expect(data).toHaveLength(2);
   });
+
+  const kindRow = (kind: string, config: object) => ({
+    name: `Kind ${kind}`,
+    duration_minutes: 15,
+    total_questions: 5,
+    kind,
+    config,
+  });
+
+  it("rejects a student writing a topic-wise template", async () => {
+    const { error } = await alice.client
+      .from("exam_templates")
+      .insert(kindRow("topic_wise", { topic_id: q.topicId }));
+    expect(error).not.toBeNull();
+  });
+
+  it("rejects a student changing the kind of a published template", async () => {
+    await alice.client.from("exam_templates").update({ kind: "topic_wise" }).eq("id", templateId);
+    const { data } = await admin().from("exam_templates").select("kind").eq("id", templateId).single();
+    expect(data?.kind).toBe("legacy_mix");
+  });
+
+  it("lets an admin save each template kind", async () => {
+    const rows = [
+      kindRow("topic_wise", { topic_id: q.topicId }),
+      kindRow("subject_random", { subject_id: q.subjectId }),
+      kindRow("subject_custom", { subject_id: q.subjectId, topic_counts: { [q.topicId]: 5 } }),
+    ];
+    for (const row of rows) {
+      const { data, error } = await boss.client.from("exam_templates").insert(row).select("id").single();
+      expect(error).toBeNull();
+      await admin().from("exam_templates").delete().eq("id", data?.id);
+    }
+  });
+
+  it("rejects a template whose config does not fit its kind", async () => {
+    const bad = [
+      kindRow("topic_wise", {}),
+      kindRow("subject_random", { topic_id: q.topicId }),
+      kindRow("subject_custom", { subject_id: q.subjectId }),
+      kindRow("mystery", {}),
+    ];
+    for (const row of bad) {
+      const { error } = await boss.client.from("exam_templates").insert(row);
+      expect(error).not.toBeNull();
+    }
+  });
 });
 
 describe("attempts and attempt_questions", () => {

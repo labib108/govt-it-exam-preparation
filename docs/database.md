@@ -23,7 +23,14 @@ Postgres on Supabase. Migrations in `supabase/migrations/`. RLS enabled on every
 `id uuid PK`, `question_id uuid FK -> questions` (cascade), `label text` (A-D), `text text`, `is_correct bool`. Exactly one correct per question.
 
 ### exam_templates
-`id uuid PK`, `name text`, `duration_minutes int`, `total_questions int`, `negative_mark numeric`, `subject_mix jsonb` (subject_id -> count, e.g. ICT 60 / English 20 / Math 20, sums to `total_questions`), `required_plan text` ('free' | 'paid'), `is_published bool`, `created_at`.
+`id uuid PK`, `name text`, `duration_minutes int`, `total_questions int`, `negative_mark numeric`, `kind text` ('topic_wise' | 'subject_random' | 'subject_custom' | 'legacy_mix', default 'legacy_mix'), `config jsonb` (shape per kind, below), `subject_mix jsonb` (only for `legacy_mix`: subject_id -> count, sums to `total_questions`; `{}` otherwise), `required_plan text` ('free' | 'paid'), `is_published bool`, `created_at`.
+
+Template `config` per kind (`total_questions` is always the stored total):
+- `topic_wise`: `{ "topic_id": uuid }`. N random questions from that one topic.
+- `subject_random`: `{ "subject_id": uuid }`. At each start the total is split across the subject's topics in proportion to topic size (at least 1 per topic with questions), then random questions per topic.
+- `subject_custom`: `{ "subject_id": uuid, "topic_counts": { "<topic_id>": n } }`. Counts sum to `total_questions`; random questions per topic.
+- `legacy_mix`: the old `subject_mix` map; config is `{}`. Kept so templates made before kinds still start.
+Ids and sums are checked in catalog code; the DB checks only the shape.
 
 ### attempts
 `id uuid PK`, `user_id uuid FK -> profiles`, `template_id uuid FK -> exam_templates`, `started_at timestamptz`, `ends_at timestamptz` (server-set), `submitted_at timestamptz null`, `status text` ('running' | 'submitted' | 'auto_submitted'), score totals: `score numeric null`, `correct_count int null`, `wrong_count int null`, `skipped_count int null`.

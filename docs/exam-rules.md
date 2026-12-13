@@ -1,16 +1,19 @@
 # Exam rules
 
 ## Format
-A live attempt has 100 questions in 60 minutes, chosen by the template's subject mix. Each question has options A-D with one correct. Values come from the `exam_templates` row (`total_questions`, `duration_minutes`, `negative_mark`, `subject_mix`, `required_plan`).
+A live attempt has 100 questions in 60 minutes, chosen by the template's kind (see Question selection). Each question has options A-D with one correct. Values come from the `exam_templates` row (`kind`, `config`, `total_questions`, `duration_minutes`, `negative_mark`, `required_plan`).
 
 ## Starting
 - Server checks login, role and that the user's plan satisfies `required_plan`. Free users cannot start paid templates.
 - If the user already has a running attempt for the template, resume it instead of creating another.
 
-## Question selection (subject mix)
-- `subject_mix` maps subject -> count (example: ICT 60 / English 20 / Math 20). Counts sum to `total_questions`.
-- Pick random active questions per subject. No duplicates within an attempt.
-- If a subject has too few questions, fail the start with a clear error. Never pad from another subject.
+## Question selection (by template `kind`)
+- `topic_wise`: `total_questions` random active questions from the one topic in `config.topic_id`.
+- `subject_random`: split `total_questions` across the subject's topics in proportion to their active question counts (at least 1 per topic with questions, sum exact). The split is drawn fresh at every start. Then random questions per topic.
+- `subject_custom`: `config.topic_counts` maps topic -> count (sums to `total_questions`). Random questions per topic.
+- `legacy_mix`: `subject_mix` maps subject -> count (example: ICT 60 / English 20 / Math 20). Random questions per subject.
+- No duplicates within an attempt.
+- If a topic (or subject for `legacy_mix`) has too few questions, fail the start with a clear error. Never pad from elsewhere. Saving a template is also blocked when a chosen topic is short.
 - Selection and order are frozen into `attempt_questions`. Resume after refresh returns the same set, order and saved answers.
 - Questions go to the browser without `is_correct`.
 
