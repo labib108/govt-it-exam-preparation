@@ -28,7 +28,12 @@ export async function ensureMarked(attemptId: string): Promise<ReviewData | null
     review.attempt.negativeMark,
   );
   await applyMarks(attemptId, result);
-  return loadAttemptForReview(attemptId);
+  // Build the marked view from what was just stored. Reading it back would
+  // return the same cached response inside one render.
+  return {
+    attempt: { ...review.attempt, score: result.score, correct: result.correct, wrong: result.wrong, skipped: result.skipped },
+    questions: review.questions.map((q) => ({ ...q, isCorrect: result.marks[q.questionId] ?? null })),
+  };
 }
 
 export async function getResult(attemptId: string): Promise<Result | null> {

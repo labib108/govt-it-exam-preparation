@@ -17,12 +17,15 @@ const MARK_AT_MOST = 20;
  * complete.
  */
 export async function getDashboard(): Promise<Dashboard> {
-  let attempts = await listFinishedAttempts();
-  const unmarked = attempts.filter((a) => a.score === null).slice(0, MARK_AT_MOST);
-  if (unmarked.length > 0) {
-    for (const a of unmarked) await ensureMarked(a.id);
-    attempts = await listFinishedAttempts();
-  }
+  const listed = await listFinishedAttempts();
+  // Use the marked values returned here: re-reading would give the same cached
+  // response within one render.
+  const marked = new Map<string, Awaited<ReturnType<typeof ensureMarked>>>();
+  for (const a of listed.filter((x) => x.score === null).slice(0, MARK_AT_MOST)) marked.set(a.id, await ensureMarked(a.id));
+  const attempts = listed.map((a) => {
+    const m = marked.get(a.id)?.attempt;
+    return m && m.score !== null ? { ...a, score: m.score, correct: m.correct, wrong: m.wrong, skipped: m.skipped } : a;
+  });
   const outcomes = await listTopicOutcomes();
   return {
     overview: overview(attempts.filter((a) => a.score !== null).map((a) => ({ score: a.score!, total: a.totalQuestions }))),

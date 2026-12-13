@@ -1,10 +1,8 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { z } from "zod";
 import { ExamScreen, getExamView } from "@/modules/exam";
-import { buttonClass } from "@/shared/ui/button";
 
 export const metadata = { title: "Exam" };
 
@@ -26,16 +24,7 @@ async function Exam({ params }: { params: Params }) {
   const view = await getExamView(attemptId);
   if (!view) notFound();
 
-  if (view.state === "finished") {
-    return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-semibold">Exam finished</h1>
-        <p>Your answers are saved. Results come in the next release.</p>
-        <Link href="/dashboard" className={buttonClass("primary")}>
-          Back to dashboard
-        </Link>
-      </div>
-    );
-  }
+  // A finished attempt goes to its result (marked on first read).
+  if (view.state === "finished") redirect(`/results/${view.attemptId}`);
   return <ExamScreen key={view.attemptId} view={view} />;
 }

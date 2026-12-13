@@ -1,11 +1,10 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { listExams, StartButton } from "@/modules/exam";
+import { DashboardOverview, getDashboard, MyAttempts, WeakTopics } from "@/modules/scoring";
 import { Card } from "@/shared/ui/card";
 
 export const metadata = { title: "Dashboard" };
-
-const STATUS = { running: "In progress", submitted: "Submitted", auto_submitted: "Time up, submitted" } as const;
 
 export default function DashboardPage() {
   return (
@@ -18,10 +17,12 @@ export default function DashboardPage() {
 // Reads the session and the clock, so it renders at request time under Suspense.
 async function Dashboard() {
   await connection();
-  const { templates, running, attempts } = await listExams();
+  const [{ templates, running }, dashboard] = await Promise.all([listExams(), getDashboard()]);
   return (
     <div className="space-y-8">
       <h1 className="text-2xl font-semibold">Dashboard</h1>
+
+      <DashboardOverview overview={dashboard.overview} />
 
       <section aria-labelledby="exams-title" className="space-y-3">
         <h2 id="exams-title" className="text-lg font-semibold">
@@ -42,25 +43,9 @@ async function Dashboard() {
         </div>
       </section>
 
-      <section aria-labelledby="attempts-title" className="space-y-3">
-        <h2 id="attempts-title" className="text-lg font-semibold">
-          My attempts
-        </h2>
-        {attempts.length === 0 ? (
-          <p className="text-muted">You have not taken an exam yet.</p>
-        ) : (
-          <ul className="divide-y divide-border rounded-control border border-border">
-            {attempts.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                <span>{a.template_name}</span>
-                <span className="text-sm text-muted">
-                  {STATUS[a.status]} Â· {new Date(a.started_at).toISOString().slice(0, 10)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <MyAttempts attempts={dashboard.attempts} />
+
+      <WeakTopics topics={dashboard.weakTopics} />
     </div>
   );
 }

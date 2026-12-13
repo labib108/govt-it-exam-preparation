@@ -58,6 +58,44 @@ const statusOf = async (): Promise<string> => {
   return data!.status;
 };
 
+test("a full exam ends in a marked result and shows on the dashboard", async ({ page }) => {
+  await logIn(page);
+  await openExam(page);
+  // B is the correct option of every seeded question: 3 right, 1 wrong, 1 skipped
+  const pick = async (n: number) => page.getByRole("radio").nth(n).check();
+  await pick(1);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await pick(1);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await pick(1);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await pick(0);
+  await expect(page.getByTestId("save-status")).toHaveText("All answers saved");
+  await page.getByRole("button", { name: "Submit exam" }).click();
+  await page.getByRole("button", { name: "Yes, submit" }).click();
+
+  await expect(page).toHaveURL(/\/results\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { name: "Result", exact: true })).toBeVisible();
+  await expect(page.getByTestId("score")).toHaveText("2.75");
+  await expect(page.getByTestId("correct")).toHaveText("3");
+  await expect(page.getByTestId("wrong")).toHaveText("1");
+  await expect(page.getByTestId("skipped")).toHaveText("1");
+  await expect(page.getByText("3 of 5 correct · 60%").first()).toBeVisible();
+  await expect(page.getByText("Correct answer", { exact: true })).toHaveCount(5);
+  await expect(page.getByText("Your answer", { exact: true })).toHaveCount(1); // the wrong one
+  await expect(page.getByText("You did not answer this question.")).toHaveCount(1);
+  await expect(page.getByText("because")).toBeVisible(); // explanation of the seeded question
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+
+  await page.getByRole("link", { name: "Back to dashboard" }).click();
+  await expect(page.getByRole("heading", { name: "My attempts" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Score 2\.75/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Weak topics" })).toBeVisible();
+  await page.getByRole("link", { name: /Score 2\.75/ }).click();
+  await expect(page.getByTestId("score")).toHaveText("2.75"); // reopening shows the same result
+});
+
 test.describe.serial("leaving and refreshing", () => {
   test("a refresh with no answer leaves quietly, nothing is submitted, timer keeps running", async ({ page }) => {
     await logIn(page);
@@ -116,7 +154,7 @@ test.describe.serial("leaving and refreshing", () => {
     await expect(page.getByTestId("save-status")).toHaveText("All answers saved");
     await page.keyboard.press("F5");
     await page.getByRole("alertdialog", { name: "Leave the exam?" }).getByRole("button", { name: "Leave and submit" }).click();
-    await expect(page.getByRole("heading", { name: "Exam finished" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Result", exact: true })).toBeVisible();
     expect(await statusOf()).toBe("submitted");
   });
 
@@ -135,7 +173,7 @@ test.describe.serial("leaving and refreshing", () => {
     // The leave request is sent while the page unloads, so it can land just after the reload.
     await expect.poll(statusOf, { timeout: 10_000 }).toBe("submitted");
     await page.reload();
-    await expect(page.getByRole("heading", { name: "Exam finished" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Result", exact: true })).toBeVisible();
   });
 });
 
@@ -150,7 +188,7 @@ test("submit asks for confirmation, then finishes the exam", async ({ page }) =>
 
   await page.getByRole("button", { name: "Submit exam" }).click();
   await page.getByRole("button", { name: "Yes, submit" }).click();
-  await expect(page.getByRole("heading", { name: "Exam finished" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Result", exact: true })).toBeVisible();
 
   await page.goto("/dashboard");
   await expect(page.getByText("Submitted").first()).toBeVisible();
@@ -173,7 +211,7 @@ test("an exam whose time ran out is closed when opened", async ({ page }) => {
   await svc.from("attempt_questions").insert({ attempt_id: data!.id, question_id: seed.questionId, position: 1 });
   await logIn(page);
   await page.goto(`/exam/${data!.id}`);
-  await expect(page.getByRole("heading", { name: "Exam finished" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Result", exact: true })).toBeVisible();
   expect((await svc.from("attempts").select("status").eq("id", data!.id).single()).data!.status).toBe("auto_submitted");
   await svc.from("attempts").delete().eq("id", data!.id);
   await svc.from("exam_templates").delete().eq("id", t);
