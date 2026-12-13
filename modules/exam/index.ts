@@ -33,3 +33,5 @@ export {
   type FinishedAttempt,
   type TopicOutcomeRow,
 } from "./queries/review";
+export { submitSampleMock, type SampleState, type SampleReview } from "./actions/sample-mock";
+export { loadSampleMock, SAMPLE_SIZE, type SampleMock } from "./queries/sample";

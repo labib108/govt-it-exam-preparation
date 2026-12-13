@@ -36,3 +36,4 @@ export {
   type SyllabusSubject,
 } from "./queries/notices";
 export { slugify } from "./domain/notices";
+export { pickSampleQuestions, getSampleKeys, type SampleQuestion, type SampleKey } from "./queries/sample";
