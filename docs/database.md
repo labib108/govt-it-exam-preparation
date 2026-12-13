@@ -34,12 +34,16 @@ Postgres on Supabase. Migrations in `supabase/migrations/`. RLS enabled on every
 ### answers
 `id uuid PK`, `attempt_id uuid FK`, `question_id uuid FK`, `chosen_option_id uuid FK -> options null`, `is_correct bool null` (set only at marking), `answered_at timestamptz`, unique (`attempt_id`, `question_id`).
 
+### notices
+`id uuid PK`, `title text`, `slug text unique` (lower case words joined by hyphens), `body text` (plain text, shown as written), `is_published bool default false`, `created_at`. Index on (`is_published`, `created_at`).
+
 ## Relations
 imports 1-n questions; profiles 1-n attempts; exam_templates 1-n attempts; attempts 1-n attempt_questions; attempts 1-n answers; subjects 1-n topics 1-n questions 1-n options. Answers reference only questions that exist in the attempt's `attempt_questions`.
 
 ## RLS policies (in words)
 - **profiles**: user reads own row. User may update `name` only; never `role` or `plan`. Admin reads all. Role and plan change only through server-only admin code.
 - **subjects, topics, exam_templates**: signed-in users read active/published rows. Only admins insert, update, delete.
+- **notices**: admins write; signed-in users read published rows. Logged-out pages read published rows on the server with the service role (anon has no table grants).
 - **imports**: admins only (select, insert, update). No deletes.
 - **questions, options**: only admins have direct access. Students get question text and options through a server query or a view that omits `options.is_correct`. After an attempt is finished, review data comes from a server query for that student's own attempt.
 - **attempts**: student selects own rows only. Inserts and status changes go through server actions. Admin reads all.

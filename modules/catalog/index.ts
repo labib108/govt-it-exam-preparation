@@ -24,3 +24,15 @@ export { listTemplates, getTemplate, type ExamTemplate } from "./queries/templat
 export { CSV_HEADERS } from "./domain/csv";
 export { LABELS, checkSubjectMix, type Label } from "./domain/schemas";
 export { listPublishedTemplates, getPublishedTemplate, listActiveQuestionIds } from "./queries/exam-source";
+export { saveNotice, deleteNotice } from "./actions/notices";
+export {
+  listNotices,
+  getNotice,
+  listPublishedNotices,
+  getPublishedNotice,
+  listSyllabus,
+  type Notice,
+  type PublicNotice,
+  type SyllabusSubject,
+} from "./queries/notices";
+export { slugify } from "./domain/notices";
