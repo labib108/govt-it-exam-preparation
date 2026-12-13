@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   admin,
+  anon,
   createUser,
   deleteUser,
   seedAttempt,
@@ -323,5 +324,18 @@ describe("submitting", () => {
     expect(await exam.submitAttempt(id)).toEqual({ ok: false, error: "Attempt not found." });
     const { data } = await admin().from("attempts").select("status").eq("id", id).single();
     expect(data!.status).toBe("running");
+  });
+});
+
+describe("logged-out callers", () => {
+  it("cannot start, answer, submit or open an attempt", async () => {
+    session.client = anon();
+    const id = "00000000-0000-4000-8000-000000000000";
+    const q = id;
+    await expect(exam.startAttempt(mixTemplate)).rejects.toThrow("REDIRECT:/login");
+    await expect(exam.saveAnswer({ attemptId: id, questionId: q, optionId: null })).rejects.toThrow("REDIRECT:/login");
+    await expect(exam.submitAttempt(id)).rejects.toThrow("REDIRECT:/login");
+    await expect(exam.getExamView(id)).rejects.toThrow("REDIRECT:/login");
+    await expect(exam.listExams()).rejects.toThrow("REDIRECT:/login");
   });
 });
