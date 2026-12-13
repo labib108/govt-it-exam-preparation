@@ -23,3 +23,4 @@ export { saveTemplate, deleteTemplate } from "./actions/templates";
 export { listTemplates, getTemplate, type ExamTemplate } from "./queries/templates";
 export { CSV_HEADERS } from "./domain/csv";
 export { LABELS, checkSubjectMix, type Label } from "./domain/schemas";
+export { listPublishedTemplates, getPublishedTemplate, listActiveQuestionIds } from "./queries/exam-source";

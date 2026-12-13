@@ -130,3 +130,48 @@ export async function seedAttempt(opts: {
   if (aq.error) throw aq.error;
   return attempt.data.id as string;
 }
+
+/** Adds `count` active questions (options A-D, B correct) to a topic. Service role. */
+export async function seedQuestions(topicId: string, count: number) {
+  const svc = admin();
+  const tag = randomUUID().slice(0, 8);
+  const questions = await svc
+    .from("questions")
+    .insert(Array.from({ length: count }, (_, i) => ({ topic_id: topicId, text: `Bulk ${tag} ${i}` })))
+    .select("id");
+  if (questions.error) throw questions.error;
+  const options = await svc.from("options").insert(
+    questions.data.flatMap((q) =>
+      ["A", "B", "C", "D"].map((label) => ({
+        question_id: q.id,
+        label,
+        text: `Option ${label}`,
+        is_correct: label === "B",
+      })),
+    ),
+  );
+  if (options.error) throw options.error;
+  return questions.data.map((q) => q.id as string);
+}
+
+export async function seedMixTemplate(opts: {
+  mix: Record<string, number>;
+  requiredPlan?: "free" | "paid";
+  isPublished?: boolean;
+  durationMinutes?: number;
+}) {
+  const { data, error } = await admin()
+    .from("exam_templates")
+    .insert({
+      name: `Mix ${randomUUID().slice(0, 8)}`,
+      duration_minutes: opts.durationMinutes ?? 60,
+      total_questions: Object.values(opts.mix).reduce((a, b) => a + b, 0),
+      subject_mix: opts.mix,
+      required_plan: opts.requiredPlan ?? "free",
+      is_published: opts.isPublished ?? true,
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  return data.id as string;
+}
