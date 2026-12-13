@@ -37,3 +37,4 @@ Thumbs.db
 # claude local
 .claude/settings.local.json
 .next-e2e/
+.next-check/

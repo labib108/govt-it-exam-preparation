@@ -31,6 +31,14 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
 
+      # Production build, then make sure no server-only secret reached the browser files.
+      - run: npx next build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-anon-key
+          SUPABASE_SERVICE_ROLE_KEY: CI-SENTINEL-service-role-key-0000
+      - run: node scripts/check-bundle.mjs .next CI-SENTINEL-service-role-key-0000
+
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
