@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { admin, anon, createUser, deleteUser, seedQuestion, type TestUser } from "./helpers";
+import { admin, anon, createUser, deleteUser, seedQuestion, seedQuestions, type TestUser } from "./helpers";
 import { session } from "./mock-session";
 
 vi.mock("server-only", () => ({}));
@@ -116,5 +116,124 @@ describe("template actions", () => {
     expect(await byName(`Student ${tag}`)).toEqual([]);
     session.client = anon();
     await expect(catalog.saveTemplate({}, form({ name: `Anon ${tag}` }))).rejects.toThrow("REDIRECT:/login");
+  });
+});
+
+describe("template kinds", () => {
+  let k1: Awaited<ReturnType<typeof seedQuestion>>;
+  let k2: Awaited<ReturnType<typeof seedQuestion>>;
+  let secondTopicId: string;
+
+  beforeAll(async () => {
+    k1 = await seedQuestion();
+    k2 = await seedQuestion();
+    await seedQuestions(k1.topicId, 9); // k1 topic: 10 active questions
+    const topic = await admin()
+      .from("topics")
+      .insert({ subject_id: k1.subjectId, name: `Second ${tag}` })
+      .select("id")
+      .single();
+    secondTopicId = topic.data?.id as string;
+    await seedQuestions(secondTopicId, 5);
+  });
+
+  const kindForm = (name: string, over: Record<string, string>) => {
+    const f = new FormData();
+    const base: Record<string, string> = {
+      name: `${name} ${tag}`,
+      duration_minutes: "15",
+      total_questions: "5",
+      required_plan: "free",
+      ...over,
+    };
+    Object.entries(base).forEach(([k, v]) => f.set(k, v));
+    return f;
+  };
+  const save = (name: string, over: Record<string, string>) => catalog.saveTemplate({}, kindForm(name, over));
+
+  it("saves a topic-wise template", async () => {
+    await expect(save("Topic", { kind: "topic_wise", topic_id: k1.topicId })).rejects.toThrow("REDIRECT:");
+    const [t] = await byName(`Topic ${tag}`);
+    expect(t).toMatchObject({ kind: "topic_wise", config: { topic_id: k1.topicId }, subject_mix: {} });
+  });
+
+  it("rejects a topic-wise template when the topic has too few questions", async () => {
+    const r = await save("TopicShort", { kind: "topic_wise", topic_id: k1.topicId, total_questions: "50" });
+    expect(r.error).toContain("needs 50");
+    expect(await byName(`TopicShort ${tag}`)).toHaveLength(0);
+  });
+
+  it("rejects a topic-wise template with no topic", async () => {
+    const r = await save("TopicNone", { kind: "topic_wise" });
+    expect(r.error).toBeTruthy();
+  });
+
+  it("saves a subject-random template", async () => {
+    await expect(save("Random", { kind: "subject_random", subject_id: k1.subjectId, total_questions: "12" })).rejects.toThrow(
+      "REDIRECT:",
+    );
+    const [t] = await byName(`Random ${tag}`);
+    expect(t).toMatchObject({ kind: "subject_random", config: { subject_id: k1.subjectId } });
+  });
+
+  it("rejects a subject-random template larger than the subject", async () => {
+    const r = await save("RandomShort", { kind: "subject_random", subject_id: k1.subjectId, total_questions: "40" });
+    expect(r.error).toContain("needs 40");
+  });
+
+  it("saves a subject-custom template whose counts add up", async () => {
+    const over = {
+      kind: "subject_custom",
+      subject_id: k1.subjectId,
+      [`tc_${k1.topicId}`]: "3",
+      [`tc_${secondTopicId}`]: "2",
+    };
+    await expect(save("Custom", over)).rejects.toThrow("REDIRECT:");
+    const [t] = await byName(`Custom ${tag}`);
+    expect(t.config).toEqual({
+      subject_id: k1.subjectId,
+      topic_counts: { [k1.topicId]: 3, [secondTopicId]: 2 },
+    });
+  });
+
+  it("rejects subject-custom counts that do not add up to the total", async () => {
+    const r = await save("CustomSum", {
+      kind: "subject_custom",
+      subject_id: k1.subjectId,
+      total_questions: "9",
+      [`tc_${k1.topicId}`]: "3",
+    });
+    expect(r.error).toContain("add up to 3");
+  });
+
+  it("rejects a subject-custom topic from another subject", async () => {
+    const r = await save("CustomWrong", {
+      kind: "subject_custom",
+      subject_id: k1.subjectId,
+      total_questions: "2",
+      [`tc_${k2.topicId}`]: "2",
+    });
+    expect(r.error).toContain("belong");
+  });
+
+  it("rejects a subject-custom count above what the topic holds", async () => {
+    const r = await save("CustomBig", {
+      kind: "subject_custom",
+      subject_id: k1.subjectId,
+      total_questions: "8",
+      [`tc_${secondTopicId}`]: "8",
+    });
+    expect(r.error).toContain("asked for 8");
+  });
+
+  it("rejects an unknown kind", async () => {
+    const r = await save("Mystery", { kind: "mystery" });
+    expect(r.error).toBeTruthy();
+  });
+
+  it("blocks a student from saving any kind", async () => {
+    session.client = student.client;
+    await expect(save("Sneaky", { kind: "topic_wise", topic_id: k1.topicId })).rejects.toThrow();
+    expect(await byName(`Sneaky ${tag}`)).toHaveLength(0);
   });
 });

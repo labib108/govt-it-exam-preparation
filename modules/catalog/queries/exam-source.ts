@@ -2,9 +2,9 @@ import "server-only";
 import { requireUser } from "@/modules/identity";
 import { createAdminSupabase } from "@/shared/supabase/admin";
 import { createServerSupabase } from "@/shared/supabase/server";
-import type { ExamTemplate } from "./templates";
+import { TEMPLATE_COLUMNS, type ExamTemplate } from "./templates";
 
-const columns = "id, name, duration_minutes, total_questions, negative_mark, required_plan, is_published, subject_mix";
+const columns = TEMPLATE_COLUMNS;
 
 /** Published exam templates, for any signed-in user (RLS also limits students to these). */
 export async function listPublishedTemplates(): Promise<ExamTemplate[]> {

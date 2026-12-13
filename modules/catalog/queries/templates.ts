@@ -10,10 +10,14 @@ export type ExamTemplate = {
   negative_mark: number;
   required_plan: "free" | "paid";
   is_published: boolean;
+  kind: "topic_wise" | "subject_random" | "subject_custom" | "legacy_mix";
+  config: Record<string, unknown>;
   subject_mix: Record<string, number>;
 };
 
-const columns = "id, name, duration_minutes, total_questions, negative_mark, required_plan, is_published, subject_mix";
+export const TEMPLATE_COLUMNS =
+  "id, name, duration_minutes, total_questions, negative_mark, required_plan, is_published, kind, config, subject_mix";
+const columns = TEMPLATE_COLUMNS;
 
 export async function listTemplates(): Promise<ExamTemplate[]> {
   await requireAdmin();
