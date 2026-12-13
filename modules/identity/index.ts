@@ -11,3 +11,4 @@ export {
   type Plan,
   type Role,
 } from "./domain/permissions";
+export { listUsers, type UserRow } from "./queries/list-users";
