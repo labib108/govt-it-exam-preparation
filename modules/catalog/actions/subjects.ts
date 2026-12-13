@@ -6,7 +6,7 @@ import { requireAdmin } from "@/modules/identity";
 import { createServerSupabase } from "@/shared/supabase/server";
 import { subjectSchema, topicSchema } from "../domain/schemas";
 
-export type CatalogState = { error?: string; message?: string };
+export type CatalogState = { error?: string; message?: string; details?: string[] };
 
 const idSchema = z.object({ id: z.uuid() });
 const first = (e: z.ZodError) => e.issues[0].message;

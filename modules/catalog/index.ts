@@ -16,4 +16,6 @@ export {
   type CatalogState,
 } from "./actions/subjects";
 export { saveQuestion, deleteQuestion } from "./actions/questions";
+export { importQuestionsCsv } from "./actions/import-csv";
+export { CSV_HEADERS } from "./domain/csv";
 export { LABELS, checkSubjectMix, type Label } from "./domain/schemas";
