@@ -33,12 +33,12 @@ Finish one step, then stop and show the user before the next. Each step ends wit
 ## Step 3 — Exam engine and exam screen
 **Goal:** server-driven attempt lifecycle plus exam UI.
 **Read:** exam-rules.md, database.md, security.md, ui.md, testing.md
-- [ ] Start attempt: plan check, selection by subject mix, freeze `attempt_questions`, server `ends_at`
-- [ ] Query returning questions without `is_correct`
-- [ ] Immediate answer save with all rejection rules; resume after refresh
-- [ ] Auto-submit of expired attempts on open or list
-- [ ] Exam screen: countdown, palette (answered/unanswered/flagged/current), next/previous, flag, submit with confirmation
-- [ ] Tests: selection, timer, late answer, freeze and resume, auto-submit, `is_correct` absence; E2E refresh mid-exam
+- [x] Start attempt: plan check, selection by subject mix, freeze `attempt_questions`, server `ends_at`
+- [x] Query returning questions without `is_correct`
+- [x] Immediate answer save with all rejection rules; resume after refresh
+- [x] Auto-submit of expired attempts on open or list
+- [x] Exam screen: countdown, palette (answered/unanswered/flagged/current), next/previous, flag, submit with confirmation
+- [x] Tests: selection, timer, late answer, freeze and resume, auto-submit, `is_correct` absence; E2E refresh mid-exam
 **Done when:** all exam tests green; mobile 360px usable; checklist reported.
 
 ## Step 4 — Scoring, results, student dashboard

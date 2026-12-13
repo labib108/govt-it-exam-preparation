@@ -3,7 +3,7 @@
 **Rule:** update this file at the end of every session so a fresh session can continue with no history. Keep it short and current; overwrite stale items.
 
 ## Current step
-Step 2 — Admin catalog and CSV import is complete and awaiting user review. Next is Step 3 (exam engine and exam screen), not started. See `docs/plan.md`.
+Step 3 — Exam engine and exam screen is complete and awaiting user review. Next is Step 4 (scoring, results, dashboard), not started. See `docs/plan.md`.
 
 
 ## Done
@@ -13,13 +13,18 @@ Step 2 — Admin catalog and CSV import is complete and awaiting user review. Ne
 - Results: lint, typecheck, unit (45), integration (109), E2E (12) all pass locally.
 
 
+- Step 3 (commits `eab002e`, `9e48dd4`, `7315fc3`, `db92be2`): exam domain (selection, timer, palette), lifecycle (`startAttempt`, `saveAnswer`, `submitAttempt`, `expireOverdueAttempts`, `listExams`, `getExamView`), catalog exports for exams (`listPublishedTemplates`, `getPublishedTemplate`, `listActiveQuestionIds`), exam screen (`/exam/[attemptId]`), dashboard start/resume list. No DB change.
+- Results: lint, typecheck, unit 60, integration 134, E2E 15 pass locally.
+
+
 ## In progress
 - Nothing.
 
 
 ## Next
-1. User reviews Step 2, then start Step 3 (`docs/plan.md`).
-2. Step 3 needs the service-role client (`shared/supabase/admin.ts`) for attempt lifecycle writes; guard every use with `requireUser` + plan check first.
+1. User reviews Step 3, then start Step 4 (`docs/plan.md`).
+2. Step 4 marking must also run for `auto_submitted` attempts (set by `expireOverdueAttempts`, which only sets status and `submitted_at = ends_at`). Marking sets `answers.is_correct` and attempt totals, idempotently.
+3. `/exam/[attemptId]` shows a placeholder "Exam finished" page; Step 4 replaces it with the result page.
 
 
 ## Decisions made
@@ -53,10 +58,16 @@ Step 2 — Admin catalog and CSV import is complete and awaiting user review. Ne
 - Import history (user request, 2026-12-14): table `imports` + `questions.import_id`. A duplicate = same `question_key()` text (lower case, whitespace collapsed) anywhere in the bank (any topic, earlier imports, manual) or earlier in the file. Preview (`find_duplicates`) says where it lives; `import_questions` skips duplicates in SQL; `undo_import` deletes the import's questions, keeps the history row (status `undone`), and is refused if any question is used in an attempt. Undone text can be imported again. `docs/database.md` updated.
 - Import page is a two-step form (Preview, then Import N new). Server re-checks everything on import.
 
+- Exam rules (Step 3): answers save through the session client (RLS plus composite FKs enforce the rules again). Clients may only update `answers.chosen_option_id`, so saving is update-then-insert, not upsert. Attempt start, expiry and submit use the service role after `requireUser`. Flags live in browser localStorage. A refresh resets the current question to 1 (answers, flags, timer persist).
+- Pages that read the session and the clock wrap an inner async component in `<Suspense>` and call `await connection()` first (see dashboard and exam pages).
+- E2E builds into `.next-e2e` (`NEXT_DIST_DIR`) so it runs beside `npm run dev`.
+
 ## Open questions
 - Exact design of the Bangla/English language field (column name, allowed values, whether exams filter by language).
 
 ## Known issues
+- No unique index stops two parallel `startAttempt` calls creating two running attempts for one template (needs a DB change; ask first: partial unique index on `attempts (user_id, template_id) where status = 'running'`).
+- Dev server logs `Date.now()` prerender warnings on admin routes during E2E; tests pass.
 - Local Node is v26 (CI uses 22). Vitest sometimes prints "Vitest failed to find the runner/suite" on the first run after new test files are added (all files fail); an immediate rerun passes. Not reproducible on demand, cold cache does not trigger it, and `pool: "forks"` did not remove it for integration. Never masked with retries. Watch CI.
 - CI workflow has not been run (no push yet).
 - Untracked, not ours, left unstaged: `.agents/`, `.claude/skills/supabase*`, `AGENTS.md`, `skills-lock.json`.
@@ -75,4 +86,4 @@ npx supabase start
 ```
 
 ## Last updated
-2026-12-14 — Step 2 complete.
+2026-12-14 — Step 3 complete.
