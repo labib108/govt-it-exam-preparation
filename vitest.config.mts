@@ -6,6 +6,7 @@ const alias = { "@": fileURLToPath(new URL(".", import.meta.url)) };
 export default defineConfig({
   test: {
     passWithNoTests: true,
+    pool: "forks",
     projects: [
       {
         resolve: { alias },
