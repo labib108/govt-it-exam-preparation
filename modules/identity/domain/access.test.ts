@@ -15,6 +15,7 @@ describe("decideAccess", () => {
   it("sends a logged-out visitor from /exam and /results to /login", () => {
     expect(decideAccess("/exam/abc", null)).toEqual({ allow: false, redirectTo: "/login" });
     expect(decideAccess("/results/abc", null)).toEqual({ allow: false, redirectTo: "/login" });
+    expect(decideAccess("/api/exam/abc/leave", null)).toEqual({ allow: false, redirectTo: "/login" });
     expect(decideAccess("/exam/abc", "student")).toEqual({ allow: true });
   });
 

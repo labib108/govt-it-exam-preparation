@@ -1,4 +1,5 @@
 import "server-only";
+import { getQuestionDetails } from "@/modules/catalog";
 import { requireUser } from "@/modules/identity";
 import { createAdminSupabase } from "@/shared/supabase/admin";
 import { createServerSupabase } from "@/shared/supabase/server";
@@ -35,18 +36,6 @@ export type ReviewData = {
   questions: ReviewQuestion[];
 };
 
-type Row = {
-  position: number;
-  question_id: string;
-  questions: {
-    text: string;
-    explanation: string;
-    topic_id: string;
-    topics: { name: string; subject_id: string; subjects: { name: string } };
-    options: { id: string; label: string; text: string; is_correct: boolean }[];
-  };
-};
-
 /**
  * Answers, correct options and explanations of one finished attempt of the
  * signed-in user. Null if the attempt is not theirs or is still running (an
@@ -70,16 +59,12 @@ export async function loadAttemptForReview(attemptId: string): Promise<ReviewDat
 
   const svc = createAdminSupabase();
   const [rows, answers] = await Promise.all([
-    svc
-      .from("attempt_questions")
-      .select(
-        "position, question_id, questions(text, explanation, topic_id, topics(name, subject_id, subjects(name)), options(id, label, text, is_correct))",
-      )
-      .eq("attempt_id", attemptId)
-      .order("position"),
+    svc.from("attempt_questions").select("position, question_id").eq("attempt_id", attemptId).order("position"),
     svc.from("answers").select("question_id, chosen_option_id, is_correct").eq("attempt_id", attemptId),
   ]);
   if (rows.error || answers.error) throw new Error("Could not load the result.");
+  // The attempt is the user's and finished (checked above), so its questions may be shown with answers.
+  const details = await getQuestionDetails(rows.data.map((r) => r.question_id));
 
   const byQuestion = new Map(answers.data.map((a) => [a.question_id, a]));
   const template = attempt.exam_templates as unknown as { name: string; negative_mark: number } | null;
@@ -96,20 +81,20 @@ export async function loadAttemptForReview(attemptId: string): Promise<ReviewDat
       wrong: attempt.wrong_count,
       skipped: attempt.skipped_count,
     },
-    questions: (rows.data as unknown as Row[]).map((r) => {
+    questions: rows.data.map((r) => {
+      const q = details.get(r.question_id);
+      if (!q) throw new Error("Could not load the result.");
       const saved = byQuestion.get(r.question_id);
       return {
         position: r.position,
         questionId: r.question_id,
-        text: r.questions.text,
-        explanation: r.questions.explanation,
-        topicId: r.questions.topic_id,
-        topicName: r.questions.topics.name,
-        subjectId: r.questions.topics.subject_id,
-        subjectName: r.questions.topics.subjects.name,
-        options: [...r.questions.options]
-          .sort((a, b) => a.label.localeCompare(b.label))
-          .map((o) => ({ id: o.id, label: o.label, text: o.text, isCorrect: o.is_correct })),
+        text: q.text,
+        explanation: q.explanation,
+        topicId: q.topicId,
+        topicName: q.topicName,
+        subjectId: q.subjectId,
+        subjectName: q.subjectName,
+        options: q.options,
         chosenOptionId: saved?.chosen_option_id ?? null,
         isCorrect: saved?.is_correct ?? null,
       };
@@ -233,25 +218,15 @@ export async function listTopicOutcomes(): Promise<TopicOutcomeRow[]> {
 
   const svc = createAdminSupabase();
   const [questions, answers] = await Promise.all([
-    svc
-      .from("attempt_questions")
-      .select("attempt_id, question_id, questions(topic_id, topics(name, subjects(name)))")
-      .in("attempt_id", ids)
-      .limit(20000),
+    svc.from("attempt_questions").select("attempt_id, question_id").in("attempt_id", ids).limit(20000),
     svc.from("answers").select("attempt_id, question_id, is_correct").in("attempt_id", ids).limit(20000),
   ]);
   if (questions.error || answers.error) throw new Error("Could not load topic results.");
+  const details = await getQuestionDetails([...new Set(questions.data.map((r) => r.question_id))]);
   const outcome = new Map(answers.data.map((a) => [`${a.attempt_id}:${a.question_id}`, a.is_correct as boolean | null]));
-  return (
-    questions.data as unknown as {
-      attempt_id: string;
-      question_id: string;
-      questions: { topic_id: string; topics: { name: string; subjects: { name: string } } };
-    }[]
-  ).map((r) => ({
-    topicId: r.questions.topic_id,
-    topicName: r.questions.topics.name,
-    subjectName: r.questions.topics.subjects.name,
-    isCorrect: outcome.get(`${r.attempt_id}:${r.question_id}`) ?? null,
-  }));
+  return questions.data.flatMap((r) => {
+    const q = details.get(r.question_id);
+    if (!q) return [];
+    return [{ topicId: q.topicId, topicName: q.topicName, subjectName: q.subjectName, isCorrect: outcome.get(`${r.attempt_id}:${r.question_id}`) ?? null }];
+  });
 }

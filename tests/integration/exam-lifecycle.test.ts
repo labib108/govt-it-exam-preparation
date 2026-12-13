@@ -29,6 +29,7 @@ vi.mock("@/shared/supabase/admin", async () => {
 });
 
 const exam = await import("@/modules/exam");
+const { POST } = await import("../../app/api/exam/[attemptId]/leave/route");
 
 let alice: TestUser;
 let bob: TestUser;
@@ -440,5 +441,27 @@ describe("leaving the exam page", () => {
     expect(await exam.leaveAttempt("not-a-uuid", "junk")).toEqual({ submitted: false });
     const { id } = await open(alice);
     expect(await exam.leaveAttempt(id, { pending: [{ questionId: "x" }] })).toEqual({ submitted: false });
+  });
+});
+
+describe("leave route", () => {
+  const call = (attempt: string, headers: Record<string, string>) =>
+    POST(new Request("http://x/api/exam/leave", { method: "POST", body: "{}", headers }), {
+      params: Promise.resolve({ attemptId: attempt }),
+    });
+
+  it("refuses a request from another site or with no origin", async () => {
+    as(alice);
+    const id = attemptId(await start(alice, mixTemplate));
+    expect((await call(id, { origin: "https://evil.example", host: "exam.example.com" })).status).toBe(403);
+    expect((await call(id, { host: "exam.example.com" })).status).toBe(403);
+  });
+
+  it("accepts a request from the site itself", async () => {
+    as(alice);
+    const id = attemptId(await start(alice, mixTemplate));
+    const res = await call(id, { origin: "https://exam.example.com", host: "exam.example.com" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ submitted: false });
   });
 });

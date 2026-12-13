@@ -37,3 +37,4 @@ export {
 } from "./queries/notices";
 export { slugify } from "./domain/notices";
 export { pickSampleQuestions, getSampleKeys, type SampleQuestion, type SampleKey } from "./queries/sample";
+export { getQuestionDetails, type QuestionDetail as QuestionReviewDetail } from "./queries/question-details";

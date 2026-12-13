@@ -6,7 +6,9 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  */
 const b64 = (s: string) => Buffer.from(s, "utf8").toString("base64url");
 const unb64 = (s: string) => Buffer.from(s, "base64url").toString("utf8");
-const mac = (payload: string, secret: string) => createHmac("sha256", secret).update(payload).digest("base64url");
+// Key separation: the signing key is derived from the secret, never the secret itself.
+const signingKey = (secret: string) => createHmac("sha256", secret).update("sample-mock-v1").digest();
+const mac = (payload: string, secret: string) => createHmac("sha256", signingKey(secret)).update(payload).digest("base64url");
 
 export const SAMPLE_TOKEN_TTL_MS = 2 * 60 * 60 * 1000;
 
