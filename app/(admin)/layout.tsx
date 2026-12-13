@@ -4,7 +4,10 @@ import { logOut, requireAdmin } from "@/modules/identity";
 import { Sidebar } from "@/shared/ui/sidebar";
 import { SubmitButton } from "@/shared/ui/submit-button";
 
-const items = [{ href: "/admin", label: "Overview" }];
+const items = [
+  { href: "/admin", label: "Overview" },
+  { href: "/admin/subjects", label: "Subjects and topics" },
+];
 
 // Reads the session (runtime data), so it renders under Suspense.
 async function AdminGate({ children }: { children: React.ReactNode }) {
