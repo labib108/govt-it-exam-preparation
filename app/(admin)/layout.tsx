@@ -8,6 +8,7 @@ const items = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/subjects", label: "Subjects and topics" },
   { href: "/admin/questions", label: "Questions" },
+  { href: "/admin/templates", label: "Exam templates" },
 ];
 
 // Reads the session (runtime data), so it renders under Suspense.
