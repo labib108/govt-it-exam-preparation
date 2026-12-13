@@ -8,6 +8,7 @@ import { describeDuplicate, type DuplicateInfo, type DuplicateRow } from "../dom
 import { resolveRows, type TopicRef } from "../domain/resolve";
 
 const MAX_BYTES = 1_000_000;
+const IMPORT_BATCH = 200;
 const MAX_LISTED = 50;
 
 export type ImportPreview = {
@@ -66,19 +67,38 @@ export async function runCsvImport(_prev: ImportState, formData: FormData): Prom
   if (resolved.length === 0) return { error: "The file has no question rows." };
 
   if (intent === "import") {
-    const { data, error } = await supabase.rpc("import_questions", {
-      p_file_name: fileName,
-      p_total_rows: resolved.length,
-      p_rows: resolved,
-    });
-    if (error) {
-      console.error("import_questions failed", error);
-      return {
-        error: "Import failed and nothing was saved. Check the file and try again.",
-        details: [`Database said: ${error.message} (${error.code})`],
-      };
+    // Batches stay under the API statement timeout. All batches share one import
+    // record; if any batch fails the whole import is undone.
+    let importId: string | null = null;
+    let imported = 0;
+    let duplicates = 0;
+    for (let i = 0; i < resolved.length; i += IMPORT_BATCH) {
+      const { data, error } = await supabase.rpc("import_questions", {
+        p_file_name: fileName,
+        p_total_rows: resolved.length,
+        p_rows: resolved.slice(i, i + IMPORT_BATCH),
+        ...(importId ? { p_import_id: importId } : {}),
+      });
+      if (error || !data) {
+        console.error("import_questions failed", error);
+        let rolledBack = false;
+        if (importId) {
+          const undo = await supabase.rpc("undo_import", { p_import_id: importId });
+          rolledBack = !undo.error;
+        }
+        return {
+          error: rolledBack || !importId
+            ? "Import failed and nothing was saved. Check the file and try again."
+            : "Import failed and could not be undone. Use Undo in the import history.",
+          details: error ? [`Database said: ${error.message} (${error.code})`] : undefined,
+        };
+      }
+      const batch = data as { import_id: string; imported: number; duplicates: number };
+      importId = batch.import_id;
+      imported += batch.imported;
+      duplicates += batch.duplicates;
     }
-    const result = data as { imported: number; duplicates: number };
+    const result = { imported, duplicates };
     revalidatePath("/admin/questions/import");
     revalidatePath("/admin/questions");
     const skipped = result.duplicates > 0 ? ` Skipped ${result.duplicates} duplicate(s).` : "";

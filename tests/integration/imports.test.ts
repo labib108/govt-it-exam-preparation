@@ -55,6 +55,33 @@ describe("import_questions", () => {
     expect(rec.data).toEqual({ total_rows: 2, imported_count: 1, duplicate_count: 1 });
   });
 
+  it("adds later batches to the same import when given its id", async () => {
+    const first = await runImport([row("b1"), row("b2")]);
+    const next = await boss.client.rpc("import_questions", {
+      p_file_name: `file-${tag}.csv`,
+      p_total_rows: 4,
+      p_rows: [row("b3"), row("b1")],
+      p_import_id: first.data.import_id,
+    });
+    expect(next.error).toBeNull();
+    expect(next.data).toMatchObject({ import_id: first.data.import_id, imported: 1, duplicates: 1 });
+    const rec = await admin().from("imports").select("imported_count, duplicate_count").eq("id", first.data.import_id).single();
+    expect(rec.data).toEqual({ imported_count: 3, duplicate_count: 1 });
+    expect(await questionsOf(first.data.import_id)).toHaveLength(3);
+  });
+
+  it("refuses a batch for an import that was undone", async () => {
+    const first = await runImport([row("u1")]);
+    await boss.client.rpc("undo_import", { p_import_id: first.data.import_id });
+    const next = await boss.client.rpc("import_questions", {
+      p_file_name: `file-${tag}.csv`,
+      p_total_rows: 2,
+      p_rows: [row("u2")],
+      p_import_id: first.data.import_id,
+    });
+    expect(next.error).not.toBeNull();
+  });
+
   it("skips a duplicate of a question from an earlier import", async () => {
     const first = await runImport([row("4")]);
     const second = await runImport([row("4", b.topicId)], `second-${tag}.csv`);
