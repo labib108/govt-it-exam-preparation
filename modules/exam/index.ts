@@ -22,3 +22,14 @@ export { listExams, getExamView, type ExamListing, type ExamView, type ExamQuest
 export { ExamScreen } from "./ui/exam-screen";
 export { StartButton } from "./ui/start-button";
 export { leaveAttempt } from "./actions/leave-attempt";
+export {
+  loadAttemptForReview,
+  applyMarks,
+  listFinishedAttempts,
+  listTopicOutcomes,
+  type ReviewData,
+  type ReviewQuestion,
+  type Marks,
+  type FinishedAttempt,
+  type TopicOutcomeRow,
+} from "./queries/review";
