@@ -3,9 +3,7 @@
 **Rule:** update this file at the end of every session so a fresh session can continue with no history. Keep it short and current; overwrite stale items.
 
 ## Current step
-Step 6 — Deploy to Vercel is in progress. Done locally: security headers, bundle secret check (`npm run check:bundle`, also in CI), smoke script (`npm run smoke -- <url>`). Waiting on the user for the outward actions: push to GitHub (CI has never run), production Supabase project, Vercel project and env vars, Supabase auth redirect URLs. See `docs/plan.md` and the README deploy guide.
-
-
+Step 7a (UI redesign: design system and admin) is done and waiting for user review. Do not start 7b until the user approves. Step 6 (deploy) is still waiting on the user for the outward actions: push to GitHub (CI has never run), production Supabase project, Vercel project and env vars, Supabase auth redirect URLs. See `docs/plan.md` and the README.
 ## Done
 - Step 1 (foundation) in 17 commits; Step 2 in the commits after `4c56e12` (`git log`).
 - Step 2 (plus import history/duplicates/undo, commit `53ec797`): catalog domain (Zod schemas, CSV parser, subject-mix check, name resolver), subjects/topics CRUD, question add/edit/list/delete, CSV import (`/admin/questions/import`, sample at `public/sample-questions.csv`), exam template editor, admin sidebar links, Vercel Analytics in the root layout (user request).
@@ -26,11 +24,14 @@ Step 6 — Deploy to Vercel is in progress. Done locally: security headers, bund
 
 - Step 6 prep (commits `76de505`, `132ee2a`): security headers in `next.config.ts` (no CSP yet: needs nonces), `scripts/check-bundle.mjs`, `scripts/smoke.mjs`, CI builds with a sentinel service key and runs the bundle check. Local production build: bundle check and smoke test pass.
 
+- Step 7a: shadcn/ui in `shared/ui` (tokens mapped in `app/globals.css`), shared composites, admin shell and every admin resource as list + `/new` + `/[id]/edit`. No migration. New: bulk delete actions (`modules/catalog/actions/bulk.ts`), `listQuestions` filters/sort, count queries (`getCatalogCounts`, `countStudents`, `countAttempts`), component rules in `docs/ui.md`, index in `docs/components.md`, `/dev/components`.
+- Results (7a): lint, typecheck, unit 119, integration 187, E2E 42 pass locally; `next build` and `npm run check:bundle` pass; `/dev/components` returns 404 under `next start`.
 ## In progress
 - Nothing.
 
 
 ## Next
+0. User reviews 7a. Then 7b (user dashboard, ExamLayout) and 7c (public site, PublicLayout, AuthLayout) per `docs/plan.md`. They must also remove `shared/ui/legacy-card.tsx` and `legacy-fields.tsx` and the old inline styles on user and public pages.
 1. User reviews Step 5, then start Step 6 (`docs/plan.md`). CI has never run: push first and watch it.
 2. Open items below (sample question leak, rate limits).
 
@@ -77,6 +78,7 @@ Step 6 — Deploy to Vercel is in progress. Done locally: security headers, bund
 - Step 5 answers (user): add `notices` table; sample mock = 10 random questions marked on the server (stateless, signed token); admin Users is read-only. Payments still skipped. Logged-out pages read published notices and syllabus names on the server with the service role (anon has no grants).
 - Exam never reads catalog tables: review data comes from catalog `getQuestionDetails` (service role, includes `is_correct`; caller must have verified the finished attempt). The leave route refuses cross-site requests (`Origin` check). `/api/exam` is also guarded in the proxy.
 
+- UI (7a): admin routes moved: `/admin/questions/import` is now `/admin/imports/new`, history at `/admin/imports`, topics at `/admin/topics`; edit pages are `/[id]/edit`. Saves redirect to the list with `?saved=1` (FlashToast shows the toast); "Save & add another" sends `intent=another` and returns a message instead of redirecting. Delete (row and bulk) goes through `deleteSubjects/Topics/Questions/Templates/Notices(ids)` (admin only, max 200, all or nothing). Users are read-only (list + detail view, no create/edit, because roles and plans must not change). Question text stays plain text (no rich HTML) with a live preview. Lists use the URL (`q`, filters, `sort`, `dir`, `page`, `size`); small tables are paged in memory on the server (`shared/utils/list-params.ts`), questions in the database. Use TanStack Table v8 (v9 is the npm default and has a different API). Admin base text is 14px via `text-sm` on the shell; user and public pages stay 16px until 7b/7c.
 ## Open questions
 - Sample mock can be scripted to harvest every active question with its answer (10 per page load, no limit). Options: add `questions.is_sample` (DB change) and sample only those; rate-limit `/sample-mock` at the edge (Vercel firewall). Ask the user before changing the DB.
 - Later UI polish from the review, not done: inputs have no error state (`aria-invalid`), nav has no `aria-current`, Bangla text is not marked `lang="bn"`, palette cell border contrast (spec tension), exam popups are inline, not a shared Modal.
@@ -101,4 +103,4 @@ npx supabase start
 ```
 
 ## Last updated
-2026-12-14 — Step 5 complete.
+2026-12-14 — Step 7a complete (UI redesign: design system and admin).

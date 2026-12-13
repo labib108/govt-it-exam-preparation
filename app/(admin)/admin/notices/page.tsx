@@ -1,35 +1,27 @@
 import Link from "next/link";
-import { listNotices } from "@/modules/catalog";
-import { buttonClass } from "@/shared/ui/button";
+import { deleteNotices, NOTICE_LIST, pageNotices } from "@/modules/catalog";
+import { Button } from "@/shared/ui/button";
+import { PageHeader } from "@/shared/ui/page-header";
+import { parseListParams } from "@/shared/utils/list-params";
+import { NoticesTable } from "./_components/notices-table";
 
 export const metadata = { title: "Notices" };
 
-export default async function NoticesAdminPage() {
-  const notices = await listNotices();
+export default async function NoticesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = parseListParams(await searchParams, NOTICE_LIST);
+  const { rows, total, page } = await pageNotices(params);
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Notices</h1>
-        <Link href="/admin/notices/new" className={buttonClass("primary")}>
-          Add notice
-        </Link>
-      </div>
-      {notices.length === 0 ? (
-        <p className="text-muted">No notices yet.</p>
-      ) : (
-        <ul className="flex flex-col divide-y divide-border rounded-control border border-border">
-          {notices.map((n) => (
-            <li key={n.id}>
-              <Link href={`/admin/notices/${n.id}`} className="flex flex-col gap-1 px-4 py-3 hover:bg-surface">
-                <span className="text-base text-text">{n.title}</span>
-                <span className="text-sm text-muted">
-                  {n.is_published ? "Published" : "Draft"} · /notices/{n.slug} · {n.created_at.slice(0, 10)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Notices"
+        description="Announcements shown on the public Notices page."
+        action={
+          <Button asChild>
+            <Link href="/admin/notices/new">Add notice</Link>
+          </Button>
+        }
+      />
+      <NoticesTable rows={rows} total={total} page={page} params={params} onDelete={deleteNotices} />
     </div>
   );
 }

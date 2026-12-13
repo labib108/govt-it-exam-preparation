@@ -71,15 +71,16 @@ Finish one step, then stop and show the user before the next. Each step ends wit
 **Goal:** professional UI on shadcn/ui. No change to business logic, database or permissions. Keep the palette (white base, one blue accent, flat, no gradients).
 **Read:** ui.md, security.md, testing.md
 ### 7a — Design system and admin
-- [ ] ui.md updated first (shadcn, tokens, 14px base, radius 8px, page patterns)
-- [ ] shadcn/ui installed; tokens mapped to the existing palette; Inter + Noto Sans Bengali
-- [ ] shared/ui: PageHeader, DataTable, EmptyState, ConfirmDialog, StatCard, FormSection
-- [ ] Admin shell: collapsible grouped sidebar, top bar with breadcrumb and user menu, mobile Sheet
-- [ ] Resource pattern: list + `/new` + `/[id]/edit` for subjects, topics, questions, templates, users, notices, imports
-- [ ] DataTable lists: search, filters, sort, column visibility, server pagination, row actions, bulk delete, empty and loading states
-- [ ] Question form page (preview, Save and Save & add another); CSV import page with preview and history table
-- [ ] Dashboard overview with StatCards and recent imports
-- [ ] E2E updated for new paths; ui-reviewer and security-review run
+- [x] ui.md updated first (shadcn, tokens, 14px base, radius 8px, page patterns)
+- [x] shadcn/ui installed; tokens mapped to the existing palette; Inter + Noto Sans Bengali
+- [x] shared/ui: PageHeader, DataTable, EmptyState, ConfirmDialog, StatCard, FormSection
+- [x] Admin shell: collapsible grouped sidebar, top bar with breadcrumb and user menu, mobile Sheet
+- [x] Resource pattern: list + `/new` + `/[id]/edit` for subjects, topics, questions, templates, users, notices, imports
+- [x] DataTable lists: search, filters, sort, column visibility, server pagination, row actions, bulk delete, empty and loading states
+- [x] Question form page (preview, Save and Save & add another); CSV import page with preview and history table
+- [x] Dashboard overview with StatCards and recent imports
+- [x] E2E updated for new paths; ui-reviewer and security-review run
+- [x] Component rules in ui.md, `docs/components.md` index, `/dev/components` page, audit of earlier code
 ### 7b — User dashboard
 - [ ] Student shell and sidebar; overview; exam cards; attempts DataTable
 - [ ] Result page: summary, subject and topic accuracy tables, answer review badges

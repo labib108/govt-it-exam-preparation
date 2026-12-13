@@ -46,7 +46,8 @@ export async function saveQuestion(_prev: CatalogState, formData: FormData): Pro
     return { error: error.code === "23503" ? "That topic no longer exists." : "Could not save the question." };
   }
   revalidatePath("/admin/questions");
-  redirect("/admin/questions");
+  if (formData.get("intent") === "another") return { message: "Question saved." };
+  redirect("/admin/questions?saved=1");
 }
 
 export async function deleteQuestion(_prev: CatalogState, formData: FormData): Promise<CatalogState> {

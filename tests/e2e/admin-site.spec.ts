@@ -28,11 +28,11 @@ test("an admin publishes a notice, visitors see it, then it is unpublished", asy
   await page.goto("/admin/notices/new");
   await page.getByLabel("Title").fill(`Hello ${tag}`);
   await page.getByLabel(/Web address/).fill(`hello-${tag}`);
-  await page.getByLabel(/^Text/).fill("First paragraph.");
+  await page.getByLabel("Body").fill("First paragraph.");
   await page.getByRole("checkbox", { name: /Published/ }).check();
-  await page.getByRole("button", { name: "Save notice" }).click();
-  await expect(page).toHaveURL(/\/admin\/notices$/);
-  await expect(page.getByText(`Hello ${tag}`)).toBeVisible();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/notices(\?saved=1)?$/);
+  await expect(page.getByRole("link", { name: `Hello ${tag}` })).toBeVisible();
 
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto(`/notices/hello-${tag}`);
@@ -44,8 +44,8 @@ test("an admin publishes a notice, visitors see it, then it is unpublished", asy
   await expect(page.getByRole("checkbox", { name: /Published/ })).toBeChecked();
   await page.getByRole("checkbox", { name: /Published/ }).uncheck();
   await expect(page.getByRole("checkbox", { name: /Published/ })).not.toBeChecked();
-  await page.getByRole("button", { name: "Save notice" }).click();
-  await expect(page).toHaveURL(/\/admin\/notices$/);
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/notices(\?saved=1)?$/);
   const row = (await admin().from("notices").select("is_published").eq("slug", `hello-${tag}`).single()).data!;
   expect(row.is_published).toBe(false);
   await visitor.goto(`/notices/hello-${tag}`);

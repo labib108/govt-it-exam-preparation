@@ -20,7 +20,7 @@ Defined once as Tailwind theme tokens. Never hard-coded elsewhere.
 
 ## Rules
 - One accent color: blue. Green, red and amber carry meaning only (correct, wrong or low time, flagged), never decoration.
-- Meet WCAG AA contrast (4.5:1 body, 3:1 large text and UI). Visible focus on every interactive element. Touch targets at least 44px.
+- Meet WCAG AA contrast (4.5:1 body, 3:1 large text and UI). Visible focus on every interactive element. Touch targets at least 44px below the `md` breakpoint; dense 36px controls are allowed from `md` up (pointer devices).
 - Buttons: solid Primary for the main action, white with Border for secondary. Corners 8px (radius token `--radius`).
 - Admin dashboard uses the same palette with a white sidebar, not a dark theme.
 - Mobile first. Exam screen must work at 360px without horizontal scroll.

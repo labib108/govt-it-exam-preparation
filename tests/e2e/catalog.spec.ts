@@ -29,38 +29,94 @@ test.afterAll(async () => {
   await deleteUser(boss.id);
 });
 
+async function choose(page: Page, label: string, option: string) {
+  await page.getByLabel(label, { exact: true }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+}
+
+async function search(page: Page, placeholder: string, text: string) {
+  await page.getByRole("searchbox", { name: placeholder }).or(page.getByPlaceholder(placeholder)).fill(text);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+}
+
 test.describe.serial("admin catalog", () => {
   test("adds a subject and a topic", async ({ page }) => {
     await logInAsAdmin(page);
-    await page.goto("/admin/subjects");
+    await page.goto("/admin/subjects/new");
     await page.getByLabel("Name", { exact: true }).fill(subject);
-    await page.getByRole("button", { name: "Add subject" }).click();
-    await expect(page.getByRole("heading", { name: subject })).toBeVisible();
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page).toHaveURL(/\/admin\/subjects/);
+    await search(page, "Search subjects", subject);
+    await expect(page.getByRole("link", { name: subject })).toBeVisible();
 
-    const newTopic = page.getByLabel(`New topic in ${subject}`);
-    await newTopic.fill(topic);
-    await newTopic.locator("xpath=ancestor::form").getByRole("button", { name: "Add topic" }).click();
-    await expect(page.locator(`input[value="${topic}"]`)).toBeVisible();
+    await page.goto("/admin/topics/new");
+    await choose(page, "Subject", subject);
+    await page.getByLabel("Name", { exact: true }).fill(topic);
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page).toHaveURL(/\/admin\/topics/);
+    await search(page, "Search topics", topic);
+    await expect(page.getByRole("link", { name: topic })).toBeVisible();
   });
 
-  test("adds a question with four options", async ({ page }) => {
+  test("shows field errors and does not save an empty question", async ({ page }) => {
     await logInAsAdmin(page);
     await page.goto("/admin/questions/new");
-    await page.getByLabel("Topic", { exact: true }).selectOption({ label: topic });
+    await page.getByRole("button", { name: "Save question" }).click();
+    await expect(page.getByText("Choose a subject.")).toBeVisible();
+    await expect(page.getByText("Question text is required.")).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/questions\/new$/);
+  });
+
+  test("adds a question with four options and a live preview", async ({ page }) => {
+    await logInAsAdmin(page);
+    await page.goto("/admin/questions/new");
+    await choose(page, "Subject", subject);
+    await choose(page, "Topic", topic);
     await page.getByLabel("Question", { exact: true }).fill(`What is 2+2? ${tag}`);
     await page.getByLabel("Option A", { exact: true }).fill("3");
     await page.getByLabel("Option B", { exact: true }).fill("4");
     await page.getByLabel("Option C", { exact: true }).fill("5");
     await page.getByLabel("Option D", { exact: true }).fill("6");
-    await page.getByLabel("Option B is correct").check();
+    await page.getByLabel("Option B is correct").click();
+    await expect(page.getByLabel("Live preview")).toContainText(`What is 2+2? ${tag}`);
+    await expect(page.getByLabel("Live preview")).toContainText("Correct");
     await page.getByRole("button", { name: "Save question" }).click();
-    await expect(page).toHaveURL(/\/admin\/questions$/);
-    await expect(page.getByText(`What is 2+2? ${tag}`)).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/questions/);
+    await search(page, "Search questions", tag);
+    await expect(page.getByRole("link", { name: `What is 2+2? ${tag}` })).toBeVisible();
+  });
+
+  test("save and add another keeps the page and clears the text", async ({ page }) => {
+    await logInAsAdmin(page);
+    await page.goto("/admin/questions/new");
+    await choose(page, "Subject", subject);
+    await choose(page, "Topic", topic);
+    await page.getByLabel("Question", { exact: true }).fill(`Another one ${tag}`);
+    for (const l of ["A", "B", "C", "D"]) await page.getByLabel(`Option ${l}`, { exact: true }).fill(l.toLowerCase());
+    await page.getByLabel("Option A is correct").click();
+    await page.getByRole("button", { name: "Save & add another" }).click();
+    await expect(page.getByText("Question saved.")).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/questions\/new$/);
+    await expect(page.getByLabel("Question", { exact: true })).toHaveValue("");
+  });
+
+  test("filters the question list and deletes in bulk after confirming", async ({ page }) => {
+    await logInAsAdmin(page);
+    await page.goto(`/admin/questions?q=${encodeURIComponent(tag)}`);
+    await expect(page.getByRole("link", { name: `Another one ${tag}` })).toBeVisible();
+    await page.getByLabel("Select all rows on this page").check();
+    await expect(page.getByText("2 selected")).toBeVisible();
+    await page.getByRole("button", { name: "Delete selected" }).click();
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.getByRole("link", { name: `Another one ${tag}` })).toBeVisible();
+    await page.getByRole("button", { name: "Delete selected" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+    await expect(page.getByText(/No questions match/)).toBeVisible();
   });
 
   test("previews, imports, flags duplicates with their location, and undoes an import", async ({ page }) => {
     await logInAsAdmin(page);
-    await page.goto("/admin/questions/import");
+    await page.goto("/admin/imports/new");
     const header = "subject,topic,question,A,B,C,D,correct,explanation";
     const file = (name: string, csv: string) =>
       page.setInputFiles("#file", { name, mimeType: "text/csv", buffer: Buffer.from(csv) });
@@ -69,7 +125,7 @@ test.describe.serial("admin catalog", () => {
     await file("bad.csv", `${header}\n${subject},${topic},Bad row ${tag},1,2,3,4,Z,`);
     await page.getByRole("button", { name: "Preview" }).click();
     await expect(page.getByText("Nothing was imported")).toBeVisible();
-    await expect(page.getByText("Line 2: correct must be A, B, C or D")).toBeVisible();
+    await expect(page.getByRole("cell", { name: "correct must be A, B, C or D" })).toBeVisible();
 
     // a good file: preview first, then import
     const good =
@@ -78,14 +134,15 @@ test.describe.serial("admin catalog", () => {
       `${subject},${topic},"Imported, two ${tag}",a,b,c,d,C,why`;
     await file(`first-${tag}.csv`, good);
     await page.getByRole("button", { name: "Preview" }).click();
-    await expect(page.getByRole("region", { name: "Preview" })).toContainText("2 new");
+    await expect(page.getByText(`Preview: first-${tag}.csv`)).toBeVisible();
+    await expect(page.getByRole("row", { name: /New 2 Will be added/ })).toBeVisible();
     await page.getByRole("button", { name: "Import 2 new question(s)" }).click();
     await expect(page.getByText("Imported 2 new question(s).")).toBeVisible();
 
     // the same rows again: every one is a duplicate and the preview says where it lives
     await file(`second-${tag}.csv`, good);
     await page.getByRole("button", { name: "Preview" }).click();
-    const dupes = page.getByRole("list", { name: "Duplicates" });
+    const dupes = page.getByRole("table", { name: "Duplicates" });
     await expect(dupes).toContainText(`Already in ${subject} › ${topic} (imported from "first-${tag}.csv"`);
     await expect(page.getByText("Nothing new to import.")).toBeVisible();
     await expect(page.getByRole("button", { name: /^Import \d+ new/ })).toHaveCount(0);
@@ -94,18 +151,17 @@ test.describe.serial("admin catalog", () => {
     await file(`third-${tag}.csv`, `${header}\n${subject},${topic},Imported three ${tag},a,b,c,d,B,`);
     await expect(page.getByRole("button", { name: /^Import \d+ new/ })).toHaveCount(0);
     await page.getByRole("button", { name: "Preview" }).click();
-    await expect(page.getByRole("region", { name: "Preview" })).toContainText("1 new");
+    await expect(page.getByRole("row", { name: /New 1 Will be added/ })).toBeVisible();
 
-    // history lists the first import; undo needs the checkbox, then removes its questions
-    await page.goto("/admin/questions/import");
-    const entry = page.getByRole("listitem").filter({ hasText: `first-${tag}.csv` });
-    await expect(entry).toContainText("2 imported");
-    await entry.getByRole("button", { name: "Undo import" }).click();
-    await expect(entry.getByText("Tick the box to confirm.")).toBeVisible();
-    await entry.getByLabel("Delete the 2 question(s) from this import").check();
-    await entry.getByRole("button", { name: "Undo import" }).click();
+    // history lists the first import; undo asks to confirm, then removes its questions
+    await page.goto("/admin/imports");
+    await search(page, "Search by file name", `first-${tag}`);
+    const entry = page.getByRole("row").filter({ hasText: `first-${tag}.csv` });
+    await expect(entry).toContainText("Active");
+    await entry.getByRole("button", { name: `Undo import first-${tag}.csv` }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Undo import" }).click();
     await expect(entry).toContainText("Undone");
-    await expect(entry.getByRole("button", { name: "Undo import" })).toHaveCount(0);
+    await expect(entry.getByRole("button", { name: /Undo import/ })).toHaveCount(0);
 
     await page.goto(`/admin/questions?q=${encodeURIComponent("Imported")}`);
     await expect(page.getByText(`Imported one ${tag}`)).toHaveCount(0);
@@ -117,13 +173,14 @@ test.describe.serial("admin catalog", () => {
     await page.getByLabel("Name", { exact: true }).fill(`Template ${tag}`);
     await page.getByLabel("Total questions").fill("10");
     await page.getByLabel(subject, { exact: true }).fill("7");
-    await page.getByRole("button", { name: "Save template" }).click();
+    await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByText("add up to 7, but total questions is 10")).toBeVisible();
 
     await page.getByLabel(subject, { exact: true }).fill("10");
-    await page.getByRole("button", { name: "Save template" }).click();
-    await expect(page).toHaveURL(/\/admin\/templates$/, { timeout: 20_000 });
-    await expect(page.getByText(`Template ${tag}`)).toBeVisible();
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page).toHaveURL(/\/admin\/templates/, { timeout: 20_000 });
+    await search(page, "Search templates", `Template ${tag}`);
+    await expect(page.getByRole("link", { name: `Template ${tag}` })).toBeVisible();
   });
 });
 

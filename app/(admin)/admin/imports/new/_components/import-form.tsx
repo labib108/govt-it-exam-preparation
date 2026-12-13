@@ -1,9 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import type { ImportState } from "@/modules/catalog";
 import { Alert } from "@/shared/ui/alert";
+import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
+import { FormSection } from "@/shared/ui/form-section";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+
+/** "Line 12: message" -> { line: "12", message }. */
+function splitProblem(text: string) {
+  const match = /^Line (\d+): (.*)$/.exec(text);
+  return match ? { line: match[1], message: match[2] } : { line: "", message: text };
+}
 
 export function ImportForm({ action }: { action: (prev: ImportState, formData: FormData) => Promise<ImportState> }) {
   const [state, dispatch, pending] = useActionState(action, {});
@@ -11,10 +23,11 @@ export function ImportForm({ action }: { action: (prev: ImportState, formData: F
   const [fileChanged, setFileChanged] = useState(false);
   const preview = state.preview;
   const canImport = !!preview && !fileChanged && preview.newCount > 0;
+  const problems = state.error && state.details ? state.details.map(splitProblem) : [];
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
@@ -24,56 +37,107 @@ export function ImportForm({ action }: { action: (prev: ImportState, formData: F
       }}
     >
       {state.error && <Alert tone="danger">{state.error}</Alert>}
-      {state.details && state.details.length > 0 && (
-        <ul aria-label="Problems" className="list-disc rounded-control border border-border bg-surface py-3 pl-8 pr-4 text-sm">
-          {state.details.map((d) => (
-            <li key={d}>{d}</li>
-          ))}
-        </ul>
+      {state.message && (
+        <Alert tone="success">
+          {state.message} <Link href="/admin/imports" className="font-medium underline">View import history</Link>
+        </Alert>
       )}
-      {state.message && <Alert tone="success">{state.message}</Alert>}
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="file" className="text-sm font-medium">
-          CSV file
-        </label>
-        <input
-          id="file"
-          name="file"
-          type="file"
-          accept=".csv,text/csv"
-          required
-          className="min-h-11 text-base"
-          onChange={() => setFileChanged(true)}
-        />
-      </div>
+      <FormSection title="CSV file" description="Columns: subject, topic, question, A, B, C, D, correct, explanation. Maximum 1 MB.">
+        <div className="grid gap-2">
+          <Label htmlFor="file">CSV file</Label>
+          <Input id="file" name="file" type="file" accept=".csv,text/csv" required onChange={() => setFileChanged(true)} />
+          <p className="text-sm text-muted-foreground">
+            <a href="/sample-questions.csv" download className="text-primary underline">
+              Download a sample file
+            </a>
+          </p>
+        </div>
+      </FormSection>
+
+      {problems.length > 0 && (
+        <FormSection title="Conflicts" description="Fix these in the file. Nothing is imported until every row is valid.">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Line</TableHead>
+                <TableHead>Problem</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {problems.map((p) => (
+                <TableRow key={`${p.line}-${p.message}`}>
+                  <TableCell>{p.line}</TableCell>
+                  <TableCell className="whitespace-normal">{p.message}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </FormSection>
+      )}
 
       {preview && (
-        <section aria-label="Preview" className="flex flex-col gap-3 rounded-control border border-border p-4">
-          <h2 className="text-lg font-semibold">Preview: {preview.fileName}</h2>
-          <p>
-            {preview.totalRows} row(s): <strong>{preview.newCount} new</strong>, {preview.totalRows - preview.newCount} duplicate(s) that will be skipped.
-          </p>
+        <FormSection title={`Preview: ${preview.fileName}`}>
           {fileChanged && <Alert tone="warning">You chose a different file. Preview it again before importing.</Alert>}
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Status</TableHead>
+                <TableHead>Rows</TableHead>
+                <TableHead>What happens</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow>
+                <TableCell>
+                  <Badge variant="success">New</Badge>
+                </TableCell>
+                <TableCell>{preview.newCount}</TableCell>
+                <TableCell>Will be added</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>
+                  <Badge variant="warning">Duplicate</Badge>
+                </TableCell>
+                <TableCell>{preview.totalRows - preview.newCount}</TableCell>
+                <TableCell>Skipped</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>
+                  <Badge variant="danger">Conflict</Badge>
+                </TableCell>
+                <TableCell>0</TableCell>
+                <TableCell>Any conflict blocks the whole file</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
           {preview.duplicates.length > 0 && (
-            <ul aria-label="Duplicates" className="flex flex-col divide-y divide-border rounded-control border border-border text-sm">
-              {preview.duplicates.map((d) => (
-                <li key={d.line} className="flex flex-col gap-1 px-3 py-2">
-                  <span>
-                    Line {d.line}: {d.text}
-                  </span>
-                  <span className="text-muted">{d.where}</span>
-                </li>
-              ))}
-              {preview.moreDuplicates > 0 && <li className="px-3 py-2 text-muted">…and {preview.moreDuplicates} more.</li>}
-            </ul>
+            <Table aria-label="Duplicates">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Line</TableHead>
+                  <TableHead>Question</TableHead>
+                  <TableHead>Already exists</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {preview.duplicates.map((d) => (
+                  <TableRow key={d.line}>
+                    <TableCell>{d.line}</TableCell>
+                    <TableCell className="max-w-xs whitespace-normal">{d.text}</TableCell>
+                    <TableCell className="whitespace-normal text-muted-foreground">{d.where}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
-          {preview.newCount === 0 && <p className="text-muted">Nothing new to import.</p>}
-        </section>
+          {preview.moreDuplicates > 0 && <p className="text-sm text-muted-foreground">…and {preview.moreDuplicates} more duplicates.</p>}
+          {preview.newCount === 0 && <p className="text-sm text-muted-foreground">Nothing new to import.</p>}
+        </FormSection>
       )}
 
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" name="intent" value="preview" variant={canImport ? "secondary" : "primary"} disabled={pending}>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" name="intent" value="preview" variant={canImport ? "secondary" : "primary"} disabled={pending} aria-busy={pending}>
           {pending ? "Please wait…" : "Preview"}
         </Button>
         {canImport && (

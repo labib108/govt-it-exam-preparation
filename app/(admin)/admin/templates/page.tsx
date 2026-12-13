@@ -1,36 +1,27 @@
 import Link from "next/link";
-import { listTemplates } from "@/modules/catalog";
-import { buttonClass } from "@/shared/ui/button";
+import { deleteTemplates, pageTemplates, TEMPLATE_LIST } from "@/modules/catalog";
+import { Button } from "@/shared/ui/button";
+import { PageHeader } from "@/shared/ui/page-header";
+import { parseListParams } from "@/shared/utils/list-params";
+import { TemplatesTable } from "./_components/templates-table";
 
 export const metadata = { title: "Exam templates" };
 
-export default async function TemplatesPage() {
-  const templates = await listTemplates();
+export default async function TemplatesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = parseListParams(await searchParams, TEMPLATE_LIST);
+  const { rows, total, page } = await pageTemplates(params);
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Exam templates</h1>
-        <Link href="/admin/templates/new" className={buttonClass("primary")}>
-          Add template
-        </Link>
-      </div>
-      {templates.length === 0 ? (
-        <p className="text-muted">No exam templates yet.</p>
-      ) : (
-        <ul className="flex flex-col divide-y divide-border rounded-control border border-border">
-          {templates.map((t) => (
-            <li key={t.id}>
-              <Link href={`/admin/templates/${t.id}`} className="flex flex-col gap-1 px-4 py-3 hover:bg-surface">
-                <span className="text-base text-text">{t.name}</span>
-                <span className="text-sm text-muted">
-                  {t.total_questions} questions · {t.duration_minutes} min · {t.required_plan} ·{" "}
-                  {t.is_published ? "Published" : "Draft"}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Exam templates"
+        description="Each template sets the questions per subject, time and marking."
+        action={
+          <Button asChild>
+            <Link href="/admin/templates/new">Add template</Link>
+          </Button>
+        }
+      />
+      <TemplatesTable rows={rows} total={total} page={page} params={params} onDelete={deleteTemplates} />
     </div>
   );
 }

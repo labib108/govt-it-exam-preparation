@@ -10,7 +10,11 @@ export type QuestionListItem = {
   is_active: boolean;
   topic_name: string;
   subject_name: string;
+  difficulty: number;
+  created_at: string;
 };
+
+export const QUESTION_SORTS = ["created_at", "text", "difficulty", "is_active"] as const;
 
 export type QuestionDetail = {
   id: string;
@@ -28,19 +32,34 @@ type ListRow = {
   id: string;
   text: string;
   is_active: boolean;
+  difficulty: number;
+  created_at: string;
   topics: { name: string; subjects: { name: string } | null } | null;
 };
 
-export async function listQuestions(opts: { topicId?: string; search?: string; page?: number }) {
+export async function listQuestions(opts: {
+  topicId?: string;
+  subjectId?: string;
+  difficulty?: number;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+  sort?: (typeof QUESTION_SORTS)[number];
+  dir?: "asc" | "desc";
+}) {
   await requireAdmin();
   const supabase = await createServerSupabase();
   const page = Math.max(1, opts.page ?? 1);
+  const pageSize = opts.pageSize ?? PAGE_SIZE;
   let query = supabase
     .from("questions")
-    .select("id, text, is_active, topics(name, subjects(name))", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+    .select("id, text, is_active, difficulty, created_at, topics!inner(name, subject_id, subjects(name))", { count: "exact" })
+    .order(opts.sort ?? "created_at", { ascending: (opts.dir ?? "desc") === "asc" })
+    .order("id")
+    .range((page - 1) * pageSize, page * pageSize - 1);
   if (opts.topicId) query = query.eq("topic_id", opts.topicId);
+  if (opts.subjectId) query = query.eq("topics.subject_id", opts.subjectId);
+  if (opts.difficulty) query = query.eq("difficulty", opts.difficulty);
   if (opts.search) {
     const escaped = opts.search.replace(/[\\%_]/g, (c) => `\\${c}`);
     query = query.ilike("text", `%${escaped}%`);
@@ -51,10 +70,12 @@ export async function listQuestions(opts: { topicId?: string; search?: string; p
     id: r.id,
     text: r.text,
     is_active: r.is_active,
+    difficulty: r.difficulty,
+    created_at: r.created_at,
     topic_name: r.topics?.name ?? "",
     subject_name: r.topics?.subjects?.name ?? "",
   }));
-  return { rows, total: count ?? 0, page, pageSize: PAGE_SIZE };
+  return { rows, total: count ?? 0, page, pageSize };
 }
 
 export async function getQuestion(id: string): Promise<QuestionDetail | null> {

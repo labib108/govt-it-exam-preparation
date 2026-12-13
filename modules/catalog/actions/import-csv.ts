@@ -99,7 +99,7 @@ export async function runCsvImport(_prev: ImportState, formData: FormData): Prom
       duplicates += batch.duplicates;
     }
     const result = { imported, duplicates };
-    revalidatePath("/admin/questions/import");
+    revalidatePath("/admin/imports");
     revalidatePath("/admin/questions");
     const skipped = result.duplicates > 0 ? ` Skipped ${result.duplicates} duplicate(s).` : "";
     return { message: `Imported ${result.imported} new question(s).${skipped}` };

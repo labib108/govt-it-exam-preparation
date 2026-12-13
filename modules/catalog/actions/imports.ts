@@ -22,7 +22,7 @@ export async function undoImport(_prev: CatalogState, formData: FormData): Promi
     if (/already undone/.test(error.message)) return { error: "This import was already undone." };
     return { error: "Could not undo the import." };
   }
-  revalidatePath("/admin/questions/import");
+  revalidatePath("/admin/imports");
   revalidatePath("/admin/questions");
   return { message: `Import undone. ${data} question(s) removed.` };
 }

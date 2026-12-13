@@ -50,7 +50,7 @@ export async function saveTemplate(_prev: CatalogState, formData: FormData): Pro
     : await supabase.from("exam_templates").insert(parsed.data);
   if (error) return { error: "Could not save the template." };
   revalidatePath("/admin/templates");
-  redirect("/admin/templates");
+  redirect("/admin/templates?saved=1");
 }
 
 export async function deleteTemplate(_prev: CatalogState, formData: FormData): Promise<CatalogState> {

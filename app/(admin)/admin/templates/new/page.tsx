@@ -1,14 +1,13 @@
-import { listSubjects } from "@/modules/catalog";
-import { TemplateForm } from "../template-form";
+import { listSubjects, TemplateForm } from "@/modules/catalog";
+import { PageHeader } from "@/shared/ui/page-header";
 
-export const metadata = { title: "New exam template" };
+export const metadata = { title: "Add exam template" };
 
 export default async function NewTemplatePage() {
-  const subjects = await listSubjects();
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">New exam template</h1>
-      <TemplateForm subjects={subjects} />
+    <div className="flex max-w-2xl flex-col gap-6">
+      <PageHeader title="Add exam template" />
+      <TemplateForm subjects={await listSubjects()} />
     </div>
   );
 }

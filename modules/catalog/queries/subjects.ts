@@ -17,10 +17,12 @@ export async function listSubjects(): Promise<Subject[]> {
   return data;
 }
 
-export async function listTopics(): Promise<Topic[]> {
+export async function listTopics(opts: { subjectId?: string } = {}): Promise<Topic[]> {
   await requireAdmin();
   const supabase = await createServerSupabase();
-  const { data, error } = await supabase.from("topics").select("id, subject_id, name").order("name");
+  let query = supabase.from("topics").select("id, subject_id, name").order("name");
+  if (opts.subjectId) query = query.eq("subject_id", opts.subjectId);
+  const { data, error } = await query;
   if (error) throw new Error("Could not load topics.");
   return data;
 }

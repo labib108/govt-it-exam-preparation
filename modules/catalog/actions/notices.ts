@@ -31,7 +31,7 @@ export async function saveNotice(_prev: CatalogState, formData: FormData): Promi
   }
   revalidatePath("/admin/notices");
   revalidatePath("/notices");
-  redirect("/admin/notices");
+  redirect("/admin/notices?saved=1");
 }
 
 export async function deleteNotice(_prev: CatalogState, formData: FormData): Promise<CatalogState> {

@@ -1,3 +1,4 @@
+export { countAttempts } from "./queries/count-attempts";
 export {
   NotEnoughQuestionsError,
   selectQuestions,

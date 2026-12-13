@@ -1,12 +1,16 @@
+import { EmptyState } from "@/shared/ui/empty-state";
+import { PageHeader } from "@/shared/ui/page-header";
+
 export const metadata = { title: "Subscription" };
 
 export default function SubscriptionPage() {
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Subscription</h1>
-      <p className="text-muted">
-        Payments are not set up yet. Every user is on the free plan. Plans and paid exams will be managed here later.
-      </p>
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Subscription" />
+      <EmptyState
+        title="Payments are not set up yet"
+        description="Every user is on the free plan. Plans and paid exams will be managed here later."
+      />
     </div>
   );
 }

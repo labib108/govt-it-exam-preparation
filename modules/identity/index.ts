@@ -12,3 +12,5 @@ export {
   type Role,
 } from "./domain/permissions";
 export { listUsers, type UserRow } from "./queries/list-users";
+export { countStudents } from "./queries/count-students";
+export { pageUsers, getUserRow, USER_LIST } from "./queries/page-users";

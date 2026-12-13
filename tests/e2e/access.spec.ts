@@ -78,7 +78,7 @@ test.describe("roles", () => {
       await expect(page).toHaveURL(/\/dashboard$/);
       await page.goto("/admin");
       await expect(page).toHaveURL(/\/dashboard$/);
-      await expect(page.getByRole("heading", { name: "Admin overview" })).toHaveCount(0);
+      await expect(page.getByRole("heading", { name: "Overview" })).toHaveCount(0);
     } finally {
       await deleteUser(user.id);
     }
@@ -89,7 +89,7 @@ test.describe("roles", () => {
     try {
       await logIn(page, user.email);
       await expect(page).toHaveURL(/\/admin$/);
-      await expect(page.getByRole("heading", { name: "Admin overview" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
       await expect(page.getByRole("navigation", { name: "Admin" })).toBeVisible();
     } finally {
       await deleteUser(user.id);

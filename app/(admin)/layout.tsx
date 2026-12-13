@@ -1,17 +1,34 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { logOut, requireAdmin } from "@/modules/identity";
-import { Sidebar } from "@/shared/ui/sidebar";
-import { SubmitButton } from "@/shared/ui/submit-button";
+import { TableSkeleton } from "@/shared/ui/data-table";
+import { DashboardLayout, type NavGroup } from "@/shared/ui/layouts/dashboard-layout";
 
-const items = [
-  { href: "/admin", label: "Overview" },
-  { href: "/admin/subjects", label: "Subjects and topics" },
-  { href: "/admin/questions", label: "Questions" },
-  { href: "/admin/templates", label: "Exam templates" },
-  { href: "/admin/notices", label: "Notices" },
-  { href: "/admin/users", label: "Users" },
-  { href: "/admin/subscription", label: "Subscription" },
+const groups: NavGroup[] = [
+  { label: "Overview", items: [{ href: "/admin", label: "Overview", icon: "overview" }] },
+  {
+    label: "Catalog",
+    items: [
+      { href: "/admin/subjects", label: "Subjects", icon: "subjects" },
+      { href: "/admin/topics", label: "Topics", icon: "topics" },
+      { href: "/admin/questions", label: "Questions", icon: "questions" },
+    ],
+  },
+  {
+    label: "Exams",
+    items: [
+      { href: "/admin/templates", label: "Exam templates", icon: "templates" },
+      { href: "/admin/imports", label: "Imports", icon: "imports" },
+    ],
+  },
+  {
+    label: "Users",
+    items: [
+      { href: "/admin/users", label: "Users", icon: "users" },
+      { href: "/admin/subscription", label: "Subscription", icon: "subscription" },
+    ],
+  },
+  { label: "Content", items: [{ href: "/admin/notices", label: "Notices", icon: "notices" }] },
 ];
 
 // Reads the session (runtime data), so it renders under Suspense.
@@ -23,20 +40,13 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      <Sidebar title="Admin" items={items} />
-      <div className="flex-1">
-        <header className="flex justify-end border-b border-border px-4 py-3">
-          <form action={logOut}>
-            <SubmitButton variant="secondary">Log out</SubmitButton>
-          </form>
-        </header>
-        <main id="main" className="px-4 py-8">
-          <Suspense fallback={<p className="text-muted">Loading…</p>}>
-            <AdminGate>{children}</AdminGate>
-          </Suspense>
-        </main>
-      </div>
-    </div>
+    // The shell reads the URL (active link, breadcrumb), so it streams in under Suspense too.
+    <Suspense fallback={<TableSkeleton />}>
+      <DashboardLayout title="Admin" root="/admin" groups={groups} userLabel="Admin" userRole="Administrator" logoutAction={logOut}>
+        <Suspense fallback={<TableSkeleton />}>
+          <AdminGate>{children}</AdminGate>
+        </Suspense>
+      </DashboardLayout>
+    </Suspense>
   );
 }
