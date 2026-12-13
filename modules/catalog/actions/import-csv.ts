@@ -71,7 +71,13 @@ export async function runCsvImport(_prev: ImportState, formData: FormData): Prom
       p_total_rows: resolved.length,
       p_rows: resolved,
     });
-    if (error) return { error: "Import failed and nothing was saved. Check the file and try again." };
+    if (error) {
+      console.error("import_questions failed", error);
+      return {
+        error: "Import failed and nothing was saved. Check the file and try again.",
+        details: [`Database said: ${error.message} (${error.code})`],
+      };
+    }
     const result = data as { imported: number; duplicates: number };
     revalidatePath("/admin/questions/import");
     revalidatePath("/admin/questions");
