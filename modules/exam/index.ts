@@ -19,3 +19,5 @@ export { paletteState, type PaletteState } from "./domain/palette";
 export { startAttempt, startExam, type StartResult, type StartState } from "./actions/start-attempt";
 export { saveAnswer, submitAttempt, type SaveResult } from "./actions/answer-attempt";
 export { listExams, getExamView, type ExamListing, type ExamView, type ExamQuestion, type AttemptSummary } from "./queries/attempts";
+export { ExamScreen } from "./ui/exam-screen";
+export { StartButton } from "./ui/start-button";
