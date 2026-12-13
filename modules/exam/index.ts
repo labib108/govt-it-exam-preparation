@@ -35,3 +35,4 @@ export {
 } from "./queries/review";
 export { submitSampleMock, type SampleState, type SampleReview } from "./actions/sample-mock";
 export { loadSampleMock, SAMPLE_SIZE, type SampleMock } from "./queries/sample";
+export { SampleMockForm } from "./ui/sample-mock-form";

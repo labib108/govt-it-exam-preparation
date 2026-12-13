@@ -13,7 +13,7 @@ const under = (pathname: string, base: string) =>
 
 /**
  * Route access rule used by the proxy (layer 1 of 3).
- * - /dashboard: any signed-in user.
+ * - /dashboard, /exam, /results: any signed-in user.
  * - /admin: admins only; signed-in non-admins go to /dashboard.
  * - everything else is public.
  * `role` is null for logged-out visitors.
@@ -24,7 +24,7 @@ export function decideAccess(pathname: string, role: Role | null): AccessDecisio
     if (role !== "admin") return { allow: false, redirectTo: STUDENT_HOME };
     return { allow: true };
   }
-  if (under(pathname, "/dashboard")) {
+  if (["/dashboard", "/exam", "/results"].some((base) => under(pathname, base))) {
     return role === null ? { allow: false, redirectTo: LOGIN } : { allow: true };
   }
   return { allow: true };
