@@ -3,12 +3,14 @@
 **Rule:** update this file at the end of every session so a fresh session can continue with no history. Keep it short and current; overwrite stale items.
 
 ## Current step
-Step 1 — Foundation is complete and awaiting user review. Next is Step 2 (admin catalog and CSV import), not started. See `docs/plan.md`.
+Step 2 — Admin catalog and CSV import is complete and awaiting user review. Next is Step 3 (exam engine and exam screen), not started. See `docs/plan.md`.
 
 
 ## Done
-- Step 1 built in 17 commits (`git log`): Next 16 + TS + Tailwind scaffold, module/shared folders, ESLint module-boundary rules, Vitest, migrations (core tables, RLS, student-safe view `attempt_question_options`), Supabase clients, identity (domain rules, auth actions, guards, `proxy.ts`), theme tokens + fonts, shared UI, route groups, Playwright E2E, GitHub Actions CI.
-- Results: lint, typecheck, unit (18), integration (43), E2E (7) all pass locally. Security checklist reported at end of the step.
+- Step 1 (foundation) in 17 commits; Step 2 in the commits after `4c56e12` (`git log`).
+- Step 2: catalog domain (Zod schemas, CSV parser, subject-mix check, name resolver), subjects/topics CRUD, question add/edit/list/delete, CSV import (`/admin/questions/import`, sample at `public/sample-questions.csv`), exam template editor, admin sidebar links, Vercel Analytics in the root layout (user request).
+- Migration `20261214000300_save_question.sql`: `save_question` and `import_questions` functions (security invoker, admin-only via RLS). No table changes.
+- Results: lint, typecheck, unit (41), integration (84), E2E (12) all pass locally.
 
 
 ## In progress
@@ -16,8 +18,8 @@ Step 1 — Foundation is complete and awaiting user review. Next is Step 2 (admi
 
 
 ## Next
-1. User reviews Step 1, then start Step 2 (`docs/plan.md`).
-2. Decide the open questions below that Step 2 needs (CSV auto-create, language).
+1. User reviews Step 2, then start Step 3 (`docs/plan.md`).
+2. Step 3 needs the service-role client (`shared/supabase/admin.ts`) for attempt lifecycle writes; guard every use with `requireUser` + plan check first.
 
 
 ## Decisions made
@@ -39,6 +41,12 @@ Step 1 — Foundation is complete and awaiting user review. Next is Step 2 (admi
 - Integration/E2E tests default to the public local-stack demo keys and refuse non-local URLs. E2E runs on port 3400 (3100 is in a Windows reserved range). `.env.local` points at a hosted project; tests override it.
 
 
+- CSV import is all-or-nothing and never creates subjects/topics; unknown names are reported by line. Question text is plain Unicode, so Bangla works.
+- Questions used in attempts cannot be deleted (FK restrict): admins deactivate. Templates with attempts: unpublish.
+- `ActionForm` submits via a transition (not the `action` prop) so React does not reset typed values after an error.
+- Admin actions are tested in `tests/integration/catalog-*.test.ts` with only the session client mocked (`tests/integration/mock-session.ts`); the DB is real.
+
+
 ## Open questions
 - Persist question flags in DB (needs an `answers` column or table; requires approval) or keep browser-only?
 - CSV import: auto-create missing subjects/topics or reject?
@@ -46,10 +54,10 @@ Step 1 — Foundation is complete and awaiting user review. Next is Step 2 (admi
 - Payment provider for later subscriptions.
 
 ## Known issues
-- Vitest sometimes printed "failed to find the runner/suite" on the first run of a newly created test file; it passed on reruns and I could not reproduce it. Watch CI.
-- The CI workflow has not been run (no push yet).
-- Untracked, not mine, left unstaged: `.agents/`, `.claude/skills/supabase*`, `AGENTS.md`, `skills-lock.json`.
-- `npx supabase init` created `supabase/config.jsonc` (new CLI format), committed as is.
+- Vitest sometimes prints "Vitest failed to find the runner/suite" on the first run after new test files are added (all files fail); an immediate rerun passes. Not reproducible on demand, cold cache does not trigger it, and `pool: "forks"` did not remove it for integration. Never masked with retries. Watch CI.
+- CI workflow has not been run (no push yet).
+- Untracked, not ours, left unstaged: `.agents/`, `.claude/skills/supabase*`, `AGENTS.md`, `skills-lock.json`.
+- `exam_templates.subject_mix` is not checked against available question counts; Step 3 selection must error when a subject is short.
 
 
 ## Commands to resume
@@ -64,4 +72,4 @@ npx supabase start
 ```
 
 ## Last updated
-2026-12-14 — Step 1 complete.
+2026-12-14 — Step 2 complete.

@@ -23,11 +23,11 @@ Finish one step, then stop and show the user before the next. Each step ends wit
 ## Step 2 — Admin catalog and CSV import
 **Goal:** admin manages subjects, topics, questions with 4 options, templates, CSV import.
 **Read:** database.md, security.md, ui.md, testing.md
-- [ ] Subjects and topics CRUD
-- [ ] Question add/edit with 4 options, one correct
-- [ ] CSV import: `subject, topic, question, A, B, C, D, correct, explanation`; Zod row validation, error report, creates missing subject/topic only if decided
-- [ ] Exam template editor (subject mix must sum to total questions; required plan)
-- [ ] Tests: CSV parser unit tests; admin-only actions; E2E admin adds question and imports CSV
+- [x] Subjects and topics CRUD
+- [x] Question add/edit with 4 options, one correct
+- [x] CSV import: `subject, topic, question, A, B, C, D, correct, explanation`; Zod row validation, error report, creates missing subject/topic only if decided
+- [x] Exam template editor (subject mix must sum to total questions; required plan)
+- [x] Tests: CSV parser unit tests; admin-only actions; E2E admin adds question and imports CSV
 **Done when:** sample CSV imports; invalid rows reported; student calling admin action rejected; checklist reported.
 
 ## Step 3 — Exam engine and exam screen
