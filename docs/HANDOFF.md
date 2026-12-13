@@ -3,7 +3,7 @@
 **Rule:** update this file at the end of every session so a fresh session can continue with no history. Keep it short and current; overwrite stale items.
 
 ## Current step
-Step 4 — Scoring, results, student dashboard is complete and awaiting user review. Next is Step 5 (public pages and polish), not started. See `docs/plan.md`.
+Step 5 — Public pages and polish is complete and awaiting user review. Next is Step 6 (deploy to Vercel), not started. See `docs/plan.md`.
 
 
 ## Done
@@ -21,13 +21,16 @@ Step 4 — Scoring, results, student dashboard is complete and awaiting user rev
 - Step 4 (commits `5c7cbe0`, `c011045`, `7219c39`): scoring domain (marking, accuracy, weak topics, overview), lazy server marking, `/results/[attemptId]`, dashboard with overview, attempts and weak topics.
 - Results: lint, typecheck, unit 77, integration 156, E2E 20 pass locally.
 
+- Step 5 (commits `9b0913f` to `af5dd7e`): migration `20261214000600_notices.sql` (table `notices`); public pages (home, about, syllabus, pricing, notices, contact, free sample mock, robots, sitemap, not-found, error); admin Users (read-only), Notices CRUD, Subscription placeholder; skip link, contrast test, README with Supabase and Vercel guide.
+- Results: lint, typecheck, unit 111, integration 177, E2E 39 pass locally. `next build` succeeds.
+
 ## In progress
 - Nothing.
 
 
 ## Next
-1. User reviews Step 4, then start Step 5 (`docs/plan.md`).
-2. Still not built: nothing from the open list except what Step 5 covers.
+1. User reviews Step 5, then start Step 6 (`docs/plan.md`). CI has never run: push first and watch it.
+2. Open items below (sample question leak, rate limits).
 
 
 ## Decisions made
@@ -69,12 +72,16 @@ Step 4 — Scoring, results, student dashboard is complete and awaiting user rev
 - Marking (Step 4): scoring may not be called by exam, so marking runs lazily the first time a finished attempt is read (`getResult`, `getDashboard`), once (totals written only while `score is null`), and also covers auto-submitted attempts. Score = correct minus wrong times the template's negative mark, rounded to 2 decimals. Accuracy counts skipped questions against the percent. Weak topics need at least 3 asked questions.
 - Next fetch memoization: the same Supabase GET twice in one render returns the first response. After writing, do not re-read in the same render; use the values you wrote.
 
+- Step 5 answers (user): add `notices` table; sample mock = 10 random questions marked on the server (stateless, signed token); admin Users is read-only. Payments still skipped. Logged-out pages read published notices and syllabus names on the server with the service role (anon has no grants).
+- Exam never reads catalog tables: review data comes from catalog `getQuestionDetails` (service role, includes `is_correct`; caller must have verified the finished attempt). The leave route refuses cross-site requests (`Origin` check). `/api/exam` is also guarded in the proxy.
+
 ## Open questions
-- None.
+- Sample mock can be scripted to harvest every active question with its answer (10 per page load, no limit). Options: add `questions.is_sample` (DB change) and sample only those; rate-limit `/sample-mock` at the edge (Vercel firewall). Ask the user before changing the DB.
+- Later UI polish from the review, not done: inputs have no error state (`aria-invalid`), nav has no `aria-current`, Bangla text is not marked `lang="bn"`, palette cell border contrast (spec tension), exam popups are inline, not a shared Modal.
 
 ## Known issues
-- Dev server logs `Date.now()` prerender warnings on admin routes during E2E; tests pass.
-- Local Node is v26 (CI uses 22). Vitest sometimes prints "Vitest failed to find the runner/suite" on the first run after new test files are added (all files fail); an immediate rerun passes. Not reproducible on demand, cold cache does not trigger it, and `pool: "forks"` did not remove it for integration. Never masked with retries. Watch CI.
+- Dev server logs `Date.now()` prerender warnings on admin routes during E2E; tests pass and `next build` succeeds.
+- Local Node is v26 (CI uses 22). Vitest sometimes prints (it shows right after files change; rerun once, sometimes twice; `rm -rf node_modules/.vite` helps at times) "Vitest failed to find the runner/suite" on the first run after new test files are added (all files fail); an immediate rerun passes. Not reproducible on demand, cold cache does not trigger it, and `pool: "forks"` did not remove it for integration. Never masked with retries. Watch CI.
 - CI workflow has not been run (no push yet).
 - Untracked, not ours, left unstaged: `.agents/`, `.claude/skills/supabase*`, `AGENTS.md`, `skills-lock.json`.
 - `exam_templates.subject_mix` is not checked against available question counts; Step 3 selection must error when a subject is short.
@@ -92,4 +99,4 @@ npx supabase start
 ```
 
 ## Last updated
-2026-12-14 — Step 4 complete.
+2026-12-14 — Step 5 complete.

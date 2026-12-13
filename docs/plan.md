@@ -53,10 +53,10 @@ Finish one step, then stop and show the user before the next. Each step ends wit
 ## Step 5 — Public pages and polish
 **Goal:** SEO public site and quality pass.
 **Read:** ui.md, security.md
-- [ ] Home, About, Syllabus, Pricing, Free sample mock, Notices/Blog, Contact, Login, Sign up (server-rendered, metadata)
-- [ ] Admin: Users, Site pages and notices; Subscription page placeholder
-- [ ] Empty, error, loading states; accessibility and contrast pass
-- [ ] README: create Supabase project, run migrations, env vars, deploy to Vercel
+- [x] Home, About, Syllabus, Pricing, Free sample mock, Notices/Blog, Contact, Login, Sign up (server-rendered, metadata)
+- [x] Admin: Users, Site pages and notices; Subscription page placeholder
+- [x] Empty, error, loading states; accessibility and contrast pass
+- [x] README: create Supabase project, run migrations, env vars, deploy to Vercel
 **Done when:** ui-reviewer passes; E2E sample mock works for visitors; checklist reported.
 
 ## Step 6 — Deploy to Vercel
