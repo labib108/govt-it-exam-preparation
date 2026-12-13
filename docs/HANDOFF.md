@@ -8,9 +8,9 @@ Step 2 — Admin catalog and CSV import is complete and awaiting user review. Ne
 
 ## Done
 - Step 1 (foundation) in 17 commits; Step 2 in the commits after `4c56e12` (`git log`).
-- Step 2: catalog domain (Zod schemas, CSV parser, subject-mix check, name resolver), subjects/topics CRUD, question add/edit/list/delete, CSV import (`/admin/questions/import`, sample at `public/sample-questions.csv`), exam template editor, admin sidebar links, Vercel Analytics in the root layout (user request).
+- Step 2 (plus import history/duplicates/undo, commit `53ec797`): catalog domain (Zod schemas, CSV parser, subject-mix check, name resolver), subjects/topics CRUD, question add/edit/list/delete, CSV import (`/admin/questions/import`, sample at `public/sample-questions.csv`), exam template editor, admin sidebar links, Vercel Analytics in the root layout (user request).
 - Migration `20261214000300_save_question.sql`: `save_question` and `import_questions` functions (security invoker, admin-only via RLS). No table changes.
-- Results: lint, typecheck, unit (41), integration (84), E2E (12) all pass locally.
+- Results: lint, typecheck, unit (45), integration (109), E2E (12) all pass locally.
 
 
 ## In progress
@@ -41,7 +41,7 @@ Step 2 — Admin catalog and CSV import is complete and awaiting user review. Ne
 - Integration/E2E tests default to the public local-stack demo keys and refuse non-local URLs. E2E runs on port 3400 (3100 is in a Windows reserved range). `.env.local` points at a hosted project; tests override it.
 
 
-- CSV import is all-or-nothing and never creates subjects/topics; unknown names are reported by line. Question text is plain Unicode, so Bangla works.
+- CSV import: invalid rows or unknown subject/topic block the whole file (reported by line, never auto-created). Duplicates are skipped, not errors. Question text is plain Unicode, so Bangla works.
 - Questions used in attempts cannot be deleted (FK restrict): admins deactivate. Templates with attempts: unpublish.
 - `ActionForm` submits via a transition (not the `action` prop) so React does not reset typed values after an error.
 - Admin actions are tested in `tests/integration/catalog-*.test.ts` with only the session client mocked (`tests/integration/mock-session.ts`); the DB is real.
@@ -50,11 +50,14 @@ Step 2 — Admin catalog and CSV import is complete and awaiting user review. Ne
 - Answered by the user: CSV import rejects unknown subject/topic (current behavior, confirmed). Question flags stay browser-only (no DB change). Payments are skipped for now; every user stays on the free plan by default.
 - Questions will support English and Bangla (user chose this, 2026-12-14). Needs a DB change (a language field on `questions`, plus `docs/database.md`, a migration, CSV column and form field). Not built yet; schedule it before or inside Step 3 and confirm the exact field with the user first.
 
+- Import history (user request, 2026-12-14): table `imports` + `questions.import_id`. A duplicate = same `question_key()` text (lower case, whitespace collapsed) anywhere in the bank (any topic, earlier imports, manual) or earlier in the file. Preview (`find_duplicates`) says where it lives; `import_questions` skips duplicates in SQL; `undo_import` deletes the import's questions, keeps the history row (status `undone`), and is refused if any question is used in an attempt. Undone text can be imported again. `docs/database.md` updated.
+- Import page is a two-step form (Preview, then Import N new). Server re-checks everything on import.
+
 ## Open questions
 - Exact design of the Bangla/English language field (column name, allowed values, whether exams filter by language).
 
 ## Known issues
-- Vitest sometimes prints "Vitest failed to find the runner/suite" on the first run after new test files are added (all files fail); an immediate rerun passes. Not reproducible on demand, cold cache does not trigger it, and `pool: "forks"` did not remove it for integration. Never masked with retries. Watch CI.
+- Local Node is v26 (CI uses 22). Vitest sometimes prints "Vitest failed to find the runner/suite" on the first run after new test files are added (all files fail); an immediate rerun passes. Not reproducible on demand, cold cache does not trigger it, and `pool: "forks"` did not remove it for integration. Never masked with retries. Watch CI.
 - CI workflow has not been run (no push yet).
 - Untracked, not ours, left unstaged: `.agents/`, `.claude/skills/supabase*`, `AGENTS.md`, `skills-lock.json`.
 - `exam_templates.subject_mix` is not checked against available question counts; Step 3 selection must error when a subject is short.
