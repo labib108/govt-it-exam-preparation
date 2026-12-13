@@ -45,3 +45,22 @@ Every resource has a list page and separate pages `/new` and `/[id]/edit`. No in
 - List: DataTable with search, filters, sortable columns, column visibility, server-side pagination (URL search params), row actions (Edit, Delete), bulk select with bulk delete, empty and loading states.
 - Forms: field errors under fields, submit disabled while saving, toast on success or failure.
 - Shell: collapsible white sidebar (Overview, Catalog, Exams, Users, Content), top bar with breadcrumb and user menu, Sheet menu on mobile.
+
+## COMPONENT RULES
+Index of every global and feature component: `docs/components.md`. Update it whenever one is added or moved.
+
+### Three levels
+1. **Global** (`shared/ui/`): base UI used anywhere. shadcn primitives and our wrappers (Button, Input, Select, DataTable, PageHeader, EmptyState, ConfirmDialog, StatCard, FormField, Badge, Card, Section, Container, layouts). They hold all styling decisions. Nothing else defines its own look.
+2. **Feature** (`modules/<name>/ui/`): built only from global components, specific to one module (QuestionForm, OptionsEditor, ExamCard, QuestionPalette, ResultSummary). Exported through the module's `index.ts`.
+3. **Page-local** (`_components/` next to the route in `app/`): used by one page only. If a second page needs it, move it up a level.
+
+### Rules
+- Before writing UI, search `shared/ui` and the module's `ui` folder and reuse. Create a new component only if nothing fits, and justify it in one line in the step summary.
+- Choose the level on creation: used in 2+ modules = global; 2+ pages of one module = feature; else page-local.
+- No raw HTML elements or hard-coded styles for what a global component covers (buttons, inputs, tables, cards, badges, headings, dialogs).
+- No hard-coded colors, font sizes, spacing or radii. Theme tokens and the Tailwind scale only. Change the look in the tokens or the global component, never per page.
+- Variants and props over copies: extend the global component instead of duplicating it.
+- Every global component has a props type, sensible defaults, accessible labels and states (loading, error, empty, disabled) where they apply.
+- Page layouts come from shared layouts (PublicLayout, DashboardLayout, AuthLayout, ExamLayout). Pages only fill content.
+- `/dev/components` shows every global component and its variants. It is not linked and returns 404 in production.
+- ui-reviewer fails a review for any duplicated component, hard-coded style, or raw element where a global one exists.

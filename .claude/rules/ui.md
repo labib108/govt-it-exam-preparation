@@ -16,3 +16,4 @@ paths:
 - Fonts: Inter or system sans; Noto Sans Bengali for Bangla.
 - Mobile first; verify at 360px.
 - `app/` routes stay thin: no business logic.
+- Component levels (global `shared/ui`, feature `modules/<name>/ui`, page-local `_components`): see `docs/ui.md` COMPONENT RULES. Reuse before creating; keep `docs/components.md` current.

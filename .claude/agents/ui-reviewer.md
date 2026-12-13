@@ -17,5 +17,7 @@ Check changed files for:
 - Layout breaking at 360px; timer state by color alone.
 - Bangla text not using Noto Sans Bengali.
 - Business logic inside `app/` routes.
+- Duplicated components, hard-coded styles (colors, font sizes, spacing, radii) or raw elements (button, input, table, select, h1-h6 styling) where a global `shared/ui` component exists: FAIL.
+- Component in the wrong level (see COMPONENT RULES in `docs/ui.md`); `docs/components.md` out of date.
 
 Report `file:line | issue | fix`. End with PASS or FAIL.
