@@ -48,9 +48,11 @@ export function ImportForm({ action }: { action: (prev: ImportState, formData: F
           <Label htmlFor="file">CSV file</Label>
           <Input id="file" name="file" type="file" accept=".csv,text/csv" required onChange={() => setFileChanged(true)} />
           <p className="text-sm text-muted-foreground">
-            <a href="/sample-questions.csv" download className="text-primary underline">
-              Download a sample file
-            </a>
+            <Button asChild variant="link" className="h-auto p-0">
+              <a href="/sample-questions.csv" download>
+                Download a sample file
+              </a>
+            </Button>
           </p>
         </div>
       </FormSection>
