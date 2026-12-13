@@ -1,5 +1,12 @@
 export { listSubjects, listTopics, type Subject, type Topic } from "./queries/subjects";
 export {
+  listQuestions,
+  getQuestion,
+  PAGE_SIZE,
+  type QuestionListItem,
+  type QuestionDetail,
+} from "./queries/questions";
+export {
   createSubject,
   updateSubject,
   deleteSubject,
@@ -8,4 +15,5 @@ export {
   deleteTopic,
   type CatalogState,
 } from "./actions/subjects";
+export { saveQuestion, deleteQuestion } from "./actions/questions";
 export { LABELS, checkSubjectMix, type Label } from "./domain/schemas";
