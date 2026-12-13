@@ -1,1 +1,40 @@
 @import "tailwindcss";
+
+/* The only place theme colors are defined (docs/ui.md). Use the tokens
+   (bg-surface, text-muted, border-border, ...) everywhere else. */
+@theme {
+  --color-background: #ffffff;
+  --color-surface: #f8fafc;
+  --color-border: #e2e8f0;
+  --color-text: #0f172a;
+  --color-muted: #64748b;
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-primary-light: #eff6ff;
+  --color-success: #15803d;
+  --color-success-bg: #f0fdf4;
+  --color-danger: #b91c1c;
+  --color-danger-bg: #fef2f2;
+  --color-warning: #b45309;
+  --color-warning-bg: #fffbeb;
+
+  --font-sans: var(--font-inter), var(--font-bengali), system-ui, sans-serif;
+
+  --radius-control: 0.5rem;
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
