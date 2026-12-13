@@ -47,11 +47,11 @@ Step 2 — Admin catalog and CSV import is complete and awaiting user review. Ne
 - Admin actions are tested in `tests/integration/catalog-*.test.ts` with only the session client mocked (`tests/integration/mock-session.ts`); the DB is real.
 
 
+- Answered by the user: CSV import rejects unknown subject/topic (current behavior, confirmed). Question flags stay browser-only (no DB change). Payments are skipped for now; every user stays on the free plan by default.
+- Questions will support English and Bangla (user chose this, 2026-12-14). Needs a DB change (a language field on `questions`, plus `docs/database.md`, a migration, CSV column and form field). Not built yet; schedule it before or inside Step 3 and confirm the exact field with the user first.
+
 ## Open questions
-- Persist question flags in DB (needs an `answers` column or table; requires approval) or keep browser-only?
-- CSV import: auto-create missing subjects/topics or reject?
-- Question language: English only or Bangla too?
-- Payment provider for later subscriptions.
+- Exact design of the Bangla/English language field (column name, allowed values, whether exams filter by language).
 
 ## Known issues
 - Vitest sometimes prints "Vitest failed to find the runner/suite" on the first run after new test files are added (all files fail); an immediate rerun passes. Not reproducible on demand, cold cache does not trigger it, and `pool: "forks"` did not remove it for integration. Never masked with retries. Watch CI.
