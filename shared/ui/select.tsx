@@ -13,7 +13,7 @@ export function Select({
       </label>
       <select
         id={id}
-        className="min-h-11 rounded-control border border-border bg-background px-3 text-base text-text"
+        className="min-h-11 rounded-control border border-muted bg-background px-3 text-base text-text"
         {...props}
       >
         {children}

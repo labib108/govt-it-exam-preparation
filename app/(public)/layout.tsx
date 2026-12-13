@@ -39,7 +39,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           </ul>
         </nav>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+      <main id="main" className="mx-auto max-w-5xl px-4 py-8">{children}</main>
       <footer className="border-t border-border">
         <p className="mx-auto max-w-5xl px-4 py-6 text-sm text-muted">
           BB AD ICT Mock. Practice for the Bangladesh Bank Assistant Director (ICT) exam. Not an official site.

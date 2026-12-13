@@ -12,7 +12,7 @@ export function Input({
       </label>
       <input
         id={id}
-        className="min-h-11 rounded-control border border-border bg-background px-3 text-base text-text placeholder:text-muted disabled:opacity-60"
+        className="min-h-11 rounded-control border border-muted bg-background px-3 text-base text-text placeholder:text-muted disabled:opacity-60"
         {...props}
       />
     </div>

@@ -31,7 +31,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <SubmitButton variant="secondary">Log out</SubmitButton>
           </form>
         </header>
-        <main className="px-4 py-8">
+        <main id="main" className="px-4 py-8">
           <Suspense fallback={<p className="text-muted">Loading…</p>}>
             <AdminGate>{children}</AdminGate>
           </Suspense>

@@ -24,7 +24,7 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
           </form>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main id="main" className="mx-auto max-w-5xl px-4 py-8">
         <Suspense fallback={<p className="text-muted">Loading…</p>}>
           <UserGate>{children}</UserGate>
         </Suspense>

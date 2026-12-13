@@ -15,6 +15,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${bengali.variable}`}>
       <body className="min-h-screen antialiased">
+        <a
+          href="#main"
+          className="sr-only rounded-control bg-primary px-4 py-2 text-background focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50"
+        >
+          Skip to main content
+        </a>
         {children}
         <Analytics />
       </body>
