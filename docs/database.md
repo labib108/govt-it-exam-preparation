@@ -14,7 +14,10 @@ Postgres on Supabase. Migrations in `supabase/migrations/`. RLS enabled on every
 `id uuid PK`, `subject_id uuid FK -> subjects`, `name text` (e.g. Networking under ICT), unique (`subject_id`, `name`).
 
 ### questions
-`id uuid PK`, `topic_id uuid FK -> topics`, `text text`, `difficulty smallint`, `explanation text`, `source text null`, `exam_tag text null`, `is_active bool default true`, `created_at`.
+`id uuid PK`, `topic_id uuid FK -> topics`, `text text`, `difficulty smallint`, `explanation text`, `source text null`, `exam_tag text null`, `is_active bool default true`, `import_id uuid FK -> imports null` (null = added by hand), `created_at`.
+
+### imports
+`id uuid PK`, `file_name text`, `created_by uuid FK -> profiles null`, `total_rows int`, `imported_count int`, `duplicate_count int`, `status text` ('active' | 'undone'), `undone_at timestamptz null`, `created_at`. One row per CSV import. Admin only; never deleted (undo sets `status = 'undone'`).
 
 ### options
 `id uuid PK`, `question_id uuid FK -> questions` (cascade), `label text` (A-D), `text text`, `is_correct bool`. Exactly one correct per question.
@@ -32,11 +35,12 @@ Postgres on Supabase. Migrations in `supabase/migrations/`. RLS enabled on every
 `id uuid PK`, `attempt_id uuid FK`, `question_id uuid FK`, `chosen_option_id uuid FK -> options null`, `is_correct bool null` (set only at marking), `answered_at timestamptz`, unique (`attempt_id`, `question_id`).
 
 ## Relations
-profiles 1-n attempts; exam_templates 1-n attempts; attempts 1-n attempt_questions; attempts 1-n answers; subjects 1-n topics 1-n questions 1-n options. Answers reference only questions that exist in the attempt's `attempt_questions`.
+imports 1-n questions; profiles 1-n attempts; exam_templates 1-n attempts; attempts 1-n attempt_questions; attempts 1-n answers; subjects 1-n topics 1-n questions 1-n options. Answers reference only questions that exist in the attempt's `attempt_questions`.
 
 ## RLS policies (in words)
 - **profiles**: user reads own row. User may update `name` only; never `role` or `plan`. Admin reads all. Role and plan change only through server-only admin code.
 - **subjects, topics, exam_templates**: signed-in users read active/published rows. Only admins insert, update, delete.
+- **imports**: admins only (select, insert, update). No deletes.
 - **questions, options**: only admins have direct access. Students get question text and options through a server query or a view that omits `options.is_correct`. After an attempt is finished, review data comes from a server query for that student's own attempt.
 - **attempts**: student selects own rows only. Inserts and status changes go through server actions. Admin reads all.
 - **attempt_questions**: student reads rows of own attempts only. No client writes.
@@ -46,3 +50,6 @@ profiles 1-n attempts; exam_templates 1-n attempts; attempts 1-n attempt_questio
 
 ## Conventions
 Snake_case, uuid PKs, `created_at` on all tables, index on every FK and on (`user_id`, `status`). Each migration enables RLS and ships with a policy test.
+
+## Import and duplicates
+A duplicate is the same question text after `question_key()` (lower case, trimmed, whitespace collapsed), anywhere in the bank (any topic, any earlier import, added by hand) or earlier in the same file. Functions (security invoker, so RLS keeps them admin-only): `find_duplicates(rows)` for the preview, `import_questions(file, total, rows)` skips duplicates and stamps `import_id`, `undo_import(id)` deletes the import's questions and marks it undone; it is refused if any of them is used in an attempt.

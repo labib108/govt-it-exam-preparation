@@ -16,7 +16,9 @@ export {
   type CatalogState,
 } from "./actions/subjects";
 export { saveQuestion, deleteQuestion } from "./actions/questions";
-export { importQuestionsCsv } from "./actions/import-csv";
+export { runCsvImport, type ImportState, type ImportPreview } from "./actions/import-csv";
+export { undoImport } from "./actions/imports";
+export { listImports, type ImportRecord } from "./queries/imports";
 export { saveTemplate, deleteTemplate } from "./actions/templates";
 export { listTemplates, getTemplate, type ExamTemplate } from "./queries/templates";
 export { CSV_HEADERS } from "./domain/csv";

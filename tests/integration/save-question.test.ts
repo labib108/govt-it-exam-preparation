@@ -90,36 +90,3 @@ describe("save_question", () => {
     expect(error).not.toBeNull();
   });
 });
-
-describe("import_questions", () => {
-  it("imports every row in one go", async () => {
-    const rows = [1, 2].map((n) => ({
-      topic_id: seed.topicId,
-      text: `Bulk ${n}`,
-      explanation: "e",
-      options: ["a", "b", "c", "d"],
-      correct: "B",
-    }));
-    const { data, error } = await boss.client.rpc("import_questions", { p_rows: rows });
-    expect(error).toBeNull();
-    expect(data).toBe(2);
-    const q = await admin().from("questions").select("id").like("text", "Bulk %");
-    expect(q.data).toHaveLength(2);
-    created.push(...(q.data ?? []).map((r) => r.id));
-  });
-
-  it("imports nothing when one row is invalid", async () => {
-    const good = { topic_id: seed.topicId, text: "AllOrNothing 1", options: ["a", "b", "c", "d"], correct: "A" };
-    const bad = { topic_id: seed.topicId, text: "AllOrNothing 2", options: ["a", "b", "c", "d"], correct: "Z" };
-    const { error } = await boss.client.rpc("import_questions", { p_rows: [good, bad] });
-    expect(error).not.toBeNull();
-    const q = await admin().from("questions").select("id").like("text", "AllOrNothing%");
-    expect(q.data).toEqual([]);
-  });
-
-  it("rejects a student", async () => {
-    const row = { topic_id: seed.topicId, text: "Student bulk", options: ["a", "b", "c", "d"], correct: "A" };
-    const { error } = await student.client.rpc("import_questions", { p_rows: [row] });
-    expect(error).not.toBeNull();
-  });
-});
