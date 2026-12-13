@@ -369,3 +369,76 @@ describe("logged-out callers", () => {
     await expect(exam.listExams()).rejects.toThrow("REDIRECT:/login");
   });
 });
+
+describe("leaving the exam page", () => {
+  const status = async (id: string) =>
+    (await admin().from("attempts").select("status").eq("id", id).single()).data!.status;
+  const open = async (u: TestUser) => {
+    const t = await seedMixTemplate({ mix: { [a.subjectId]: 2 } });
+    templates.push(t);
+    const id = attemptId(await start(u, t));
+    const view = await exam.getExamView(id);
+    if (view?.state !== "running") throw new Error("expected running");
+    return { id, view };
+  };
+
+  it("submits nothing when no question is answered", async () => {
+    const u = await createUser();
+    const { id } = await open(u);
+    expect(await exam.leaveAttempt(id, { pending: [] })).toEqual({ submitted: false });
+    expect(await status(id)).toBe("running");
+    await admin().from("attempts").delete().eq("user_id", u.id);
+    await deleteUser(u.id);
+  });
+
+  it("submits the attempt when a saved answer exists", async () => {
+    const u = await createUser();
+    const { id, view } = await open(u);
+    await exam.saveAnswer({ attemptId: id, questionId: view.questions[0].id, optionId: view.questions[0].options[0].id });
+    expect(await exam.leaveAttempt(id, {})).toEqual({ submitted: true });
+    expect(await status(id)).toBe("submitted");
+    await admin().from("attempts").delete().eq("user_id", u.id);
+    await deleteUser(u.id);
+  });
+
+  it("saves answers still pending in the browser, then submits", async () => {
+    const u = await createUser();
+    const { id, view } = await open(u);
+    const q = view.questions[1];
+    const result = await exam.leaveAttempt(id, { pending: [{ questionId: q.id, optionId: q.options[2].id }] });
+    expect(result).toEqual({ submitted: true });
+    const { data } = await admin().from("answers").select("chosen_option_id").eq("attempt_id", id);
+    expect(data).toEqual([{ chosen_option_id: q.options[2].id }]);
+    await admin().from("attempts").delete().eq("user_id", u.id);
+    await deleteUser(u.id);
+  });
+
+  it("does not submit when only a cleared answer is left", async () => {
+    const u = await createUser();
+    const { id, view } = await open(u);
+    const q = view.questions[0];
+    await exam.saveAnswer({ attemptId: id, questionId: q.id, optionId: q.options[0].id });
+    expect(await exam.leaveAttempt(id, { pending: [{ questionId: q.id, optionId: null }] })).toEqual({ submitted: false });
+    expect(await status(id)).toBe("running");
+    await admin().from("attempts").delete().eq("user_id", u.id);
+    await deleteUser(u.id);
+  });
+
+  it("cannot be used on another user's attempt", async () => {
+    const owner = await createUser();
+    const { id, view } = await open(owner);
+    await exam.saveAnswer({ attemptId: id, questionId: view.questions[0].id, optionId: view.questions[0].options[0].id });
+    as(bob);
+    expect(await exam.leaveAttempt(id, {})).toEqual({ submitted: false });
+    expect(await status(id)).toBe("running");
+    await admin().from("attempts").delete().eq("user_id", owner.id);
+    await deleteUser(owner.id);
+  });
+
+  it("ignores a malformed body", async () => {
+    as(alice);
+    expect(await exam.leaveAttempt("not-a-uuid", "junk")).toEqual({ submitted: false });
+    const { id } = await open(alice);
+    expect(await exam.leaveAttempt(id, { pending: [{ questionId: "x" }] })).toEqual({ submitted: false });
+  });
+});

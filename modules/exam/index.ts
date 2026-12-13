@@ -21,3 +21,4 @@ export { saveAnswer, submitAttempt, type SaveResult } from "./actions/answer-att
 export { listExams, getExamView, type ExamListing, type ExamView, type ExamQuestion, type AttemptSummary } from "./queries/attempts";
 export { ExamScreen } from "./ui/exam-screen";
 export { StartButton } from "./ui/start-button";
+export { leaveAttempt } from "./actions/leave-attempt";

@@ -27,6 +27,9 @@ const paletteWord: Record<PaletteState, string> = {
 const timerClass = { normal: "text-text", warning: "text-warning", danger: "text-danger" } as const;
 const timerWord = { normal: "", warning: "Low time", danger: "Time almost up" } as const;
 
+const leaveBody = (pending: Map<string, string | null>) =>
+  JSON.stringify({ pending: [...pending].map(([questionId, optionId]) => ({ questionId, optionId })) });
+
 const SAVE_DELAY_MS = 250;
 const RETRY_MS = 3000;
 
@@ -41,6 +44,7 @@ export function ExamScreen({ view }: { view: Running }) {
   const [status, setStatus] = useState<SaveStatus>("saved");
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Remaining time at the first paint comes from the server values alone.
   const [remaining, setRemaining] = useState(() => remainingMs(endsAtMs, view.serverNow));
@@ -49,6 +53,8 @@ export function ExamScreen({ view }: { view: Running }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flushing = useRef(false);
   const ended = useRef(false);
+  const leaveConfirmed = useRef(false);
+  const answeredRef = useRef(0);
   const flagKey = `exam-flags:${view.attemptId}`;
 
   // Flags are browser state only (not stored on the server).
@@ -172,8 +178,68 @@ export function ExamScreen({ view }: { view: Running }) {
   const answeredCount = view.questions.filter((q) => answers[q.id]).length;
   const flaggedCount = view.questions.filter((q) => flags.has(q.id)).length;
 
+  useEffect(() => {
+    answeredRef.current = answeredCount;
+  }, [answeredCount]);
+
+  const leavePayload = () => leaveBody(pending.current);
+
+  /** Student confirmed leaving: save, submit what is answered, then reload. */
+  const leaveNow = async () => {
+    leaveConfirmed.current = true;
+    ended.current = true;
+    if (timer.current) clearTimeout(timer.current);
+    try {
+      await fetch(`/api/exam/${view.attemptId}/leave`, { method: "POST", body: leavePayload(), keepalive: true });
+    } catch {
+      /* the server still closes it at ends_at */
+    }
+    window.location.reload();
+  };
+
+  // Leaving the page (refresh, close, back): warn if anything is answered; the
+  // answered questions are submitted on the way out. With no answer, nothing is
+  // submitted and the attempt stays open. Browsers show their own wording.
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (leaveConfirmed.current || ended.current) return;
+      if (answeredRef.current > 0 || pending.current.size > 0) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    const out = () => {
+      if (ended.current || leaveConfirmed.current) return;
+      navigator.sendBeacon(`/api/exam/${view.attemptId}/leave`, leaveBody(pending.current));
+    };
+    // F5 / Ctrl+R / Cmd+R: our own popup instead of reloading at once.
+    const keys = (e: KeyboardEvent) => {
+      const reload = e.key === "F5" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r");
+      if (reload && answeredRef.current > 0) {
+        e.preventDefault();
+        setLeaving(true);
+      }
+    };
+    window.addEventListener("beforeunload", warn);
+    window.addEventListener("pagehide", out);
+    window.addEventListener("keydown", keys);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      window.removeEventListener("pagehide", out);
+      window.removeEventListener("keydown", keys);
+    };
+  }, [view.attemptId]);
+
+  // No copying, cutting, pasting, dragging or context menu on the exam page.
+  useEffect(() => {
+    const block = (e: Event) => e.preventDefault();
+    const events = ["copy", "cut", "paste", "contextmenu", "dragstart"] as const;
+    events.forEach((n) => document.addEventListener(n, block));
+    return () => events.forEach((n) => document.removeEventListener(n, block));
+  }, []);
+
   return (
-    <div className="space-y-4">
+    <div className="select-none space-y-4">
       <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background px-4 py-3">
         <div>
           <h1 className="text-base font-semibold">{view.templateName}</h1>
@@ -274,6 +340,23 @@ export function ExamScreen({ view }: { view: Running }) {
           </Button>
         </aside>
       </div>
+
+      {leaving && (
+        <div role="alertdialog" aria-labelledby="leave-title" className="space-y-3 rounded-control border border-warning bg-warning-bg p-4 text-text">
+          <h2 id="leave-title" className="text-lg font-semibold">
+            Leave the exam?
+          </h2>
+          <p className="text-sm">
+            You are leaving the exam page. Your {answeredCount} answered question(s) will be submitted automatically and you cannot continue.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => void leaveNow()}>Leave and submit</Button>
+            <Button variant="secondary" onClick={() => setLeaving(false)}>
+              Stay in the exam
+            </Button>
+          </div>
+        </div>
+      )}
 
       {confirming && (
         <div role="alertdialog" aria-labelledby="submit-title" className="space-y-3 rounded-control border border-border bg-surface p-4">
