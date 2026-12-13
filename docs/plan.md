@@ -67,3 +67,25 @@ Finish one step, then stop and show the user before the next. Each step ends wit
 - [ ] CI green; smoke test on deployed URL
 - [ ] Auth redirect URLs configured
 **Done when:** production smoke test passes; checklist passes on production config.
+## Step 7 — UI redesign
+**Goal:** professional UI on shadcn/ui. No change to business logic, database or permissions. Keep the palette (white base, one blue accent, flat, no gradients).
+**Read:** ui.md, security.md, testing.md
+### 7a — Design system and admin
+- [ ] ui.md updated first (shadcn, tokens, 14px base, radius 8px, page patterns)
+- [ ] shadcn/ui installed; tokens mapped to the existing palette; Inter + Noto Sans Bengali
+- [ ] shared/ui: PageHeader, DataTable, EmptyState, ConfirmDialog, StatCard, FormSection
+- [ ] Admin shell: collapsible grouped sidebar, top bar with breadcrumb and user menu, mobile Sheet
+- [ ] Resource pattern: list + `/new` + `/[id]/edit` for subjects, topics, questions, templates, users, notices, imports
+- [ ] DataTable lists: search, filters, sort, column visibility, server pagination, row actions, bulk delete, empty and loading states
+- [ ] Question form page (preview, Save and Save & add another); CSV import page with preview and history table
+- [ ] Dashboard overview with StatCards and recent imports
+- [ ] E2E updated for new paths; ui-reviewer and security-review run
+### 7b — User dashboard
+- [ ] Student shell and sidebar; overview; exam cards; attempts DataTable
+- [ ] Result page: summary, subject and topic accuracy tables, answer review badges
+- [ ] Exam screen: sticky header, question area, right palette, mobile Sheet palette
+### 7c — Public site
+- [ ] Sticky header, promo bar, mobile Sheet menu, footer
+- [ ] Home sections (hero to final CTA) with real copy
+- [ ] Exams, Syllabus, Question Bank, Pricing, Notices, Contact, About, Login, Sign up
+- [ ] Per-page metadata and Open Graph, sitemap, robots, 360px check
