@@ -1,23 +1,70 @@
-import type { ButtonHTMLAttributes } from "react";
+import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "@/shared/utils/cn"
+import { Slot } from "radix-ui"
 
-type Variant = "primary" | "secondary";
+const buttonVariants = cva(
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
+        destructive:
+          "bg-destructive text-primary-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20",
+        outline:
+          "border border-border bg-background text-foreground hover:bg-surface",
+        secondary:
+          "border border-border bg-background text-foreground hover:bg-surface",
+        primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
+        ghost:
+          "hover:bg-accent hover:text-accent-foreground",
+        link: "text-primary underline-offset-4 hover:underline",
+      },
+      // 44px touch targets below md; denser on desktop pointers (docs/ui.md).
+      size: {
+        default: "h-11 px-4 py-2 has-[>svg]:px-3 md:h-9",
+        sm: "h-11 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5 md:h-8",
+        lg: "h-11 rounded-md px-6 has-[>svg]:px-4 md:h-10",
+        icon: "size-11 md:size-9",
+        "icon-sm": "size-11 md:size-8",
+        "icon-lg": "size-11 md:size-10",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+)
 
-const base =
-  "inline-flex min-h-11 items-center justify-center rounded-control px-4 text-base font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
-const variants: Record<Variant, string> = {
-  primary: "bg-primary text-background hover:bg-primary-hover",
-  secondary: "border border-border bg-background text-text hover:bg-surface",
-};
-
-export function buttonClass(variant: Variant = "primary", extra = "") {
-  return `${base} ${variants[variant]} ${extra}`.trim();
-}
-
-export function Button({
-  variant = "primary",
-  className = "",
+function Button({
+  className,
+  variant = "default",
+  size = "default",
+  asChild = false,
   type = "button",
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  return <button type={type} className={buttonClass(variant, className)} {...props} />;
+}: React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean
+  }) {
+  const Comp = asChild ? Slot.Root : "button"
+
+  return (
+    <Comp
+      type={asChild ? undefined : type}
+      data-slot="button"
+      data-variant={variant}
+      data-size={size}
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...props}
+    />
+  )
 }
+
+/** Class string for links styled as buttons (legacy call sites). */
+function buttonClass(variant: "primary" | "secondary" = "primary", extra = "") {
+  return cn(buttonVariants({ variant }), extra)
+}
+
+export { Button, buttonVariants, buttonClass }

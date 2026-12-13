@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { logIn } from "@/modules/identity";
 import { AuthForm } from "@/shared/ui/auth-form";
-import { Card } from "@/shared/ui/card";
+import { Card } from "@/shared/ui/legacy-card";
 
 export const metadata = { title: "Log in" };
 

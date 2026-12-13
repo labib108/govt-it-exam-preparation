@@ -1,6 +1,6 @@
 import type { Accuracy } from "../domain/accuracy";
 import type { Result } from "../queries/result";
-import { Card } from "@/shared/ui/card";
+import { Card } from "@/shared/ui/legacy-card";
 
 export function AccuracyList({ title, items }: { title: string; items: Accuracy[] }) {
   return (

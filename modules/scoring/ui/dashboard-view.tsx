@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Dashboard } from "../queries/dashboard";
-import { Card } from "@/shared/ui/card";
+import { Card } from "@/shared/ui/legacy-card";
 import { AccuracyList } from "./result-view";
 
 const STATUS = { submitted: "Submitted", auto_submitted: "Time up, submitted" } as const;

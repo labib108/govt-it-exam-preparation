@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Alert } from "./alert";
-import { Input } from "./input";
+import { Input } from "./legacy-fields";
 import { SubmitButton } from "./submit-button";
 
 type State = { error?: string; message?: string };

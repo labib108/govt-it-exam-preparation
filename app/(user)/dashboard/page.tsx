@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { listExams, StartButton } from "@/modules/exam";
 import { DashboardOverview, getDashboard, MyAttempts, WeakTopics } from "@/modules/scoring";
-import { Card } from "@/shared/ui/card";
+import { Card } from "@/shared/ui/legacy-card";
 
 export const metadata = { title: "Dashboard" };
 

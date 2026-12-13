@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { buttonClass } from "@/shared/ui/button";
-import { Card } from "@/shared/ui/card";
+import { Card } from "@/shared/ui/legacy-card";
 
 export const metadata = {
   title: "Bangladesh Bank AD ICT — Live MCQ Mock Exam",
