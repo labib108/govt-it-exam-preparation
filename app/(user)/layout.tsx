@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { logOut, requireUser } from "@/modules/identity";
 import { SubmitButton } from "@/shared/ui/submit-button";
 
 // Reads the session (runtime data), so it renders under Suspense.
 async function UserGate({ children }: { children: React.ReactNode }) {
+  await connection();
   await requireUser();
   return children;
 }

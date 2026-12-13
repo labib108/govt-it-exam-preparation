@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { logOut, requireAdmin } from "@/modules/identity";
 import { Sidebar } from "@/shared/ui/sidebar";
@@ -7,6 +8,7 @@ const items = [{ href: "/admin", label: "Overview" }];
 
 // Reads the session (runtime data), so it renders under Suspense.
 async function AdminGate({ children }: { children: React.ReactNode }) {
+  await connection();
   await requireAdmin();
   return children;
 }
