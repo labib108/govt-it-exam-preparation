@@ -3,7 +3,7 @@
 **Rule:** update this file at the end of every session so a fresh session can continue with no history. Keep it short and current; overwrite stale items.
 
 ## Current step
-Step 3 — Exam engine and exam screen is complete and awaiting user review. Next is Step 4 (scoring, results, dashboard), not started. See `docs/plan.md`.
+Step 4 — Scoring, results, student dashboard is complete and awaiting user review. Next is Step 5 (public pages and polish), not started. See `docs/plan.md`.
 
 
 ## Done
@@ -17,14 +17,17 @@ Step 3 — Exam engine and exam screen is complete and awaiting user review. Nex
 - Results: lint, typecheck, unit 60, integration 134, E2E 15 pass locally.
 
 
+- Step 3 follow-ups (user answers, 2026-12-14): migration `20261214000500_one_running_attempt.sql` (one running attempt per user and template); leaving the exam page submits answered questions (see Decisions); copy, cut, paste and context menu blocked on the exam page.
+- Step 4 (commits `5c7cbe0`, `c011045`, `7219c39`): scoring domain (marking, accuracy, weak topics, overview), lazy server marking, `/results/[attemptId]`, dashboard with overview, attempts and weak topics.
+- Results: lint, typecheck, unit 77, integration 156, E2E 20 pass locally.
+
 ## In progress
 - Nothing.
 
 
 ## Next
-1. User reviews Step 3, then start Step 4 (`docs/plan.md`).
-2. Step 4 marking must also run for `auto_submitted` attempts (set by `expireOverdueAttempts`, which only sets status and `submitted_at = ends_at`). Marking sets `answers.is_correct` and attempt totals, idempotently.
-3. `/exam/[attemptId]` shows a placeholder "Exam finished" page; Step 4 replaces it with the result page.
+1. User reviews Step 4, then start Step 5 (`docs/plan.md`).
+2. Still not built: nothing from the open list except what Step 5 covers.
 
 
 ## Decisions made
@@ -53,7 +56,7 @@ Step 3 — Exam engine and exam screen is complete and awaiting user review. Nex
 
 
 - Answered by the user: CSV import rejects unknown subject/topic (current behavior, confirmed). Question flags stay browser-only (no DB change). Payments are skipped for now; every user stays on the free plan by default.
-- Questions will support English and Bangla (user chose this, 2026-12-14). Needs a DB change (a language field on `questions`, plus `docs/database.md`, a migration, CSV column and form field). Not built yet; schedule it before or inside Step 3 and confirm the exact field with the user first.
+- Language (user answer, 2026-12-14): no language field. Question text is stored and shown exactly as entered; it may be English, Bangla or mixed on one line. No conversion. Noto Sans Bengali is already in the font stack.
 
 - Import history (user request, 2026-12-14): table `imports` + `questions.import_id`. A duplicate = same `question_key()` text (lower case, whitespace collapsed) anywhere in the bank (any topic, earlier imports, manual) or earlier in the file. Preview (`find_duplicates`) says where it lives; `import_questions` skips duplicates in SQL; `undo_import` deletes the import's questions, keeps the history row (status `undone`), and is refused if any question is used in an attempt. Undone text can be imported again. `docs/database.md` updated.
 - Import page is a two-step form (Preview, then Import N new). Server re-checks everything on import.
@@ -62,11 +65,14 @@ Step 3 — Exam engine and exam screen is complete and awaiting user review. Nex
 - Pages that read the session and the clock wrap an inner async component in `<Suspense>` and call `await connection()` first (see dashboard and exam pages).
 - E2E builds into `.next-e2e` (`NEXT_DIST_DIR`) so it runs beside `npm run dev`.
 
+- Leaving the exam (user answer): a refresh or leave with at least one answered question warns first (own popup for F5 and Ctrl+R, the browser's native dialog otherwise) and submits the answered questions; with no answer nothing is submitted and the attempt stays running. Done by `POST /api/exam/[attemptId]/leave` (`leaveAttempt`), sent with `sendBeacon` on pagehide, so the next page load can briefly show the exam before the request lands. Links inside the app (header logo) do not warn yet. Copying is blocked client-side only; it cannot stop screenshots.
+- Marking (Step 4): scoring may not be called by exam, so marking runs lazily the first time a finished attempt is read (`getResult`, `getDashboard`), once (totals written only while `score is null`), and also covers auto-submitted attempts. Score = correct minus wrong times the template's negative mark, rounded to 2 decimals. Accuracy counts skipped questions against the percent. Weak topics need at least 3 asked questions.
+- Next fetch memoization: the same Supabase GET twice in one render returns the first response. After writing, do not re-read in the same render; use the values you wrote.
+
 ## Open questions
-- Exact design of the Bangla/English language field (column name, allowed values, whether exams filter by language).
+- None.
 
 ## Known issues
-- No unique index stops two parallel `startAttempt` calls creating two running attempts for one template (needs a DB change; ask first: partial unique index on `attempts (user_id, template_id) where status = 'running'`).
 - Dev server logs `Date.now()` prerender warnings on admin routes during E2E; tests pass.
 - Local Node is v26 (CI uses 22). Vitest sometimes prints "Vitest failed to find the runner/suite" on the first run after new test files are added (all files fail); an immediate rerun passes. Not reproducible on demand, cold cache does not trigger it, and `pool: "forks"` did not remove it for integration. Never masked with retries. Watch CI.
 - CI workflow has not been run (no push yet).
@@ -86,4 +92,4 @@ npx supabase start
 ```
 
 ## Last updated
-2026-12-14 — Step 3 complete.
+2026-12-14 — Step 4 complete.

@@ -44,10 +44,10 @@ Finish one step, then stop and show the user before the next. Each step ends wit
 ## Step 4 — Scoring, results, student dashboard
 **Goal:** server marking, result page, history, weak topics.
 **Read:** exam-rules.md, security.md, database.md, testing.md
-- [ ] Marking with negative mark; totals; idempotent
-- [ ] Result page: score, correct/wrong/skipped, per-subject and per-topic accuracy, every question with explanation
-- [ ] Dashboard: overview, My attempts, weak topics
-- [ ] Tests: marking and accuracy unit tests; review hidden until finished; E2E full exam to result
+- [x] Marking with negative mark; totals; idempotent
+- [x] Result page: score, correct/wrong/skipped, per-subject and per-topic accuracy, every question with explanation
+- [x] Dashboard: overview, My attempts, weak topics
+- [x] Tests: marking and accuracy unit tests; review hidden until finished; E2E full exam to result
 **Done when:** tests green; checklist reported.
 
 ## Step 5 — Public pages and polish
