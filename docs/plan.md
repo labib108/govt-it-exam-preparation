@@ -1,68 +1,69 @@
 # Plan
 
-Do one step at a time. Tick boxes when done. Update `docs/HANDOFF.md` after each step.
+Finish one step, then stop and show the user before the next. Each step ends with: tests written and run, security checklist reported pass/fail, HANDOFF updated, boxes ticked.
+
+**Commits:** each checkbox group below that is a distinct feature gets its own commit (see `docs/git.md`). Commit after the feature's tests pass, then move on. Step 1 starts with `git init` and a first commit of the scaffolding.
 
 ## Step 1 — Foundation
-**Goal:** project structure, DB, auth, route protection, theme.
-**Read:** architecture.md, database.md, security.md, ui.md
-- [ ] Next.js + TS + Tailwind scaffold, folder structure (`app/`, `modules/*`, `shared/`)
-- [ ] ESLint rule/boundary check for module imports (index-only, one-way deps)
-- [ ] Supabase migrations: all tables + RLS + policies
-- [ ] Auth (sign up, sign in, sign out) with profiles row on signup
-- [ ] Middleware: session refresh, gate `/dashboard` and `/admin`
-- [ ] Role guards reading role/plan from DB (`identity` module)
-- [ ] Theme tokens in Tailwind + base components
-**Done when:** migrations apply clean; RLS tests pass; student cannot open `/admin`; tokens used with no hardcoded hex; lint, typecheck, tests green.
+**Goal:** structure, DB with RLS, auth, middleware, role guards, empty pages, theme.
+**Read:** architecture.md, database.md, security.md, ui.md, testing.md
+- [ ] `git init` and first commit of scaffolding docs
+- [ ] Next.js + TS + Tailwind scaffold; folders `app/`, `modules/*`, `shared/`
+- [ ] Lint rule for module boundaries (index-only imports, one-way deps)
+- [ ] Migrations for all tables with RLS and policies; view/query that hides `is_correct`
+- [ ] Supabase auth (sign up, login, logout); profile row created on signup
+- [ ] Middleware: session refresh, redirects for `/dashboard` and `/admin`
+- [ ] Role and plan guards in `identity` (read from `profiles`)
+- [ ] Empty pages for (public), (user), (admin) with layouts (white sidebar for admin)
+- [ ] Theme tokens in Tailwind; Inter + Noto Sans Bengali
+- [ ] Vitest setup; permission helper unit tests; RLS integration tests; E2E redirect tests
+- [ ] GitHub Actions workflow
+**Done when:** migrations apply clean; RLS tests pass (cross-user read, role/plan change, student write blocked); logged-out and student redirects work; no hard-coded hex; lint, typecheck, tests green; security checklist reported.
 
 ## Step 2 — Admin catalog and CSV import
-**Goal:** admin manages subjects, topics, questions, options, templates; bulk import.
-**Read:** database.md, security.md, ui.md
-- [ ] Admin CRUD: subjects, topics
-- [ ] Question + options editor (one correct enforced)
-- [ ] CSV import with Zod row validation, error report, dry run
-- [ ] Exam template editor (subject mix sums to 100)
-**Done when:** admin imports a sample CSV; invalid rows reported; non-admin actions rejected; tests green.
+**Goal:** admin manages subjects, topics, questions with 4 options, templates, CSV import.
+**Read:** database.md, security.md, ui.md, testing.md
+- [ ] Subjects and topics CRUD
+- [ ] Question add/edit with 4 options, one correct
+- [ ] CSV import: `subject, topic, question, A, B, C, D, correct, explanation`; Zod row validation, error report, creates missing subject/topic only if decided
+- [ ] Exam template editor (subject mix must sum to total questions; required plan)
+- [ ] Tests: CSV parser unit tests; admin-only actions; E2E admin adds question and imports CSV
+**Done when:** sample CSV imports; invalid rows reported; student calling admin action rejected; checklist reported.
 
-## Step 3a — Exam start, timer, autosave
-**Goal:** server-driven attempt lifecycle.
-**Read:** exam-rules.md, database.md, security.md
-- [ ] Start attempt: selection by subject mix, freeze `attempt_questions`, set `ends_at`
+## Step 3 — Exam engine and exam screen
+**Goal:** server-driven attempt lifecycle plus exam UI.
+**Read:** exam-rules.md, database.md, security.md, ui.md, testing.md
+- [ ] Start attempt: plan check, selection by subject mix, freeze `attempt_questions`, server `ends_at`
 - [ ] Query returning questions without `is_correct`
-- [ ] Autosave action with ownership, status and `ends_at` checks
-- [ ] Resume with remaining time from server
-- [ ] Expiry handling
-**Done when:** late and cross-user saves rejected in tests; no `is_correct` in any attempt payload; reload resumes correctly.
-
-## Step 3b — Exam screen
-**Goal:** usable exam UI.
-**Read:** exam-rules.md, ui.md
-- [ ] Question view, options, prev/next, question navigator grid
-- [ ] Timer display with warning states
-- [ ] Save status indicator, offline retry, submit confirm
-- [ ] Mobile layout at 360px
-**Done when:** Playwright start-answer-reload-submit flow passes; UI review passes.
+- [ ] Immediate answer save with all rejection rules; resume after refresh
+- [ ] Auto-submit of expired attempts on open or list
+- [ ] Exam screen: countdown, palette (answered/unanswered/flagged/current), next/previous, flag, submit with confirmation
+- [ ] Tests: selection, timer, late answer, freeze and resume, auto-submit, `is_correct` absence; E2E refresh mid-exam
+**Done when:** all exam tests green; mobile 360px usable; checklist reported.
 
 ## Step 4 — Scoring, results, student dashboard
-**Goal:** server marking, results, history.
-**Read:** exam-rules.md, security.md, database.md
-- [ ] Marking with negative marking, idempotent, server-only
-- [ ] Result page with breakdown and review
-- [ ] Dashboard: history, per-subject/topic analytics
-**Done when:** marking unit tests cover edge cases; review hidden until finished; analytics correct on seed data.
+**Goal:** server marking, result page, history, weak topics.
+**Read:** exam-rules.md, security.md, database.md, testing.md
+- [ ] Marking with negative mark; totals; idempotent
+- [ ] Result page: score, correct/wrong/skipped, per-subject and per-topic accuracy, every question with explanation
+- [ ] Dashboard: overview, My attempts, weak topics
+- [ ] Tests: marking and accuracy unit tests; review hidden until finished; E2E full exam to result
+**Done when:** tests green; checklist reported.
 
 ## Step 5 — Public pages and polish
-**Goal:** public site and quality pass.
+**Goal:** SEO public site and quality pass.
 **Read:** ui.md, security.md
-- [ ] Landing, about, pricing/plans, contact
-- [ ] Empty/error/loading states, accessibility pass, SEO basics
-- [ ] Plan gating for paid templates
-**Done when:** Lighthouse a11y high; ui-reviewer passes; plan gating tested.
+- [ ] Home, About, Syllabus, Pricing, Free sample mock, Notices/Blog, Contact, Login, Sign up (server-rendered, metadata)
+- [ ] Admin: Users, Site pages and notices; Subscription page placeholder
+- [ ] Empty, error, loading states; accessibility and contrast pass
+- [ ] README: create Supabase project, run migrations, env vars, deploy to Vercel
+**Done when:** ui-reviewer passes; E2E sample mock works for visitors; checklist reported.
 
 ## Step 6 — Deploy to Vercel
 **Goal:** live production.
 **Read:** architecture.md, security.md, testing.md
-- [ ] Supabase production project, migrations applied
-- [ ] Vercel project, env vars set, no secrets in client bundle
-- [ ] CI green; smoke E2E on preview
-- [ ] Auth redirect URLs and domain configured
-**Done when:** production smoke test passes; security checklist passes on production config.
+- [ ] Production Supabase project, migrations applied
+- [ ] Vercel project with env vars; confirm no secret in client bundle
+- [ ] CI green; smoke test on deployed URL
+- [ ] Auth redirect URLs configured
+**Done when:** production smoke test passes; checklist passes on production config.

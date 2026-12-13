@@ -1,47 +1,48 @@
 # Database
 
-Postgres on Supabase. Migrations in `supabase/migrations/`. RLS enabled on every table. Ask before changing this design.
+Postgres on Supabase. Migrations in `supabase/migrations/`. RLS enabled on every table. Ask the user before changing this design.
 
 ## Tables
 
 ### profiles
-`id uuid PK` (= auth.users.id), `full_name text`, `role text` ('student' | 'admin', default 'student'), `plan text` ('free' | 'paid', default 'free'), `created_at timestamptz`.
+`id uuid PK` (= auth.users.id), `name text`, `role text` ('admin' | 'student', default 'student'), `plan text` ('free' | 'paid', default 'free'), `created_at`.
 
 ### subjects
-`id uuid PK`, `name text unique`, `sort_order int`, `created_at`.
+`id uuid PK`, `name text unique` (e.g. ICT, English, Math, Bangla, GK), `sort_order int`, `created_at`.
 
 ### topics
-`id uuid PK`, `subject_id uuid FK -> subjects`, `name text`, unique (`subject_id`, `name`).
+`id uuid PK`, `subject_id uuid FK -> subjects`, `name text` (e.g. Networking under ICT), unique (`subject_id`, `name`).
 
 ### questions
-`id uuid PK`, `topic_id uuid FK -> topics`, `body text`, `explanation text null`, `difficulty smallint null`, `is_active bool default true`, `created_at`.
+`id uuid PK`, `topic_id uuid FK -> topics`, `text text`, `difficulty smallint`, `explanation text`, `source text null`, `exam_tag text null`, `is_active bool default true`, `created_at`.
 
 ### options
-`id uuid PK`, `question_id uuid FK -> questions` (cascade), `label text` (A-D), `body text`, `is_correct bool`. Exactly one correct per question (enforced by constraint or import check).
+`id uuid PK`, `question_id uuid FK -> questions` (cascade), `label text` (A-D), `text text`, `is_correct bool`. Exactly one correct per question.
 
 ### exam_templates
-`id uuid PK`, `title text`, `question_count int default 100`, `duration_minutes int default 60`, `negative_mark numeric default 0.25`, `subject_mix jsonb` (subject_id -> count), `min_plan text default 'free'`, `is_published bool`, `created_at`.
+`id uuid PK`, `name text`, `duration_minutes int`, `total_questions int`, `negative_mark numeric`, `subject_mix jsonb` (subject_id -> count, e.g. ICT 60 / English 20 / Math 20, sums to `total_questions`), `required_plan text` ('free' | 'paid'), `is_published bool`, `created_at`.
 
 ### attempts
-`id uuid PK`, `user_id uuid FK -> profiles`, `template_id uuid FK -> exam_templates`, `status text` ('in_progress' | 'submitted' | 'expired'), `started_at timestamptz`, `ends_at timestamptz` (server-set), `submitted_at timestamptz null`, `score numeric null`, `correct_count int null`, `wrong_count int null`, `unanswered_count int null`.
+`id uuid PK`, `user_id uuid FK -> profiles`, `template_id uuid FK -> exam_templates`, `started_at timestamptz`, `ends_at timestamptz` (server-set), `submitted_at timestamptz null`, `status text` ('running' | 'submitted' | 'auto_submitted'), score totals: `score numeric null`, `correct_count int null`, `wrong_count int null`, `skipped_count int null`.
 
 ### attempt_questions
-`id uuid PK`, `attempt_id uuid FK -> attempts`, `question_id uuid FK -> questions`, `position int`, unique (`attempt_id`, `question_id`), unique (`attempt_id`, `position`). Frozen snapshot of the selected set.
+`id uuid PK`, `attempt_id uuid FK -> attempts`, `question_id uuid FK -> questions`, `position int`, unique (`attempt_id`, `question_id`), unique (`attempt_id`, `position`). Frozen set and order for one attempt.
 
 ### answers
-`id uuid PK`, `attempt_id uuid FK`, `question_id uuid FK`, `option_id uuid FK -> options null`, `answered_at timestamptz`, `is_correct bool null` (set only at marking), unique (`attempt_id`, `question_id`).
+`id uuid PK`, `attempt_id uuid FK`, `question_id uuid FK`, `chosen_option_id uuid FK -> options null`, `is_correct bool null` (set only at marking), `answered_at timestamptz`, unique (`attempt_id`, `question_id`).
 
 ## Relations
-profiles 1-n attempts; exam_templates 1-n attempts; attempts 1-n attempt_questions; attempts 1-n answers; subjects 1-n topics 1-n questions 1-n options.
+profiles 1-n attempts; exam_templates 1-n attempts; attempts 1-n attempt_questions; attempts 1-n answers; subjects 1-n topics 1-n questions 1-n options. Answers reference only questions that exist in the attempt's `attempt_questions`.
 
 ## RLS policies (in words)
-- **profiles**: user reads own row. User may update only non-privileged columns of own row (never `role` or `plan`). Admin reads all. Role/plan changes happen server-side only.
-- **subjects, topics, exam_templates**: any signed-in user reads published/active rows. Only admin writes.
-- **questions, options**: students have no direct read during an attempt. Students get question text and options through a server query or a view that omits `is_correct`. Only admin has full read/write. `options.is_correct` is never selectable by student roles.
-- **attempts**: student selects and inserts only own rows (`user_id = auth.uid()`); updates only through server actions. Admin reads all.
-- **attempt_questions**: student reads rows of own attempts only. No client writes; server creates them.
-- **answers**: student inserts/updates only for own attempt, only while `status = 'in_progress'` and `now() <= ends_at`. Student reads own answers but `is_correct` is hidden until the attempt is submitted or expired. Admin reads all.
-- All writes to marking fields (`score`, `is_correct`, status transitions) use server-only code with the service role.
+- **profiles**: user reads own row. User may update `name` only; never `role` or `plan`. Admin reads all. Role and plan change only through server-only admin code.
+- **subjects, topics, exam_templates**: signed-in users read active/published rows. Only admins insert, update, delete.
+- **questions, options**: only admins have direct access. Students get question text and options through a server query or a view that omits `options.is_correct`. After an attempt is finished, review data comes from a server query for that student's own attempt.
+- **attempts**: student selects own rows only. Inserts and status changes go through server actions. Admin reads all.
+- **attempt_questions**: student reads rows of own attempts only. No client writes.
+- **answers**: student reads own answers only, with `is_correct` hidden while the attempt is running. Writes only for own attempt, while `status = 'running'`, `now() <= ends_at`, and the question belongs to the attempt. Admin reads all.
+- Marking fields (`score`, counts, `answers.is_correct`, status transitions) are written only by server-only code using the service role.
+- Role is read from `profiles`, never from client input or editable user metadata.
 
 ## Conventions
-Snake_case, uuid PKs, `created_at` on all tables, indexes on every FK and on (`user_id`, `status`). Each migration enables RLS and ships with a policy test.
+Snake_case, uuid PKs, `created_at` on all tables, index on every FK and on (`user_id`, `status`). Each migration enables RLS and ships with a policy test.

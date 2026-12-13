@@ -1,32 +1,34 @@
 # Testing
 
-## Layers
-- **Unit (Vitest)**: pure `domain/` code: selection, timer math, marking, negative marking, CSV row validation, Zod schemas. Fast, no network.
-- **Integration (Vitest + local Supabase)**: RLS policies and server actions against a real local Postgres. Every table needs tests with at least two users plus an admin.
-- **E2E (Playwright)**: main flows only.
-- **CI**: GitHub Actions on every push and PR runs lint, typecheck, unit, integration, and E2E.
+Write tests together with each build step. Run them all at the end of the step. Report results honestly. Fix failures before moving on.
 
-## Must-have RLS tests
-- Student A cannot read or write student B's attempts, attempt_questions, answers.
-- Student cannot read `options.is_correct` or `answers.is_correct` while the attempt is in progress.
-- Student cannot update own `role` or `plan`.
-- Answer insert after `ends_at` is rejected.
-- Non-admin cannot write catalog tables.
+## 1. Unit tests (Vitest) — `modules/*/domain`
+- Question selection: follows subject mix, no duplicates, enough questions per subject (error when short).
+- Timer rules: remaining time, expiry, late answers rejected.
+- Marking: correct, wrong with negative mark, skipped, totals, per-topic accuracy.
+- Permission helpers: role and plan checks.
 
-## Must-have E2E flows
-1. Sign up / sign in, land on `/dashboard`.
-2. Non-admin hitting `/admin` is blocked.
-3. Admin imports CSV questions.
-4. Student starts exam, answers, reloads and resumes with correct remaining time.
-5. Timer expiry auto-submits and shows result.
-6. Result shows score with negative marking and per-question review.
+## 2. Integration tests (local or test Supabase)
+- RLS: a student cannot read another user's attempts or answers, cannot write questions, cannot change own role or plan.
+- `options.is_correct` is never returned during a running attempt.
+- Starting an attempt freezes its questions. Resuming after refresh returns the same set and saved answers.
+- An expired running attempt is auto-submitted.
+- Also: late answer rejected, answer for a question not in the attempt rejected, student calling an admin action rejected, free user cannot start a paid template.
+
+## 3. End-to-end tests (Playwright)
+- Sign up, log in, take a full exam, submit, see the result.
+- Logged-out visitor is redirected from `/dashboard` and `/admin`.
+- A student opening `/admin` is blocked.
+- Admin adds a question and imports a CSV.
+- A refresh mid-exam keeps answers and the timer correct.
+
+## CI
+GitHub Actions workflow runs lint, typecheck, unit, integration and E2E on every push and pull request. Integration and E2E use a local Supabase started in CI.
 
 ## Rules
-- Test names describe behavior. One behavior per test.
-- No real secrets; use local Supabase keys from `supabase status`.
-- Seed data lives in `supabase/seed.sql` or test factories, never in app code.
-- Fix flaky tests, do not retry-mask them.
-- New module code ships with tests in the same change.
-
-## Commands
-`npm test`, `npm run test:e2e`, `npm run lint`, `npm run typecheck`.
+- Test names describe behavior; one behavior per test.
+- No real secrets; use local Supabase keys.
+- Do not mock the database in RLS tests.
+- Seed data in `supabase/seed.sql` or test factories only.
+- Fix flaky tests; never mask with retries.
+- Commands: `npm test`, `npm run test:e2e`, `npm run lint`, `npm run typecheck`.

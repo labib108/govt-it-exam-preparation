@@ -1,15 +1,17 @@
 ---
 paths:
   - "**/*.test.*"
+  - "e2e/**"
+  - "tests/**"
 ---
 
 # Testing rules
 
-- One behavior per test; name it as a sentence.
-- Unit tests cover pure domain code only, no network.
-- RLS tests use at least two students and one admin against local Supabase.
-- Never use real keys; use local Supabase keys.
-- Do not mock the database in RLS tests.
-- No skipped or retry-masked tests. Fix flakiness.
+- Write tests with each build step; run all at step end; report results honestly; fix failures before moving on.
+- Unit (Vitest): pure `modules/*/domain` only, no network.
+- Integration: real local/test Supabase, never a mocked DB for RLS. Use two students and one admin.
+- E2E (Playwright): main flows in `docs/testing.md`.
 - Assert security outcomes explicitly: forbidden reads return no rows, forbidden writes error.
-- See `docs/testing.md`.
+- Cover boundaries: answer exactly at and after `ends_at`, skipped questions, short subject pool.
+- No real keys, no skipped tests, no retry-masked flakiness.
+- One behavior per test, named as a sentence.
