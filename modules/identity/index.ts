@@ -1,1 +1,13 @@
-export {};
+export { getIdentity } from "./queries/get-identity";
+export { requireUser, requireAdmin, assertPlan } from "./guards";
+export { signUp, logIn, logOut, type AuthState } from "./actions/auth";
+export { decideAccess, homeFor, type AccessDecision } from "./domain/access";
+export {
+  canStartTemplate,
+  isAdmin,
+  isPlan,
+  isRole,
+  type Identity,
+  type Plan,
+  type Role,
+} from "./domain/permissions";
