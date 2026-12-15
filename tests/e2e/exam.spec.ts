@@ -152,7 +152,6 @@ test.describe.serial("leaving and refreshing", () => {
     await openExam(page);
     const q = (n: number) => page.locator(`section[aria-label="Question ${n} of 5"]`);
     await q(1).getByRole("radio").nth(1).check();
-    await q(2).getByRole("button", { name: "Flag for review" }).click();
     await expect(page.getByTestId("save-status")).toHaveText("All answers saved");
 
     await page.keyboard.press("F5");
@@ -162,7 +161,7 @@ test.describe.serial("leaving and refreshing", () => {
     await expect(dialog).toHaveCount(0);
     expect(await statusOf()).toBe("running");
     await openPalette(page);
-    await expect(page.getByRole("button", { name: "Question 2, flagged" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Question 2, not answered" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Question 1, (answered|current)$/ })).toBeVisible();
   });
 

@@ -33,7 +33,6 @@ export function ExamScreen({ view }: { view: Running }) {
   /** Question nearest the top of the screen; drives the palette highlight. */
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>(view.answers);
-  const [flags, setFlags] = useState<Set<string>>(new Set());
   const [status, setStatus] = useState<SaveStatus>("saved");
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -49,18 +48,6 @@ export function ExamScreen({ view }: { view: Running }) {
   const flushing = useRef(false);
   const ended = useRef(false);
   const leaveConfirmed = useRef(false);
-  const flagKey = `exam-flags:${view.attemptId}`;
-
-  // Flags are browser state only (not stored on the server).
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(flagKey) ?? "[]") as string[];
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time load of browser-only state
-      setFlags(new Set(saved));
-    } catch {
-      /* ignore a corrupt value */
-    }
-  }, [flagKey]);
 
   const finish = useCallback(() => {
     ended.current = true;
@@ -118,19 +105,6 @@ export function ExamScreen({ view }: { view: Running }) {
     queue(questionId, optionId);
   };
 
-  const toggleFlag = (questionId: string) => {
-    setFlags((prev) => {
-      const next = new Set(prev);
-      if (!next.delete(questionId)) next.add(questionId);
-      try {
-        localStorage.setItem(flagKey, JSON.stringify([...next]));
-      } catch {
-        /* storage may be unavailable */
-      }
-      return next;
-    });
-  };
-
   const submit = useCallback(async () => {
     if (ended.current || submitting) return;
     setSubmitting(true);
@@ -169,7 +143,6 @@ export function ExamScreen({ view }: { view: Running }) {
 
   const level = timerLevel(remaining);
   const answeredCount = view.questions.filter((q) => answers[q.id]).length;
-  const flaggedCount = view.questions.filter((q) => flags.has(q.id)).length;
 
   const leavePayload = () => leaveBody(pending.current);
 
@@ -267,7 +240,6 @@ export function ExamScreen({ view }: { view: Running }) {
       questionIds={view.questions.map((q) => q.id)}
       current={index}
       answered={answeredIds}
-      flagged={flags}
       submitting={submitting}
       onSelect={(i) => {
         setIndex(i);
@@ -316,16 +288,6 @@ export function ExamScreen({ view }: { view: Running }) {
                 {q.text}
               </p>
               <AnswerOptions questionId={q.id} options={q.options} value={answers[q.id]} onChange={(optionId) => choose(q.id, optionId)} />
-              <div className="flex flex-wrap gap-2">
-                <Button variant="secondary" onClick={() => toggleFlag(q.id)} aria-pressed={flags.has(q.id)}>
-                  {flags.has(q.id) ? "Remove flag" : "Flag for review"}
-                </Button>
-                {answers[q.id] && (
-                  <Button variant="secondary" onClick={() => choose(q.id, null)}>
-                    Clear answer
-                  </Button>
-                )}
-              </div>
             </section>
           ))}
           <Button className="w-full sm:w-auto sm:self-end" onClick={() => setConfirming(true)} disabled={submitting}>
@@ -349,7 +311,7 @@ export function ExamScreen({ view }: { view: Running }) {
         open={confirming}
         onOpenChange={(open) => !submitting && setConfirming(open)}
         title="Submit this exam?"
-        description={`You answered ${answeredCount} of ${total} questions.${total - answeredCount > 0 ? ` ${total - answeredCount} not answered.` : ""}${flaggedCount > 0 ? ` ${flaggedCount} flagged.` : ""} You cannot change answers after you submit.`}
+        description={`You answered ${answeredCount} of ${total} questions.${total - answeredCount > 0 ? ` ${total - answeredCount} not answered.` : ""} You cannot change answers after you submit.`}
         confirmLabel="Yes, submit"
         cancelLabel="Keep working"
         tone="default"
