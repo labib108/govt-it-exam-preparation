@@ -11,7 +11,10 @@ import {
   History,
   LayoutDashboard,
   ListChecks,
+  Gift,
   LogOut,
+  Settings,
+  TrendingUp,
   Users,
   UserRound,
   type LucideIcon,
@@ -60,9 +63,13 @@ const ICONS = {
   subscription: CreditCard,
   account: UserRound,
   attempts: History,
+  performance: TrendingUp,
+  referral: Gift,
+  settings: Settings,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIcon = keyof typeof ICONS;
+export type MenuLink = { href: string; label: string; icon: NavIcon };
 export type NavGroup = { label: string; items: { href: string; label: string; icon: NavIcon }[] };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -88,6 +95,7 @@ export function DashboardLayout({
   groups,
   userLabel,
   userRole,
+  menuLinks = [],
   logoutAction,
   children,
 }: {
@@ -98,6 +106,8 @@ export function DashboardLayout({
   userLabel: string;
   /** Small text under the name, e.g. "Administrator". */
   userRole: string;
+  /** Extra links in the user menu, above Log out. */
+  menuLinks?: MenuLink[];
   logoutAction: () => void | Promise<void>;
   children: React.ReactNode;
 }) {
@@ -196,6 +206,16 @@ export function DashboardLayout({
                 {userLabel} · {userRole}
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
+              {menuLinks.map((m) => {
+                const Icon = ICONS[m.icon];
+                return (
+                  <DropdownMenuItem key={m.href} asChild>
+                    <Link href={m.href}>
+                      <Icon aria-hidden /> {m.label}
+                    </Link>
+                  </DropdownMenuItem>
+                );
+              })}
               <DropdownMenuItem asChild>
                 <Link href="/">View site</Link>
               </DropdownMenuItem>

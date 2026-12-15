@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { getIdentity, logOut, requireUser } from "@/modules/identity";
 import { TableSkeleton } from "@/shared/ui/data-table";
-import { DashboardLayout, type NavGroup } from "@/shared/ui/layouts/dashboard-layout";
+import { DashboardLayout, type MenuLink, type NavGroup } from "@/shared/ui/layouts/dashboard-layout";
 
 const groups: NavGroup[] = [
   {
@@ -12,6 +12,12 @@ const groups: NavGroup[] = [
       { href: "/dashboard/attempts", label: "My attempts", icon: "attempts" },
     ],
   },
+];
+
+const menuLinks: MenuLink[] = [
+  { href: "/dashboard/performance", label: "Performance", icon: "performance" },
+  { href: "/dashboard/referral", label: "Referral program", icon: "referral" },
+  { href: "/dashboard/settings", label: "Settings", icon: "settings" },
 ];
 
 // Reads the session (runtime data), so it renders under Suspense.
@@ -26,7 +32,7 @@ async function PortalShell({ children }: { children: React.ReactNode }) {
   await connection();
   const identity = await getIdentity();
   return (
-    <DashboardLayout title="Dashboard" root="/dashboard" groups={groups} userLabel={identity?.name.trim() || "Student"} userRole="Student account" logoutAction={logOut}>
+    <DashboardLayout title="Dashboard" root="/dashboard" groups={groups} userLabel={identity?.name.trim() || "Student"} userRole="Student account" menuLinks={menuLinks} logoutAction={logOut}>
       <Suspense fallback={<TableSkeleton />}>
         <UserGate>{children}</UserGate>
       </Suspense>
