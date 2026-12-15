@@ -2,10 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getPublishedTemplate, listActiveQuestionIds } from "@/modules/catalog";
+import { getPublishedTemplate, listPools } from "@/modules/catalog";
 import { canStartTemplate, requireUser } from "@/modules/identity";
 import { createAdminSupabase } from "@/shared/supabase/admin";
-import { NotEnoughQuestionsError, selectQuestions } from "../domain/selection";
+import { NotEnoughQuestionsError, poolSource, selectForTemplate } from "../domain/selection";
 import { expireOverdueAttempts } from "../queries/expire";
 
 export type StartResult = { attemptId: string } | { error: string };
@@ -40,13 +40,16 @@ export async function startAttempt(templateId: string): Promise<StartResult> {
     .maybeSingle();
   if (existing.data) return { attemptId: existing.data.id };
 
-  const pools = await listActiveQuestionIds(Object.keys(template.subject_mix));
   let questionIds: string[];
   try {
-    questionIds = selectQuestions(template.subject_mix, pools);
+    const pools = await listPools(poolSource(template));
+    questionIds = selectForTemplate(template, pools);
   } catch (e) {
     if (e instanceof NotEnoughQuestionsError) {
       return { error: "This exam cannot start yet: it does not have enough questions. Please try later." };
+    }
+    if (e instanceof Error && e.message.includes("config is invalid")) {
+      return { error: "This exam is not set up correctly. Please try later." };
     }
     throw e;
   }

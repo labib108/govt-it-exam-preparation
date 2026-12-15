@@ -175,3 +175,26 @@ export async function seedMixTemplate(opts: {
   if (error) throw error;
   return data.id as string;
 }
+
+/** Template of a given kind (service role). `total` is the stored total_questions. */
+export async function seedKindTemplate(opts: {
+  kind: "topic_wise" | "subject_random" | "subject_custom";
+  config: Record<string, unknown>;
+  total: number;
+  isPublished?: boolean;
+}) {
+  const { data, error } = await admin()
+    .from("exam_templates")
+    .insert({
+      name: `Kind ${randomUUID().slice(0, 8)}`,
+      duration_minutes: 15,
+      total_questions: opts.total,
+      kind: opts.kind,
+      config: opts.config,
+      is_published: opts.isPublished ?? true,
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  return data.id as string;
+}

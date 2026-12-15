@@ -5,6 +5,7 @@ import {
   createUser,
   deleteUser,
   seedAttempt,
+  seedKindTemplate,
   seedMixTemplate,
   seedQuestion,
   seedQuestions,
@@ -165,6 +166,80 @@ describe("starting an attempt", () => {
     const [extra] = await seedQuestions(only.topicId, 1);
     await admin().from("questions").update({ is_active: false }).in("id", [extra, only.questionId]);
     const t = await seedMixTemplate({ mix: { [only.subjectId]: 1 } });
+    templates.push(t);
+    expect(await start(alice, t)).toEqual({ error: expect.stringMatching(/enough questions/) });
+  });
+});
+
+describe("starting by template kind", () => {
+  // subject a: topic a.topicId (6 questions) + a second topic (4 questions)
+  let secondTopic: string;
+  const countBy = async (attempt: string) => {
+    const { data } = await admin()
+      .from("attempt_questions")
+      .select("questions(topic_id)")
+      .eq("attempt_id", attempt);
+    const counts: Record<string, number> = {};
+    for (const r of data as unknown as { questions: { topic_id: string } }[]) {
+      counts[r.questions.topic_id] = (counts[r.questions.topic_id] ?? 0) + 1;
+    }
+    return counts;
+  };
+
+  beforeAll(async () => {
+    const topic = await admin()
+      .from("topics")
+      .insert({ subject_id: a.subjectId, name: `Second ${Math.random().toString(36).slice(2, 8)}` })
+      .select("id")
+      .single();
+    secondTopic = topic.data?.id as string;
+    await seedQuestions(secondTopic, 4);
+  });
+
+  it("topic-wise takes every question from the one topic", async () => {
+    const t = await seedKindTemplate({ kind: "topic_wise", config: { topic_id: a.topicId }, total: 5 });
+    templates.push(t);
+    const counts = await countBy(attemptId(await start(alice, t)));
+    expect(counts).toEqual({ [a.topicId]: 5 });
+  });
+
+  it("topic-wise fails clearly when the topic is short", async () => {
+    const t = await seedKindTemplate({ kind: "topic_wise", config: { topic_id: a.topicId }, total: 9 });
+    templates.push(t);
+    expect(await start(alice, t)).toEqual({ error: expect.stringMatching(/not have enough questions/) });
+  });
+
+  it("subject-custom follows the per-topic counts", async () => {
+    const t = await seedKindTemplate({
+      kind: "subject_custom",
+      config: { subject_id: a.subjectId, topic_counts: { [a.topicId]: 2, [secondTopic]: 3 } },
+      total: 5,
+    });
+    templates.push(t);
+    const counts = await countBy(attemptId(await start(alice, t)));
+    expect(counts).toEqual({ [a.topicId]: 2, [secondTopic]: 3 });
+  });
+
+  it("subject-random returns the total from the subject's topics, with each topic present", async () => {
+    const t = await seedKindTemplate({ kind: "subject_random", config: { subject_id: a.subjectId }, total: 7 });
+    templates.push(t);
+    const counts = await countBy(attemptId(await start(alice, t)));
+    expect(Object.values(counts).reduce((x, y) => x + y, 0)).toBe(7);
+    expect(Object.keys(counts).sort()).toEqual([a.topicId, secondTopic].sort());
+  });
+
+  it("subject-random fails clearly when the subject is short", async () => {
+    const t = await seedKindTemplate({ kind: "subject_random", config: { subject_id: a.subjectId }, total: 40 });
+    templates.push(t);
+    expect(await start(alice, t)).toEqual({ error: expect.stringMatching(/not have enough questions/) });
+  });
+
+  it("skips inactive questions when drawing from a topic", async () => {
+    const only = await seedQuestion();
+    await seedQuestions(only.topicId, 2);
+    const [extra] = await seedQuestions(only.topicId, 1);
+    await admin().from("questions").update({ is_active: false }).eq("id", extra);
+    const t = await seedKindTemplate({ kind: "topic_wise", config: { topic_id: only.topicId }, total: 4 });
     templates.push(t);
     expect(await start(alice, t)).toEqual({ error: expect.stringMatching(/enough questions/) });
   });

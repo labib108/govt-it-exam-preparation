@@ -60,3 +60,38 @@ export async function listActiveQuestionIds(subjectIds: string[]): Promise<Recor
   }
   return pools;
 }
+
+/** Which pools an attempt needs: by subject, by listed topics, or every topic of one subject. */
+export type PoolSource =
+  | { by: "subject"; ids: string[] }
+  | { by: "topic"; ids: string[] }
+  | { by: "subject-topics"; subjectId: string };
+
+/**
+ * Active question ids for building an attempt, grouped by subject (`subject`)
+ * or by topic (`topic`, `subject-topics`). Same rules as `listActiveQuestionIds`:
+ * service role, ids only, login checked first.
+ */
+export async function listPools(source: PoolSource): Promise<Record<string, string[]>> {
+  if (source.by === "subject") return listActiveQuestionIds(source.ids);
+  await requireUser();
+  const pools: Record<string, string[]> = source.by === "topic" ? Object.fromEntries(source.ids.map((id) => [id, []])) : {};
+  if (source.by === "topic" && source.ids.length === 0) return pools;
+
+  const svc = createAdminSupabase();
+  for (let from = 0; ; from += PAGE) {
+    const base = svc.from("questions").select("id, topic_id, topics!inner(subject_id)").eq("is_active", true);
+    const { data, error } = await (source.by === "topic"
+      ? base.in("topic_id", source.ids)
+      : base.eq("topics.subject_id", source.subjectId)
+    )
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error("Could not load questions.");
+    for (const row of data as unknown as { id: string; topic_id: string }[]) {
+      (pools[row.topic_id] ??= []).push(row.id);
+    }
+    if (data.length < PAGE) break;
+  }
+  return pools;
+}
