@@ -1,7 +1,17 @@
-import { ComingSoon } from "@/shared/ui/coming-soon";
+import { AccountSummary, getIdentity, getOwnEmail, PasswordForm, ProfileForm } from "@/modules/identity";
+import { PageHeader } from "@/shared/ui/page-header";
 
 export const metadata = { title: "Settings" };
 
-export default function Page() {
-  return <ComingSoon title="Settings" description="Account settings are coming soon." />;
+export default async function SettingsPage() {
+  const [identity, email] = await Promise.all([getIdentity(), getOwnEmail()]);
+  const name = identity?.name.trim() ?? "";
+  return (
+    <div className="flex max-w-2xl flex-col gap-6">
+      <PageHeader title="Settings" description="Manage your profile and keep your account secure." />
+      <AccountSummary name={name} email={email} roleLabel="Student" />
+      <ProfileForm name={name} email={email} returnHref="/dashboard/settings" />
+      <PasswordForm returnHref="/dashboard/settings" />
+    </div>
+  );
 }
