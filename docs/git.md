@@ -41,6 +41,7 @@ Every commit that changes UI (scope `ui`, `public`, or any change under `shared/
 - Never commit failing tests or a broken build.
 - No force-push, no history rewrite, no `--no-verify`.
 - Do not push or open a PR unless the user asks.
+- Before every push, `npm run build` must pass (run it right before pushing). A green lint, typecheck and unit run is not enough: prerender errors only show in the build.
 
 ## First setup
 The repo is not yet under git. Step 1 begins with `git init`, then a first commit of the existing scaffolding docs: `chore: add project scaffolding docs and claude config`.

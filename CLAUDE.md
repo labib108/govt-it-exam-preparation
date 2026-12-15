@@ -32,3 +32,4 @@ Next.js App Router + TypeScript, Tailwind, Supabase (Postgres + Auth), Zod, Vite
 11. UI commits start with an icon (`🎨 feat(ui): ...`, `💄` for style tweaks).
 12. Commit messages and PR text must NOT include `Co-Authored-By: Claude` or any AI attribution. Follow the commit rules in `docs/git.md`.
 13. UI follows the COMPONENT RULES in `docs/ui.md` (global, feature, page-local levels). Reuse first; keep `docs/components.md` current.
+14. Never push without a passing `npm run build` first. Run it right before every push, report the result, and fix failures before pushing.
