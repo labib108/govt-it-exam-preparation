@@ -68,7 +68,7 @@ test.describe("public pages", () => {
     await page.goto("/about");
     await expect(page.getByRole("note").getByRole("link", { name: "Try it now" })).toBeVisible();
     await expect(page.getByRole("banner").getByRole("link", { name: "Log in" })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Pricing" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "প্রস্তুতি" }).getByRole("link", { name: "Pricing" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" })).toBeVisible();
   });
 

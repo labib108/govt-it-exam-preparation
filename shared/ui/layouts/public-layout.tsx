@@ -33,27 +33,54 @@ export function PublicLayout({ name, nav, footerLinks, promo, children }: Public
         <SiteHeader name={name} nav={nav} />
       </Suspense>
       <main id="main">{children}</main>
-      <footer className="border-t border-border bg-surface">
-        <Container width="wide" className="flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-md text-sm text-muted-foreground">
-            {name}. Practice for the Bangladesh Bank Assistant Director (ICT) exam. Not an official site.
-          </p>
-          <nav aria-label="Footer">
-            <ul className="flex flex-wrap gap-x-5 gap-y-1">
-              {footerLinks.map((l) => (
-                <li key={l.href}>
-                  <Link
-                    href={l.href}
-                    className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-primary md:min-h-8"
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+      <footer className="border-t-4 border-accent bg-ink text-background/80">
+        <Container width="wide" className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+          <div className="space-y-4">
+            <p className="font-display text-2xl font-extrabold text-background">{name}</p>
+            <p className="max-w-sm text-sm leading-relaxed">
+              বাংলাদেশ ব্যাংকের সহকারী পরিচালক (আইসিটি) পরীক্ষার প্রস্তুতির জন্য মডেল টেস্ট, প্রশ্নব্যাংক আর ব্যাখ্যাসহ সমাধান—সবকিছু এক জায়গায়।
+            </p>
+            <Link
+              href="/sample-mock"
+              className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-semibold text-ink hover:bg-accent-hover md:min-h-9"
+            >
+              ফ্রি স্যাম্পল মক দিন
+            </Link>
+          </div>
+          <FooterColumn title="দ্রুত লিংক" links={nav} />
+          <FooterColumn title="প্রস্তুতি" links={footerLinks} />
+          <div className="space-y-3">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-background">যোগাযোগ</h2>
+            <p className="text-sm leading-relaxed">কোনো প্রশ্ন বা পরামর্শ থাকলে আমাদের জানান।</p>
+            <Link href="/contact" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline underline-offset-4 hover:text-background md:min-h-8">
+              যোগাযোগ করুন
+            </Link>
+          </div>
         </Container>
+        <div className="border-t border-background/10">
+          <Container width="wide" className="flex flex-col gap-1 py-5 text-xs sm:flex-row sm:items-center sm:justify-between">
+            <p>© {new Date().getFullYear()} {name}। সর্বস্বত্ব সংরক্ষিত।</p>
+            <p>এটি বাংলাদেশ ব্যাংকের অফিসিয়াল সাইট নয়।</p>
+          </Container>
+        </div>
       </footer>
     </>
+  );
+}
+
+function FooterColumn({ title, links }: { title: string; links: readonly SiteNavItem[] }) {
+  return (
+    <nav aria-label={title} className="space-y-3">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-background">{title}</h2>
+      <ul className="space-y-1">
+        {links.map((l) => (
+          <li key={l.href}>
+            <Link href={l.href} className="inline-flex min-h-11 items-center text-sm hover:text-accent md:min-h-8">
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
