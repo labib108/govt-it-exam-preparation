@@ -188,19 +188,29 @@ export function Steps() {
 export function FinalCta() {
   return (
     <Container width="wide" className="py-12 lg:py-20">
-      <Card className="border-primary/30 bg-primary-light">
-        <CardHeader className="gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
-          <div className="space-y-2">
-            <CardTitle as="h2" className="text-2xl leading-tight">
-              Ready for your first mock?
-            </CardTitle>
-            <CardDescription>Start with a free sample, no card needed.</CardDescription>
-          </div>
-          <Button asChild size="lg">
-            <Link href="/signup">Create a free account</Link>
+      <div className="relative isolate overflow-hidden rounded-3xl bg-ink px-6 py-12 text-center sm:px-12 sm:py-16">
+        <div aria-hidden className="absolute -left-24 -top-24 -z-10 size-72 rounded-full bg-highlight/20 blur-3xl" />
+        <div aria-hidden className="absolute -bottom-28 -right-16 -z-10 size-72 rounded-full bg-accent/20 blur-3xl" />
+        <h2 className="mx-auto max-w-2xl font-display text-3xl font-extrabold leading-tight tracking-tight text-background sm:text-4xl">
+          আপনার প্রথম মক টেস্টের জন্য তৈরি?
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-base text-background/80">
+          ফ্রি স্যাম্পল দিয়ে শুরু করুন। কোনো কার্ড বা পেমেন্ট ছাড়াই।
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button asChild size="lg" className="bg-accent text-ink hover:bg-accent-hover">
+            <Link href="/sample-mock">ফ্রি স্যাম্পল মক দিন</Link>
           </Button>
-        </CardHeader>
-      </Card>
+          <Button
+            asChild
+            size="lg"
+            variant="outline"
+            className="border-background/30 bg-transparent text-background hover:bg-background/10 hover:text-background"
+          >
+            <Link href="/signup">ফ্রি অ্যাকাউন্ট খুলুন</Link>
+          </Button>
+        </div>
+      </div>
     </Container>
   );
 }
