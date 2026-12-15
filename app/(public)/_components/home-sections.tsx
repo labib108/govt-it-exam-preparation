@@ -14,6 +14,7 @@ const stats = [
   ["৬০ মিনিট", "সময়ের হিসাব রাখে সার্ভার"],
   ["নেগেটিভ", "আসল পরীক্ষার মতোই মার্কিং"],
   ["ফ্রি", "স্যাম্পল মক দিয়ে শুরু করুন"],
+  ["র‍্যাংক", "দেখে নিন সারা বাংলাদেশে আপনার অবস্থান"],
 ] as const;
 
 const features = [
@@ -24,9 +25,10 @@ const features = [
 ] as const;
 
 const steps = [
-  ["Create a free account", "Sign up in a minute and open your dashboard."],
-  ["Take a timed mock", "Answer 100 MCQs in 60 minutes under real conditions."],
-  ["Review and improve", "See your score, read explanations, and target weak topics."],
+  ["ফ্রি অ্যাকাউন্ট খুলুন", "এক মিনিটেই সাইন আপ করে ড্যাশবোর্ডে ঢুকে পড়ুন।"],
+  ["টাইমড মক দিন", "আসল পরীক্ষার মতো পরিবেশে ৬০ মিনিটে ১০০টি এমসিকিউর উত্তর দিন।"],
+  ["রিভিউ করে এগিয়ে যান", "স্কোর দেখুন, প্রতিটি প্রশ্নের সঠিক উত্তর আর ব্যাখ্যা পড়ে নিন।"],
+  ["দুর্বল টপিক পড়ুন", "যে টপিকে ভুল বেশি, সেগুলো আবার পড়ুন। তারপর নতুন মক দিয়ে নিজেকে যাচাই করুন।"],
 ] as const;
 
 const previewRows = [
@@ -87,9 +89,11 @@ export function Hero() {
 export function Stats() {
   return (
     <section aria-label="At a glance" className="border-b border-border bg-surface">
-      <Container width="wide" className="grid grid-cols-2 gap-4 py-8 lg:grid-cols-4">
-        {stats.map(([value, label]) => (
-          <StatCard key={label} label={label} value={value} tone="brand" />
+      <Container width="wide" className="grid grid-cols-2 gap-4 py-8 lg:grid-cols-5">
+        {stats.map(([value, label], i) => (
+          <div key={label} className={i === stats.length - 1 ? "col-span-2 lg:col-span-1" : "col-span-1"}>
+            <StatCard label={label} value={value} tone="brand" />
+          </div>
         ))}
       </Container>
     </section>
@@ -139,17 +143,37 @@ export function Steps() {
   return (
     <div className="border-y border-border bg-surface">
       <Container width="wide" className="py-12 lg:py-20">
-        <Section id="steps-title" size="lg" title="How it works" className="gap-8">
-          <ol className="grid gap-4 md:grid-cols-3">
+        <Section
+          id="steps-title"
+          size="lg"
+          align="center"
+          title="শুরু করবেন যেভাবে"
+          description="মাত্র চারটি ধাপ, তারপরেই আপনি তৈরি।"
+          className="gap-12"
+        >
+          <ol className="grid gap-10 md:grid-cols-2 lg:grid-cols-4 md:gap-8">
             {steps.map(([title, text], i) => (
-              <li key={title}>
-                <Card className="h-full">
-                  <CardHeader>
-                    <IconTile>{i + 1}</IconTile>
-                    <CardTitle as="h3" className="pt-2">
+              <li
+                key={title}
+                className={
+                  "group relative flex flex-col items-center text-center " +
+                  (i < steps.length - 1
+                    ? "lg:after:absolute lg:after:left-1/2 lg:after:top-7 lg:after:w-[calc(100%+2rem)] lg:after:border-t-2 lg:after:border-dashed lg:after:border-primary/30"
+                    : "")
+                }
+              >
+                <span
+                  aria-hidden
+                  className="relative z-10 flex size-14 items-center justify-center rounded-full bg-primary font-display text-2xl font-extrabold text-background ring-8 ring-surface transition-colors group-hover:bg-ink"
+                >
+                  {["১", "২", "৩", "৪"][i]}
+                </span>
+                <Card className="mt-5 h-full w-full transition duration-200 hover:-translate-y-1 hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                  <CardHeader className="items-center">
+                    <CardTitle as="h3" className="text-lg">
                       {title}
                     </CardTitle>
-                    <CardDescription>{text}</CardDescription>
+                    <CardDescription className="leading-relaxed">{text}</CardDescription>
                   </CardHeader>
                 </Card>
               </li>

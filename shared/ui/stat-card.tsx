@@ -25,12 +25,18 @@ export function StatCard({
   return (
     <Card
       className={cn(
-        "gap-0 py-0",
+        "h-full gap-0 py-0",
         tone === "brand" &&
           "transition duration-200 hover:-translate-y-1 hover:border-primary hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0",
       )}
     >
-      <CardContent className="flex flex-col gap-1 p-5">
+      <CardContent
+        className={cn(
+          "flex h-full flex-col justify-between gap-2 p-5",
+          // Marketing numbers: centered, number above label.
+          tone === "brand" && "flex-col-reverse items-center justify-center gap-3 text-center",
+        )}
+      >
         <p className="text-sm text-muted-foreground">{label}</p>
         <p className={cn("tabular-nums", TONES[tone])} data-testid={testId}>
           {value}
