@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { deleteTemplates, pageTemplates, TEMPLATE_LIST } from "@/modules/catalog";
+import { deleteTemplates, pageTemplates, setTemplatePublished, TEMPLATE_LIST } from "@/modules/catalog";
 import { Button } from "@/shared/ui/button";
 import { PageHeader } from "@/shared/ui/page-header";
 import { parseListParams } from "@/shared/utils/list-params";
@@ -21,7 +21,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
           </Button>
         }
       />
-      <TemplatesTable rows={rows} total={total} page={page} params={params} onDelete={deleteTemplates} />
+      <TemplatesTable rows={rows} total={total} page={page} params={params} onDelete={deleteTemplates} onSetPublished={setTemplatePublished} />
     </div>
   );
 }

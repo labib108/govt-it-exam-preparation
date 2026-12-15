@@ -53,6 +53,32 @@ beforeEach(() => {
 });
 
 describe("template actions", () => {
+  it("publishes and unpublishes a template from the list", async () => {
+    await expect(catalog.saveTemplate({}, form({ name: `Toggle ${tag}` }))).rejects.toThrow("REDIRECT:");
+    const [t] = await byName(`Toggle ${tag}`);
+    expect(await catalog.setTemplatePublished(t.id, true)).toEqual({ message: "Template published." });
+    expect((await byName(`Toggle ${tag}`))[0].is_published).toBe(true);
+    expect(await catalog.setTemplatePublished(t.id, false)).toEqual({ message: "Template unpublished." });
+    expect((await byName(`Toggle ${tag}`))[0].is_published).toBe(false);
+  });
+
+  it("rejects publishing with an invalid id", async () => {
+    expect(await catalog.setTemplatePublished("nope", true)).toEqual({ error: "Invalid template." });
+  });
+
+  it("reports an error when the template does not exist", async () => {
+    const r = await catalog.setTemplatePublished("00000000-0000-4000-8000-000000000000", true);
+    expect(r.error).toBeTruthy();
+  });
+
+  it("blocks a student from publishing a template", async () => {
+    await expect(catalog.saveTemplate({}, form({ name: `Locked ${tag}` }))).rejects.toThrow("REDIRECT:");
+    const [t] = await byName(`Locked ${tag}`);
+    session.client = student.client;
+    await expect(catalog.setTemplatePublished(t.id, true)).rejects.toThrow();
+    expect((await byName(`Locked ${tag}`))[0].is_published).toBe(false);
+  });
+
   it("saves a template whose subject mix adds up to the total", async () => {
     await expect(catalog.saveTemplate({}, form())).rejects.toThrow("REDIRECT:/admin/templates");
     const [t] = await byName(`Mock ${tag}`);

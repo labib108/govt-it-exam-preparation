@@ -58,6 +58,7 @@ export function TemplatesTable(props: {
   page: number;
   params: ListParams;
   onDelete: (ids: string[]) => Promise<DeleteResult>;
+  onSetPublished: (id: string, published: boolean) => Promise<DeleteResult>;
 }) {
   const { params } = props;
   return (
@@ -93,6 +94,12 @@ export function TemplatesTable(props: {
       filterValues={params.filters}
       getRowId={(r) => r.id}
       editHref={(r) => `/admin/templates/${r.id}/edit`}
+      rowActions={(r) => [
+        {
+          label: r.is_published ? "Unpublish" : "Publish",
+          run: () => props.onSetPublished(r.id, !r.is_published),
+        },
+      ]}
       onDelete={props.onDelete}
       newHref="/admin/templates/new"
       emptyDescription="Create a template so students can start an exam."

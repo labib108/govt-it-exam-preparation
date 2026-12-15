@@ -106,6 +106,22 @@ export async function saveTemplate(_prev: CatalogState, formData: FormData): Pro
   redirect("/admin/templates?saved=1");
 }
 
+/** Publishes or unpublishes one template from the list, without opening the edit page. */
+export async function setTemplatePublished(id: string, published: boolean): Promise<CatalogState> {
+  await requireAdmin();
+  const parsed = z.object({ id: z.uuid(), published: z.boolean() }).safeParse({ id, published });
+  if (!parsed.success) return { error: "Invalid template." };
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("exam_templates")
+    .update({ is_published: parsed.data.published })
+    .eq("id", parsed.data.id)
+    .select("id");
+  if (error || data.length === 0) return { error: "Could not update the template." };
+  revalidatePath("/admin/templates");
+  return { message: parsed.data.published ? "Template published." : "Template unpublished." };
+}
+
 export async function deleteTemplate(_prev: CatalogState, formData: FormData): Promise<CatalogState> {
   await requireAdmin();
   const id = z.uuid().safeParse(formData.get("id"));

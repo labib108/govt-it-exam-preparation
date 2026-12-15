@@ -37,6 +37,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 
 export type TableFilter = { key: string; label: string; options: { value: string; label: string }[] };
 export type DeleteResult = { error?: string; message?: string };
+/** An extra item in a row's actions menu. `run` is a server action call; its message is shown as a toast. */
+export type RowAction = { label: string; run: () => Promise<DeleteResult> };
 
 type Props<T> = {
   /** Singular and plural names for messages, e.g. "question". */
@@ -55,6 +57,8 @@ type Props<T> = {
   filterValues?: Record<string, string>;
   getRowId: (row: T) => string;
   editHref?: (row: T) => string;
+  /** Extra row actions between Edit and Delete, e.g. Publish. */
+  rowActions?: (row: T) => RowAction[];
   /** Present: rows get checkboxes, a Delete row action and bulk delete. */
   onDelete?: (ids: string[]) => Promise<DeleteResult>;
   newHref?: string;
@@ -77,6 +81,7 @@ export function DataTable<T>(props: Props<T>) {
   const [confirm, setConfirm] = useState<string[] | null>(null);
   const [deleting, startDelete] = useTransition();
   const [refreshing, startRefresh] = useTransition();
+  const [, startRowAction] = useTransition();
   const [draft, setDraft] = useState(q);
 
   const canDelete = Boolean(props.onDelete);
@@ -119,7 +124,7 @@ export function DataTable<T>(props: Props<T>) {
         ]
       : []),
     ...props.columns,
-    ...(props.editHref || canDelete
+    ...(props.editHref || props.rowActions || canDelete
       ? [
           {
             id: "_actions",
@@ -138,6 +143,11 @@ export function DataTable<T>(props: Props<T>) {
                       <Link href={props.editHref(row.original)}>Edit</Link>
                     </DropdownMenuItem>
                   )}
+                  {props.rowActions?.(row.original).map((action) => (
+                    <DropdownMenuItem key={action.label} onSelect={() => runRowAction(action)}>
+                      {action.label}
+                    </DropdownMenuItem>
+                  ))}
                   {canDelete && (
                     <DropdownMenuItem
                       className="text-destructive focus:text-destructive"
@@ -170,6 +180,18 @@ export function DataTable<T>(props: Props<T>) {
 
   const selectedIds = Object.keys(selected).filter((id) => selected[id]);
   const hasFilters = q !== "" || Object.keys(filterValues).length > 0;
+
+  function runRowAction(action: RowAction) {
+    startRowAction(async () => {
+      const result = await action.run();
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(result.message ?? "Done.");
+      router.refresh();
+    });
+  }
 
   function runDelete(ids: string[]) {
     startDelete(async () => {
