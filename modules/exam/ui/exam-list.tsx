@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { listExams } from "../queries/attempts";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { PageHeader } from "@/shared/ui/page-header";
-import { ExamCard } from "./exam-card";
+import { ExamGrid } from "./exam-grid";
 
 type Kind = Awaited<ReturnType<typeof listExams>>["templates"][number]["kind"];
 
@@ -27,11 +27,7 @@ export async function ExamList({
       {shown.length === 0 ? (
         <EmptyState title={emptyTitle} description="New exams will appear here." />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {shown.map((t) => (
-            <ExamCard key={t.id} template={t} resume={!!running[t.id]} options={options} />
-          ))}
-        </div>
+        <ExamGrid templates={shown} running={running} options={options} />
       )}
     </div>
   );
