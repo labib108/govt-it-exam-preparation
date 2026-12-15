@@ -11,18 +11,19 @@ import {
 
 let alice: TestUser;
 let bob: TestUser;
+let adminUser: TestUser;
 let q: Awaited<ReturnType<typeof seedQuestion>>;
 let attemptId: string;
 
 beforeAll(async () => {
-  [alice, bob] = await Promise.all([createUser(), createUser()]);
+  [alice, bob, adminUser] = await Promise.all([createUser(), createUser(), createUser("admin")]);
   q = await seedQuestion();
   const templateId = await seedTemplate(q.subjectId);
   attemptId = await seedAttempt({ userId: alice.id, templateId, questionId: q.questionId });
 });
 
 afterAll(async () => {
-  await Promise.all([alice, bob].map((u) => deleteUser(u.id)));
+  await Promise.all([alice, bob, adminUser].map((u) => deleteUser(u.id)));
 });
 
 describe("attempt_question_options view", () => {
@@ -50,6 +51,11 @@ describe("attempt_question_options view", () => {
 
   it("returns nothing for another student's attempt", async () => {
     const { data } = await bob.client.from("attempt_question_options").select("*").eq("attempt_id", attemptId);
+    expect(data).toEqual([]);
+  });
+
+  it("filters by the caller, not the role: an admin sees none of a student's attempt", async () => {
+    const { data } = await adminUser.client.from("attempt_question_options").select("*").eq("attempt_id", attemptId);
     expect(data).toEqual([]);
   });
 
