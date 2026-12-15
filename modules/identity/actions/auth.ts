@@ -30,7 +30,12 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     password: parsed.data.password,
     options: { data: { name: parsed.data.name } },
   });
-  if (error) return { error: "Could not create the account. Try a different email." };
+  if (error) {
+    console.error("signUp failed", { code: error.code, status: error.status, message: error.message });
+    // Sign-up shows the exact Supabase error so the cause is never ambiguous.
+    // Log-in stays generic on purpose (no account enumeration).
+    return { error: `${error.message}${error.code ? ` (${error.code})` : ""}` };
+  }
   // Email confirmation on: no session yet.
   if (!data.session) return { message: "Check your email to confirm your account, then log in." };
 
