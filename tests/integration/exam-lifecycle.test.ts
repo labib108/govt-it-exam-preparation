@@ -476,11 +476,11 @@ describe("leaving the exam page", () => {
     return { id, view };
   };
 
-  it("submits nothing when no question is answered", async () => {
+  it("submits even when no question is answered (leaving ends the exam)", async () => {
     const u = await createUser();
     const { id } = await open(u);
-    expect(await exam.leaveAttempt(id, { pending: [] })).toEqual({ submitted: false });
-    expect(await status(id)).toBe("running");
+    expect(await exam.leaveAttempt(id, { pending: [] })).toEqual({ submitted: true });
+    expect(await status(id)).toBe("submitted");
     await admin().from("attempts").delete().eq("user_id", u.id);
     await deleteUser(u.id);
   });
@@ -507,13 +507,13 @@ describe("leaving the exam page", () => {
     await deleteUser(u.id);
   });
 
-  it("does not submit when only a cleared answer is left", async () => {
+  it("submits with no answers when the only answer was cleared", async () => {
     const u = await createUser();
     const { id, view } = await open(u);
     const q = view.questions[0];
     await exam.saveAnswer({ attemptId: id, questionId: q.id, optionId: q.options[0].id });
-    expect(await exam.leaveAttempt(id, { pending: [{ questionId: q.id, optionId: null }] })).toEqual({ submitted: false });
-    expect(await status(id)).toBe("running");
+    expect(await exam.leaveAttempt(id, { pending: [{ questionId: q.id, optionId: null }] })).toEqual({ submitted: true });
+    expect(await status(id)).toBe("submitted");
     await admin().from("attempts").delete().eq("user_id", u.id);
     await deleteUser(u.id);
   });
@@ -555,6 +555,6 @@ describe("leave route", () => {
     const id = attemptId(await start(alice, mixTemplate));
     const res = await call(id, { origin: "https://exam.example.com", host: "exam.example.com" });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ submitted: false });
+    expect(await res.json()).toEqual({ submitted: true });
   });
 });
