@@ -1,4 +1,4 @@
-export { listSubjects, listTopics, type Subject, type Topic } from "./queries/subjects";
+export { listSubjects, listTopics, countQuestionsByTopic, type Subject, type Topic } from "./queries/subjects";
 export {
   listQuestions,
   getQuestion,

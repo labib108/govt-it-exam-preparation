@@ -18,6 +18,16 @@ export async function listSubjects(): Promise<Subject[]> {
   return data;
 }
 
+/** Admin only. Number of questions in each topic (topic id -> count). */
+export async function countQuestionsByTopic(): Promise<Map<string, number>> {
+  await requireAdmin();
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.from("topics").select("id, questions(count)");
+  if (error) throw new Error("Could not count questions.");
+  const rows = data as unknown as { id: string; questions: { count: number }[] }[];
+  return new Map(rows.map((t) => [t.id, t.questions[0]?.count ?? 0]));
+}
+
 export async function listTopics(opts: { subjectId?: string } = {}): Promise<Topic[]> {
   await requireAdmin();
   const supabase = await createServerSupabase();

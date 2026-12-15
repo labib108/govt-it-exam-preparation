@@ -6,7 +6,7 @@ import { auditColumns, type AuditFields } from "@/shared/ui/audit-columns";
 import { DataTable, type DeleteResult } from "@/shared/ui/data-table";
 import type { ListParams } from "@/shared/utils/list-params";
 
-type Row = { id: string; name: string; subject: string } & AuditFields;
+type Row = { id: string; name: string; subject: string; questions: number } & AuditFields;
 
 const columns: ColumnDef<Row>[] = [
   {
@@ -19,6 +19,15 @@ const columns: ColumnDef<Row>[] = [
     ),
   },
   { id: "subject", header: "Subject", cell: ({ row }) => row.original.subject },
+  {
+    id: "questions",
+    header: "Questions",
+    cell: ({ row }) => (
+      <Link href={`/admin/questions?topic=${row.original.id}`} className="text-primary hover:underline">
+        {row.original.questions}
+      </Link>
+    ),
+  },
   ...auditColumns<Row>(),
 ];
 
@@ -42,7 +51,7 @@ export function TopicsTable(props: {
       sort={params.sort}
       dir={params.dir}
       q={params.q}
-      sortable={["name", "subject", "created_at", "updated_at"]}
+      sortable={["name", "subject", "questions", "created_at", "updated_at"]}
       filters={[{ key: "subject", label: "Subject", options: props.subjects }]}
       filterValues={params.filters}
       getRowId={(r) => r.id}

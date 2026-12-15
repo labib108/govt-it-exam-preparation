@@ -3,7 +3,7 @@ import { getUserNames } from "@/modules/identity";
 import { applyListParams, type ListParams } from "@/shared/utils/list-params";
 import { listImports } from "./imports";
 import { listNotices } from "./notices";
-import { listSubjects, listTopics } from "./subjects";
+import { countQuestionsByTopic, listSubjects, listTopics } from "./subjects";
 import { listTemplates } from "./templates";
 
 /** Adds `created_by_name` so tables can show who made each row. */
@@ -14,7 +14,7 @@ async function withAuthors<T extends { created_by: string | null }>(rows: T[]) {
 
 /** URL options and paged queries for the admin list pages (one place, so routes stay thin). */
 export const SUBJECT_LIST = { sorts: ["name", "sort_order", "topics", "created_at", "updated_at"], defaultSort: "sort_order" } as const;
-export const TOPIC_LIST = { sorts: ["name", "subject", "created_at", "updated_at"], defaultSort: "name", filters: ["subject"] } as const;
+export const TOPIC_LIST = { sorts: ["name", "subject", "questions", "created_at", "updated_at"], defaultSort: "name", filters: ["subject"] } as const;
 export const TEMPLATE_LIST = {
   sorts: ["name", "total_questions", "duration_minutes", "required_plan", "created_at", "updated_at"],
   defaultSort: "name",
@@ -44,13 +44,13 @@ export async function pageSubjects(params: ListParams) {
 }
 
 export async function pageTopics(params: ListParams) {
-  const [subjects, topics] = await Promise.all([listSubjects(), listTopics()]);
+  const [subjects, topics, counts] = await Promise.all([listSubjects(), listTopics(), countQuestionsByTopic()]);
   const names = new Map(subjects.map((s) => [s.id, s.name]));
-  const all = (await withAuthors(topics)).map((t) => ({ ...t, subject: names.get(t.subject_id) ?? "" }));
+  const all = (await withAuthors(topics)).map((t) => ({ ...t, subject: names.get(t.subject_id) ?? "", questions: counts.get(t.id) ?? 0 }));
   return applyListParams(all, params, {
     search: (r) => `${r.name} ${r.subject}`,
     filters: { subject: (r, v) => r.subject_id === v },
-    sorts: { name: (r) => r.name, subject: (r) => r.subject, created_at: (r) => r.created_at, updated_at: (r) => r.updated_at },
+    sorts: { name: (r) => r.name, subject: (r) => r.subject, questions: (r) => r.questions, created_at: (r) => r.created_at, updated_at: (r) => r.updated_at },
   });
 }
 
