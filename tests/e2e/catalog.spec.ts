@@ -188,13 +188,14 @@ test.describe.serial("admin catalog", () => {
     await page.goto("/admin/templates/new");
     await page.getByLabel("Name", { exact: true }).fill(`Template ${tag}`);
     await page.getByLabel("Total questions").fill("1");
-    await choose(page, "Template type", "Subject wise, custom");
+    await page.getByRole("radio", { name: /Subject wise, custom/ }).click();
     await choose(page, "Subject", subject);
-    await page.getByLabel(topic, { exact: true }).fill("2");
+    await choose(page, "Topic 1", topic);
+    await page.getByLabel("Questions for topic 1").fill("2");
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByText("add up to 2, but total questions is 1")).toBeVisible();
 
-    await page.getByLabel(topic, { exact: true }).fill("1");
+    await page.getByLabel("Questions for topic 1").fill("1");
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page).toHaveURL(/\/admin\/templates(\?|$)/, { timeout: 20_000 });
     await search(page, "Search templates", `Template ${tag}`);

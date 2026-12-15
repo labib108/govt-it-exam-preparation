@@ -7,6 +7,7 @@ import { CheckField, SelectField, TextField } from "@/shared/ui/fields";
 import { FormSection } from "@/shared/ui/form-section";
 import { ResourceForm } from "@/shared/ui/resource-form";
 import { TemplateSummary } from "./template-summary";
+import { TopicCountsEditor } from "./topic-counts-editor";
 import { TemplateTypePicker } from "./template-type-picker";
 import { saveTemplate } from "../actions/templates";
 import type { Subject, Topic } from "../queries/subjects";
@@ -166,7 +167,13 @@ export function TemplateForm({
           <FormSection title="Questions" description="Questions are always drawn at random.">
             <TemplateTypePicker control={form.control} name="kind" label="Template type" options={kindOptions} />
             {kind === "subject_custom" && (
-              <SelectField control={form.control} name="subject_id" label="Subject" options={subjectOptions} />
+              <SelectField
+                control={form.control}
+                name="subject_id"
+                label="Subject"
+                options={subjectOptions}
+                onValueChange={() => form.setValue("topic_counts", {})}
+              />
             )}
             {(kind === "topic_wise" || kind === "subject_random") && (
               <p className="text-sm text-muted-foreground">
@@ -179,13 +186,14 @@ export function TemplateForm({
           {kind === "subject_custom" && subjectId && (
             <FormSection
               title="Questions per topic"
-              description={`Leave empty to skip a topic. Now ${sumOf(topicCounts ?? {})} of ${total || 0}.`}
+              description={`Choose a topic and its question count; the next row appears after. Now ${sumOf(topicCounts ?? {})} of ${total || 0}.`}
             >
-              <div className="grid gap-4 sm:grid-cols-2">
-                {subjectTopics.map((t) => (
-                  <TextField key={t.id} control={form.control} name={`topic_counts.${t.id}`} label={t.name} inputMode="numeric" />
-                ))}
-              </div>
+              <TopicCountsEditor
+                key={subjectId}
+                topics={subjectTopics}
+                value={topicCounts ?? {}}
+                onChange={(counts) => form.setValue("topic_counts", counts, { shouldDirty: true, shouldValidate: form.formState.isSubmitted })}
+              />
               {subjectTopics.length === 0 && <p className="text-sm text-muted-foreground">This subject has no topics yet.</p>}
               {errorText(errors.topic_counts) && (
                 <p role="alert" className="text-sm text-destructive">
