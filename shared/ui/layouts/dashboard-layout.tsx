@@ -221,6 +221,7 @@ export function DashboardLayout({
                   <Globe aria-hidden /> View site
                 </Link>
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <form action={logoutAction}>
                   <Button type="submit" variant="ghost" className="w-full justify-start">
