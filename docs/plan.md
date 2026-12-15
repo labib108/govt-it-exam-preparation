@@ -88,9 +88,9 @@ Finish one step, then stop and show the user before the next. Each step ends wit
 - [x] E2E updated for new paths; ui-reviewer and security-review run
 - [x] Component rules in ui.md, `docs/components.md` index, `/dev/components` page, audit of earlier code
 ### 7b — User dashboard
-- [ ] Student shell and sidebar; overview; exam cards; attempts DataTable
-- [ ] Result page: summary, subject and topic accuracy tables, answer review badges
-- [ ] Exam screen: sticky header, question area, right palette, mobile Sheet palette
+- [x] Student shell and sidebar; overview; exam cards; attempts DataTable
+- [x] Result page: summary, subject and topic accuracy tables, answer review badges
+- [x] Exam screen: sticky header, question area, right palette, mobile Sheet palette
 ### 7c — Public site
 - [ ] Sticky header, promo bar, mobile Sheet menu, footer
 - [ ] Home sections (hero to final CTA) with real copy

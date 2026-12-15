@@ -218,3 +218,34 @@ describe("dashboard", () => {
     await deleteUser(u.id);
   });
 });
+
+describe("attempts list", () => {
+  const params = { q: "", page: 1, pageSize: 10, sort: "startedAt", dir: "desc" as const, filters: {} };
+
+  it("pages only the signed-in student's attempts, never another student's", async () => {
+    const mine = await takeExam(alice, ["B", null]);
+    const theirs = await takeExam(bob, ["B", "B"]);
+
+    as(alice);
+    const list = await scoring.pageAttempts(params);
+    const ids = list.rows.map((r) => r.id);
+    expect(ids).toContain(mine);
+    expect(ids).not.toContain(theirs);
+    expect(list.total).toBe(ids.length);
+  });
+
+  it("filters by status and carries a ready-made status label", async () => {
+    as(alice);
+    const none = await scoring.pageAttempts({ ...params, filters: { status: "auto_submitted" } });
+    expect(none.rows.every((r) => r.status === "auto_submitted")).toBe(true);
+    const some = await scoring.pageAttempts({ ...params, filters: { status: "submitted" } });
+    expect(some.rows.length).toBeGreaterThan(0);
+    expect(some.rows[0]).toMatchObject({ statusLabel: "Submitted", statusTone: "success" });
+  });
+
+  it("redirects a logged-out caller", async () => {
+    const { anon } = await import("./helpers");
+    session.client = anon();
+    await expect(scoring.pageAttempts(params)).rejects.toThrow("REDIRECT:/login");
+  });
+});

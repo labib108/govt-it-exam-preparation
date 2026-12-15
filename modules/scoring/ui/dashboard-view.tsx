@@ -1,69 +1,75 @@
 import Link from "next/link";
 import type { Dashboard } from "../queries/dashboard";
-import { Card } from "@/shared/ui/legacy-card";
-import { AccuracyList } from "./result-view";
-
-const STATUS = { submitted: "Submitted", auto_submitted: "Time up, submitted" } as const;
+import { Button } from "@/shared/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { EmptyState } from "@/shared/ui/empty-state";
+import { StatCard } from "@/shared/ui/stat-card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import { AccuracyTable } from "./accuracy-table";
+import { AttemptStatusBadge } from "./attempt-status-badge";
 
 export function DashboardOverview({ overview }: { overview: Dashboard["overview"] }) {
-  const items = [
-    ["Attempts", overview.count],
-    ["Average score", overview.average],
-    ["Best score", overview.best],
-  ] as const;
   return (
     <section aria-label="Overview" className="grid gap-4 sm:grid-cols-3">
-      {items.map(([label, value]) => (
-        <Card key={label}>
-          <p className="text-sm text-muted">{label}</p>
-          <p className="text-2xl font-semibold">{value}</p>
-        </Card>
-      ))}
+      <StatCard label="Attempts" value={overview.count} />
+      <StatCard label="Average score" value={overview.average} />
+      <StatCard label="Best score" value={overview.best} />
     </section>
   );
 }
 
-export function MyAttempts({ attempts }: { attempts: Dashboard["attempts"] }) {
+const RECENT = 5;
+
+/** The latest attempts, each linking to its result, with a link to the full list. */
+export function RecentAttempts({ attempts }: { attempts: Dashboard["attempts"] }) {
   return (
-    <section aria-labelledby="attempts-title" className="space-y-3">
-      <h2 id="attempts-title" className="text-lg font-semibold">
-        My attempts
-      </h2>
-      {attempts.length === 0 ? (
-        <p className="text-muted">You have not finished an exam yet.</p>
-      ) : (
-        <ul className="divide-y divide-border rounded-control border border-border">
-          {attempts.map((a) => (
-            <li key={a.id}>
-              <Link href={`/results/${a.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-surface">
-                <span>
-                  <span className="font-medium">{a.templateName}</span>
-                  <span className="block text-sm text-muted">
-                    {STATUS[a.status]} · {new Date(a.startedAt).toISOString().slice(0, 10)}
-                  </span>
-                </span>
-                <span className="text-sm">
-                  Score <strong>{a.score ?? "-"}</strong> · {a.correct ?? 0} correct · {a.wrong ?? 0} wrong · {a.skipped ?? 0} skipped
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <Card>
+      <CardHeader>
+        <CardTitle as="h2">Recent attempts</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {attempts.length === 0 ? (
+          <EmptyState title="No attempts yet" description="Finish a mock exam to see your results here." className="py-6" />
+        ) : (
+          <div className="flex flex-col gap-3">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Exam</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Score</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {attempts.slice(0, RECENT).map((a) => (
+                  <TableRow key={a.id}>
+                    <TableCell className="font-medium">
+                      <Button asChild variant="link" className="h-11 px-0 font-medium md:h-9">
+                        <Link href={`/results/${a.id}`} aria-label={`${a.templateName}, score ${a.score ?? "-"}`}>
+                          {a.templateName}
+                        </Link>
+                      </Button>
+                    </TableCell>
+                    <TableCell>{new Date(a.startedAt).toISOString().slice(0, 10)}</TableCell>
+                    <TableCell>
+                      <AttemptStatusBadge status={a.status} />
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{a.score ?? "-"}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            <Button asChild variant="link" className="self-start">
+              <Link href="/dashboard/attempts">View all attempts</Link>
+            </Button>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
 export function WeakTopics({ topics }: { topics: Dashboard["weakTopics"] }) {
-  if (topics.length === 0) {
-    return (
-      <section aria-labelledby="weak-title" className="space-y-3">
-        <h2 id="weak-title" className="text-lg font-semibold">
-          Weak topics
-        </h2>
-        <p className="text-muted">Finish an exam to see which topics need more practice.</p>
-      </section>
-    );
-  }
-  return <AccuracyList title="Weak topics" items={topics} />;
+  return <AccuracyTable title="Weak topics" items={topics} empty="Finish an exam to see which topics need more practice." />;
 }

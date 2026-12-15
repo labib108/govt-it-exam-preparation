@@ -83,11 +83,13 @@ Step 7a (UI redesign: design system and admin) is done and waiting for user revi
 - Exam never reads catalog tables: review data comes from catalog `getQuestionDetails` (service role, includes `is_correct`; caller must have verified the finished attempt). The leave route refuses cross-site requests (`Origin` check). `/api/exam` is also guarded in the proxy.
 
 - UI (7a): admin routes moved: `/admin/questions/import` is now `/admin/imports/new`, history at `/admin/imports`, topics at `/admin/topics`; edit pages are `/[id]/edit`. Saves redirect to the list with `?saved=1` (FlashToast shows the toast); "Save & add another" sends `intent=another` and returns a message instead of redirecting. Delete (row and bulk) goes through `deleteSubjects/Topics/Questions/Templates/Notices(ids)` (admin only, max 200, all or nothing). Users are read-only (list + detail view, no create/edit, because roles and plans must not change). Question text stays plain text (no rich HTML) with a live preview. Lists use the URL (`q`, filters, `sort`, `dir`, `page`, `size`); small tables are paged in memory on the server (`shared/utils/list-params.ts`), questions in the database. Use TanStack Table v8 (v9 is the npm default and has a different API). Admin base text is 14px via `text-sm` on the shell; user and public pages stay 16px until 7b/7c.
+- UI (7b): student area is `app/(user)/(portal)` (DashboardLayout, "Study" group: Overview, My attempts) plus `app/(user)/exam` with its own gate and `ExamLayout` (no sidebar). URLs unchanged; `/dashboard/attempts` is new (DataTable, in-memory paging via `scoring.pageAttempts`). Result page uses StatCards, `AccuracyTable` and review cards with Badges. At <lg the exam palette and Submit button live in a Sheet ("Question palette" button); E2E opens it first (`openPalette`). Submit and leave prompts are `ConfirmDialog` (`tone="default"`, custom labels). `getExamView` now also filters `user_id`. Client tables cannot import `@/modules/scoring` values (server-only): `pageAttempts` returns `statusLabel`/`statusTone` ready-made.
 ## Open questions
 - Sample mock can be scripted to harvest every active question with its answer (10 per page load, no limit). Options: add `questions.is_sample` (DB change) and sample only those; rate-limit `/sample-mock` at the edge (Vercel firewall). Ask the user before changing the DB.
-- Later UI polish from the review, not done: inputs have no error state (`aria-invalid`), nav has no `aria-current`, Bangla text is not marked `lang="bn"`, palette cell border contrast (spec tension), exam popups are inline, not a shared Modal.
+- Later UI polish from the review, not done: Bangla text is not marked `lang="bn"`, palette cell border contrast (spec tension).
 
 ## Known issues
+- E2E needs Docker Desktop running (local Supabase). If Playwright shows ENOENT in `test-results/.playwright-artifacts`, rerun with `--trace off`.
 - Dev server logs `Date.now()` prerender warnings on admin routes during E2E; tests pass and `next build` succeeds.
 - Local Node is v26 (CI uses 22). Vitest sometimes prints (it shows right after files change; rerun once, sometimes twice; `rm -rf node_modules/.vite` helps at times) "Vitest failed to find the runner/suite" on the first run after new test files are added (all files fail); an immediate rerun passes. Not reproducible on demand, cold cache does not trigger it, and `pool: "forks"` did not remove it for integration. Never masked with retries. Watch CI.
 - CI workflow has not been run (no push yet).
@@ -107,4 +109,4 @@ npx supabase start
 ```
 
 ## Last updated
-2026-12-14 — Step 7a complete (UI redesign: design system and admin).
+2026-12-15 — Step 7b complete (student dashboard, result, exam screen). Next: 7c (public site) after review.

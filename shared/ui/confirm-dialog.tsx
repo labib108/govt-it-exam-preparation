@@ -11,13 +11,15 @@ import {
   AlertDialogTitle,
 } from "./alert-dialog";
 
-/** Confirmation for destructive actions. The caller owns `open` and does the work in `onConfirm`. */
+/** Confirmation dialog (destructive by default). The caller owns `open` and does the work in `onConfirm`. */
 export function ConfirmDialog({
   open,
   onOpenChange,
   title,
   description,
   confirmLabel = "Delete",
+  cancelLabel = "Cancel",
+  tone = "danger",
   pending = false,
   onConfirm,
 }: {
@@ -26,6 +28,9 @@ export function ConfirmDialog({
   title: string;
   description: string;
   confirmLabel?: string;
+  cancelLabel?: string;
+  /** "danger" for deletes; "default" for neutral confirmations such as submitting an exam. */
+  tone?: "danger" | "default";
   pending?: boolean;
   onConfirm: () => void;
 }) {
@@ -37,10 +42,10 @@ export function ConfirmDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
             disabled={pending}
-            className="bg-destructive text-background hover:bg-destructive/90"
+            className={tone === "danger" ? "bg-destructive text-background hover:bg-destructive/90" : undefined}
             onClick={(event) => {
               event.preventDefault();
               onConfirm();

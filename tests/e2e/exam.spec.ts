@@ -38,9 +38,15 @@ test.afterAll(async () => {
 
 test.use({ viewport: { width: 360, height: 740 } });
 
+/** At 360px the palette lives in a Sheet; open it before using the palette or the submit button. */
+const openPalette = async (page: Page) => {
+  const trigger = page.getByRole("button", { name: "Question palette" });
+  if (await trigger.isVisible()) await trigger.click();
+};
+
 const openExam = async (page: Page) => {
   await page.goto("/dashboard");
-  const card = page.locator("div", { has: page.getByRole("heading", { name: templateName }) }).last();
+  const card = page.locator('[data-slot="card"]', { has: page.getByRole("heading", { name: templateName }) });
   await card.getByRole("button", { name: /^(Start|Resume) exam$/ }).click();
   await expect(page).toHaveURL(/\/exam\/[0-9a-f-]{36}$/);
   await expect(page.getByText(/Question \d+ of 5/).first()).toBeVisible();
@@ -71,6 +77,7 @@ test("a full exam ends in a marked result and shows on the dashboard", async ({ 
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await pick(0);
   await expect(page.getByTestId("save-status")).toHaveText("All answers saved");
+  await openPalette(page);
   await page.getByRole("button", { name: "Submit exam" }).click();
   await page.getByRole("button", { name: "Yes, submit" }).click();
 
@@ -80,7 +87,8 @@ test("a full exam ends in a marked result and shows on the dashboard", async ({ 
   await expect(page.getByTestId("correct")).toHaveText("3");
   await expect(page.getByTestId("wrong")).toHaveText("1");
   await expect(page.getByTestId("skipped")).toHaveText("1");
-  await expect(page.getByText("3 of 5 correct · 60%").first()).toBeVisible();
+  await expect(page.getByText("3 of 5").first()).toBeVisible();
+  await expect(page.getByText("60%").first()).toBeVisible();
   await expect(page.getByText("Correct answer", { exact: true })).toHaveCount(5);
   await expect(page.getByText("Your answer", { exact: true })).toHaveCount(1); // the wrong one
   await expect(page.getByText("You did not answer this question.")).toHaveCount(1);
@@ -89,11 +97,18 @@ test("a full exam ends in a marked result and shows on the dashboard", async ({ 
   expect(overflow).toBe(false);
 
   await page.getByRole("link", { name: "Back to dashboard" }).click();
-  await expect(page.getByRole("heading", { name: "My attempts" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Score 2\.75/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recent attempts" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /score 2\.75/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Weak topics" })).toBeVisible();
-  await page.getByRole("link", { name: /Score 2\.75/ }).click();
+  await page.getByRole("link", { name: /score 2\.75/ }).click();
   await expect(page.getByTestId("score")).toHaveText("2.75"); // reopening shows the same result
+
+  await page.goto("/dashboard/attempts");
+  await expect(page.getByRole("heading", { name: "My attempts" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /View result for/ }).first()).toBeVisible();
+  await page.getByRole("textbox", { name: "Search attempts" }).fill("no-such-exam");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("No attempts match")).toBeVisible();
 });
 
 test.describe.serial("leaving and refreshing", () => {
@@ -143,6 +158,7 @@ test.describe.serial("leaving and refreshing", () => {
     await dialog.getByRole("button", { name: "Stay in the exam" }).click();
     await expect(dialog).toHaveCount(0);
     expect(await statusOf()).toBe("running");
+    await openPalette(page);
     await expect(page.getByRole("button", { name: "Question 2, current" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Question 1, answered" })).toBeVisible();
   });
@@ -181,11 +197,13 @@ test("submit asks for confirmation, then finishes the exam", async ({ page }) =>
   await logIn(page);
   await openExam(page);
   await page.getByRole("radio").nth(1).check();
+  await openPalette(page);
   await page.getByRole("button", { name: "Submit exam" }).click();
   await expect(page.getByRole("alertdialog", { name: "Submit this exam?" })).toContainText("You answered 1 of 5");
   await page.getByRole("button", { name: "Keep working" }).click();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
 
+  await openPalette(page);
   await page.getByRole("button", { name: "Submit exam" }).click();
   await page.getByRole("button", { name: "Yes, submit" }).click();
   await expect(page.getByRole("heading", { name: "Result", exact: true })).toBeVisible();

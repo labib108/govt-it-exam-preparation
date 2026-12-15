@@ -76,6 +76,7 @@ export async function getExamView(attemptId: string): Promise<ExamView | null> {
     .from("attempts")
     .select("id, status, ends_at, exam_templates(name)")
     .eq("id", attemptId)
+    .eq("user_id", identity.id) // RLS already limits this; the explicit check is defense in depth
     .maybeSingle();
   if (!attempt) return null;
   if (attempt.status !== "running") return { state: "finished", attemptId };

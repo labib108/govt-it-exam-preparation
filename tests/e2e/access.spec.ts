@@ -18,6 +18,11 @@ test.describe("logged-out visitor", () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
+  test("is redirected from /dashboard/attempts to /login", async ({ page }) => {
+    await page.goto("/dashboard/attempts");
+    await expect(page).toHaveURL(/\/login$/);
+  });
+
   test("is redirected from /admin to /login", async ({ page }) => {
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/login$/);

@@ -8,6 +8,7 @@ import {
   Globe,
   Files,
   FolderTree,
+  History,
   LayoutDashboard,
   ListChecks,
   LogOut,
@@ -58,6 +59,7 @@ const ICONS = {
   notices: Bell,
   subscription: CreditCard,
   account: UserRound,
+  attempts: History,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIcon = keyof typeof ICONS;
@@ -66,9 +68,11 @@ export type NavGroup = { label: string; items: { href: string; label: string; ic
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function crumbs(pathname: string, root: string, rootLabel: string) {
-  const parts = pathname.split("/").filter(Boolean).slice(1);
+  const inside = pathname === root || pathname.startsWith(`${root}/`);
+  // A page outside the root (e.g. /results/<id> under the student area) trails from the root label.
+  const parts = pathname.split("/").filter(Boolean).slice(inside ? 1 : 0);
   const out = [{ href: root, label: rootLabel }];
-  let href = root;
+  let href = inside ? root : "";
   for (const part of parts) {
     href += `/${part}`;
     const label = UUID.test(part) ? "Details" : part.charAt(0).toUpperCase() + part.slice(1).replace(/-/g, " ");

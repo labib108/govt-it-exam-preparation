@@ -3,4 +3,6 @@ export { accuracyBy, overview, weakTopics, type Accuracy, type Outcome } from ".
 export { getResult, type Result } from "./queries/result";
 export { getDashboard, type Dashboard } from "./queries/dashboard";
 export { ResultView } from "./ui/result-view";
-export { DashboardOverview, MyAttempts, WeakTopics } from "./ui/dashboard-view";
+export { DashboardOverview, RecentAttempts, WeakTopics } from "./ui/dashboard-view";
+export { AttemptStatusBadge } from "./ui/attempt-status-badge";
+export { ATTEMPT_LIST, pageAttempts, type AttemptRow } from "./queries/page-attempts";

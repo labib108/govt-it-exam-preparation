@@ -46,6 +46,12 @@ Every resource has a list page and separate pages `/new` and `/[id]/edit`. No in
 - Forms: field errors under fields, submit disabled while saving, toast on success or failure.
 - Shell: collapsible white sidebar (Overview, Catalog, Exams, Users, Content), top bar with breadcrumb and user menu, Sheet menu on mobile.
 
+## Student area pattern (7b)
+- Shell: `DashboardLayout` with a "Study" group (Overview, My attempts). The exam route does not use it; it uses `ExamLayout` (no sidebar, so nothing distracts during the exam).
+- Overview: StatCards, exam cards (ExamCard), recent attempts and weak topics. Full history is a DataTable at `/dashboard/attempts`.
+- Result: PageHeader with a back link, four StatCards (score, correct, wrong, skipped), accuracy tables, then one review Card per question. Verdicts are Badges with a text label; the right answer is also labeled in text, never color alone.
+- Exam: sticky header with title, save status and timer; the palette is a side panel from `lg` and a Sheet below it (opened by the "Question palette" button, which also holds Submit). Submit and leave prompts are ConfirmDialogs.
+
 ## COMPONENT RULES
 Index of every global and feature component: `docs/components.md`. Update it whenever one is added or moved.
 

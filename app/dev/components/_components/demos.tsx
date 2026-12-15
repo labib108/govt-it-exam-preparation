@@ -17,18 +17,21 @@ const columns: ColumnDef<Row>[] = [
   { id: "status", header: "Status", cell: ({ row }) => row.original.status },
 ];
 
-export function ConfirmDemo() {
+export function ConfirmDemo({ tone = "danger" }: { tone?: "danger" | "default" }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="destructive" onClick={() => setOpen(true)}>
-        Open confirm dialog
+      <Button variant={tone === "danger" ? "destructive" : "secondary"} onClick={() => setOpen(true)}>
+        Open {tone} confirm dialog
       </Button>
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title="Delete 1 question?"
-        description="This cannot be undone."
+        title={tone === "danger" ? "Delete 1 question?" : "Submit this exam?"}
+        description={tone === "danger" ? "This cannot be undone." : "You cannot change answers after you submit."}
+        confirmLabel={tone === "danger" ? "Delete" : "Yes, submit"}
+        cancelLabel={tone === "danger" ? "Cancel" : "Keep working"}
+        tone={tone}
         onConfirm={() => {
           setOpen(false);
           toast.success("Deleted.");

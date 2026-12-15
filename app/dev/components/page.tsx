@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert } from "@/shared/ui/alert";
 import { Badge } from "@/shared/ui/badge";
@@ -8,6 +9,7 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import { FormSection } from "@/shared/ui/form-section";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { Progress } from "@/shared/ui/progress";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Section } from "@/shared/ui/section";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -82,9 +84,11 @@ export default function ComponentsPage() {
       <Section title="Card, StatCard, FormSection">
         <div className="grid gap-4 sm:grid-cols-3">
           <StatCard label="Questions" value={1280} hint="12 subjects" />
+          <StatCard label="Correct" value={72} tone="success" />
+          <StatCard label="Wrong" value={18} tone="danger" hint="minus 0.25 each" />
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Card</CardTitle>
+              <CardTitle as="h3">Card</CardTitle>
             </CardHeader>
             <CardContent>Card content.</CardContent>
           </Card>
@@ -92,6 +96,23 @@ export default function ComponentsPage() {
             <p>Fields go here.</p>
           </FormSection>
         </div>
+      </Section>
+
+      <Section title="Progress">
+        <div className="grid max-w-xl gap-3">
+          {[0, 50, 100].map((v) => (
+            <div key={v} className="flex items-center gap-3">
+              <Progress value={v} label={`Demo ${v} percent`} />
+              <span className="w-10 text-right tabular-nums">{v}%</span>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Layouts">
+        <Button asChild variant="secondary" className="self-start">
+          <Link href="/dev/components/exam-layout">Open ExamLayout demo</Link>
+        </Button>
       </Section>
 
       <Section title="EmptyState and Skeleton">
@@ -121,6 +142,7 @@ export default function ComponentsPage() {
       <Section title="ConfirmDialog and toasts">
         <div className="flex flex-wrap gap-2">
           <ConfirmDemo />
+          <ConfirmDemo tone="default" />
           <ToastDemo />
         </div>
       </Section>

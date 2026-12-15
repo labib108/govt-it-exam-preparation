@@ -1,10 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { z } from "zod";
 import { getResult, ResultView } from "@/modules/scoring";
-import { buttonClass } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 export const metadata = { title: "Result" };
 
@@ -12,7 +11,7 @@ type Params = Promise<{ attemptId: string }>;
 
 export default function ResultPage({ params }: { params: Params }) {
   return (
-    <Suspense fallback={<p className="text-muted">Loading result…</p>}>
+    <Suspense fallback={<Skeleton className="h-64" />}>
       <Result params={params} />
     </Suspense>
   );
@@ -25,12 +24,5 @@ async function Result({ params }: { params: Params }) {
   if (!z.uuid().safeParse(attemptId).success) notFound();
   const result = await getResult(attemptId);
   if (!result) notFound();
-  return (
-    <div className="space-y-6">
-      <ResultView result={result} />
-      <Link href="/dashboard" className={buttonClass("secondary")}>
-        Back to dashboard
-      </Link>
-    </div>
-  );
+  return <ResultView result={result} />;
 }
