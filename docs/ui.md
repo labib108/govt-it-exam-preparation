@@ -1,6 +1,8 @@
 # UI rules
 
-Flat design only. No gradients, no heavy shadows, no decorative backgrounds. Thin borders and at most a very light shadow. White base. Clean, spacious, readable, calm for long study sessions. Mobile-friendly and fast.
+Exam and admin screens: flat design only. No gradients, no heavy shadows, no decorative backgrounds. Thin borders and at most a very light shadow. White base. Clean, spacious, readable, calm for long study sessions. Mobile-friendly and fast.
+
+Public site `(public)`: premium look. Deep-emerald hero and footer (`ink`), ivory body (`surface`), a soft emerald glow gradient behind the hero only, layered soft shadows, 16-24px card radius, brass hairline on the featured card. Brass stays rare. Tokens only, never hex.
 
 ## Palette tokens
 Defined once as Tailwind theme tokens. Never hard-coded elsewhere.
@@ -8,18 +10,22 @@ Defined once as Tailwind theme tokens. Never hard-coded elsewhere.
 | Token | Value |
 |---|---|
 | Background | #FFFFFF |
-| Surface | #F8FAFC |
-| Border | #E2E8F0 |
-| Text | #0F172A |
-| Muted | #64748B |
-| Primary | #1D4ED8 (hover #1E40AF) |
-| Primary light | #EFF6FF |
+| Surface (ivory) | #F7F5EF |
+| Border | #E4E0D2 |
+| Text | #10201A |
+| Muted | #5E6B64 |
+| Ink (deep emerald, hero/footer) | #06251C |
+| Primary (emerald) | #0A7F5A (hover #086848) |
+| Primary light | #E6F6EF |
+| Accent (brass, rare; dark text on it) | #C8B27A (hover #B39A5F) |
+| Accent light | #F4EEDC |
+| Highlight (bright emerald, on ink only) | #10B981 |
 | Success | #15803D on #F0FDF4 |
 | Danger | #B91C1C on #FEF2F2 |
 | Warning | #B45309 on #FFFBEB |
 
 ## Rules
-- One accent color: blue. Green, red and amber carry meaning only (correct, wrong or low time, flagged), never decoration.
+- Brand is deep emerald + ivory. Brass accent only for badges, dividers, stat numbers. Bright emerald highlight only on ink backgrounds. Success green (#15803D) is for meaning only. Green, red and amber carry meaning only (correct, wrong or low time, flagged), never decoration.
 - Meet WCAG AA contrast (4.5:1 body, 3:1 large text and UI). Visible focus on every interactive element. Touch targets at least 44px below the `md` breakpoint; dense 36px controls are allowed from `md` up (pointer devices).
 - Buttons: solid Primary for the main action, white with Border for secondary. Corners 8px (radius token `--radius`).
 - Admin dashboard uses the same palette with a white sidebar, not a dark theme.
@@ -33,7 +39,7 @@ Defined once as Tailwind theme tokens. Never hard-coded elsewhere.
 - Current: solid Primary.
 
 ## Typography
-Inter or system sans. Bangla text uses Noto Sans Bengali. Base 14px (`text-sm` body in app screens), line height 1.5. Heading scale: page title 24px semibold, section 18px semibold, card title 16px semibold. Light mode only.
+Inter or system sans. Bangla text uses Hind Siliguri. Base 14px (`text-sm` body in app screens), line height 1.5. Heading scale: page title 24px semibold, section 18px semibold, card title 16px semibold. Light mode only.
 
 ## Components
 shadcn/ui, installed into `shared/ui` (Button, Input, Select, Textarea, Form with react-hook-form + Zod, Table, Dialog, AlertDialog for deletes, DropdownMenu, Tabs, Badge, Card, Sheet, Sidebar, Breadcrumb, Skeleton, Sonner toasts, Pagination, Checkbox, Radio group). shadcn CSS variables (`--primary`, `--border`, ...) map to the palette tokens in `app/globals.css`, the only place colors are defined.

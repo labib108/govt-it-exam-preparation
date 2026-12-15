@@ -7,8 +7,9 @@ paths:
 # UI rules
 
 - Colors only from Tailwind theme tokens defined once. No hard-coded hex anywhere else. Palette in `docs/ui.md`.
-- Flat: white base, thin borders, at most a very light shadow. No gradients, no decorative backgrounds.
-- One accent (blue). Green, red, amber only for meaning: correct, wrong or low time, flagged.
+- Exam and admin screens are flat: white base, thin borders, at most a very light shadow. No gradients, no decorative backgrounds.
+- Public `(public)` pages are premium: ink hero/footer, ivory body, hero-only glow gradient, soft shadows. See `docs/ui.md`.
+- Brand: deep emerald primary + ivory surface, brass accent (rare). Green, red, amber only for meaning: correct, wrong or low time, flagged.
 - Question palette: unanswered white + grey border, answered primary light + blue border, flagged amber, current solid primary.
 - Buttons: solid primary main action, white with border secondary, 6-8px corners.
 - Admin uses a white sidebar, not dark.

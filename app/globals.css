@@ -4,13 +4,21 @@
    (bg-surface, text-muted, border-border, ...) everywhere else. */
 @theme {
   --color-background: #ffffff;
-  --color-surface: #f8fafc;
-  --color-border: #e2e8f0;
-  --color-text: #0f172a;
-  --color-muted: #64748b;
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1e40af;
-  --color-primary-light: #eff6ff;
+  --color-surface: #f7f5ef;
+  --color-border: #e4e0d2;
+  --color-text: #10201a;
+  --color-muted: #5e6b64;
+  /* Brand: deep emerald + ivory. Brass accent is rare (badges, dividers,
+     stat numbers); put dark text (text-ink) on it. Bright emerald is for
+     highlights on dark (ink) backgrounds only. */
+  --color-ink: #06251c;
+  --color-primary: #0a7f5a;
+  --color-primary-hover: #086848;
+  --color-primary-light: #e6f6ef;
+  --color-accent: #c8b27a;
+  --color-accent-hover: #b39a5f;
+  --color-accent-light: #f4eedc;
+  --color-highlight: #10b981;
   --color-success: #15803d;
   --color-success-bg: #f0fdf4;
   --color-danger: #b91c1c;
