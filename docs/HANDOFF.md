@@ -26,6 +26,10 @@ Step 7a (UI redesign: design system and admin) is done and waiting for user revi
 
 - Step 7a: shadcn/ui in `shared/ui` (tokens mapped in `app/globals.css`), shared composites, admin shell and every admin resource as list + `/new` + `/[id]/edit`. No migration. New: bulk delete actions (`modules/catalog/actions/bulk.ts`), `listQuestions` filters/sort, count queries (`getCatalogCounts`, `countStudents`, `countAttempts`), component rules in `docs/ui.md`, index in `docs/components.md`, `/dev/components`.
 - Results (7a): lint, typecheck, unit 119, integration 187, E2E 42 pass locally; `next build` and `npm run check:bundle` pass; `/dev/components` returns 404 under `next start`.
+- Exam template kinds (2026-12-15, commits `4af6a77`, `bd794bb`, `0ea6411`, `b53475b`, `bde9547`): `exam_templates.kind` ('topic_wise', 'subject_random', 'subject_custom', 'legacy_mix') and `config` jsonb (migration `20261214000900_template_kinds.sql`; shapes in `docs/database.md`). `selectForTemplate` and `splitProportional` in `modules/exam/domain/selection.ts`; `listPools` in `modules/catalog/queries/exam-source.ts`; `saveTemplate` checks topics belong to the subject and hold enough active questions; admin form has a type select. Old templates stay `legacy_mix` (the old mix has no topic data, so they could not become subject_custom).
+- Results: lint, typecheck, unit 140, integration 208, E2E 43 pass locally.
+- Production (user authorized): migrations 500 to 900 applied; admin account seeded; CSV import runs in 200-row batches (`p_import_id`, migrations 700 and 800).
+
 ## In progress
 - Nothing.
 

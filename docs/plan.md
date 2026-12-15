@@ -67,6 +67,12 @@ Finish one step, then stop and show the user before the next. Each step ends wit
 - [ ] CI green; smoke test on deployed URL
 - [ ] Auth redirect URLs configured
 **Done when:** production smoke test passes; checklist passes on production config.
+## Exam template kinds (added 2026-12-15)
+- [x] Migration `20261214000900_template_kinds.sql`: `kind` and `config` on `exam_templates`; old rows are `legacy_mix`
+- [x] Selection: topic wise, subject wise random (proportional split, fresh per attempt), subject wise custom
+- [x] Catalog save validates by kind and blocks short topics; start-attempt draws by kind
+- [x] Admin form with type select and per-topic counts; tests (unit, RLS, integration, E2E)
+
 ## Step 7 — UI redesign
 **Goal:** professional UI on shadcn/ui. No change to business logic, database or permissions. Keep the palette (white base, one blue accent, flat, no gradients).
 **Read:** ui.md, security.md, testing.md
