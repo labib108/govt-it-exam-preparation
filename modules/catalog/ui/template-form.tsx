@@ -6,6 +6,8 @@ import { z } from "zod";
 import { CheckField, SelectField, TextField } from "@/shared/ui/fields";
 import { FormSection } from "@/shared/ui/form-section";
 import { ResourceForm } from "@/shared/ui/resource-form";
+import { TemplateSummary } from "./template-summary";
+import { TemplateTypePicker } from "./template-type-picker";
 import { saveTemplate } from "../actions/templates";
 import type { Subject, Topic } from "../queries/subjects";
 import type { ExamTemplate } from "../queries/templates";
@@ -21,6 +23,13 @@ const KIND_LABELS = {
   subject_random: "Subject wise, random",
   subject_custom: "Subject wise, custom",
   legacy_mix: "Old subject mix",
+} as const;
+
+const KIND_HINTS = {
+  topic_wise: "The student picks one topic when starting.",
+  subject_random: "The student picks a subject; the total is split across its topics.",
+  subject_custom: "You fix one subject and set the count for each topic.",
+  legacy_mix: "Fixed count per subject (older templates).",
 } as const;
 
 const schema = z
@@ -86,16 +95,36 @@ export function TemplateForm({
       mix: Object.fromEntries(subjects.map((s) => [s.id, template?.subject_mix[s.id] ? String(template.subject_mix[s.id]) : ""])),
     },
   });
-  const [kind, mix, total, subjectId, topicCounts] = useWatch({
+  const [kind, mix, total, subjectId, topicCounts, name, duration, negative, plan, published] = useWatch({
     control: form.control,
-    name: ["kind", "mix", "total_questions", "subject_id", "topic_counts"],
+    name: [
+      "kind",
+      "mix",
+      "total_questions",
+      "subject_id",
+      "topic_counts",
+      "name",
+      "duration_minutes",
+      "negative_mark",
+      "required_plan",
+      "is_published",
+    ],
   });
   const errors = form.formState.errors;
   const sum = sumOf(mix ?? {});
+  const subjectName = new Map(subjects.map((s) => [s.id, s.name]));
   const subjectTopics = topics.filter((t) => t.subject_id === subjectId);
   const kindOptions = (Object.keys(KIND_LABELS) as (keyof typeof KIND_LABELS)[])
     .filter((k) => k !== "legacy_mix" || template?.kind === "legacy_mix")
-    .map((k) => ({ value: k, label: KIND_LABELS[k] }));
+    .map((k) => ({ value: k, label: KIND_LABELS[k], hint: KIND_HINTS[k] }));
+  const sourceLabel =
+    kind === "topic_wise"
+      ? "Student picks topic"
+      : kind === "subject_random"
+        ? "Student picks subject"
+        : kind === "legacy_mix"
+          ? "Several"
+          : (subjectName.get(subjectId) ?? "Not chosen");
   const subjectOptions = subjects.map((s) => ({ value: s.id, label: s.name }));
 
   return (
@@ -117,64 +146,94 @@ export function TemplateForm({
       }}
       listHref="/admin/templates"
     >
-      <FormSection title="Exam">
-        <TextField control={form.control} name="name" label="Name" maxLength={120} />
-        <TextField control={form.control} name="duration_minutes" label="Duration (minutes)" inputMode="numeric" />
-        <TextField control={form.control} name="total_questions" label="Total questions" inputMode="numeric" />
-        <TextField control={form.control} name="negative_mark" label="Negative mark per wrong answer" inputMode="decimal" />
-        <SelectField
-          control={form.control}
-          name="required_plan"
-          label="Required plan"
-          options={[
-            { value: "free", label: "Free" },
-            { value: "paid", label: "Paid" },
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+        <div className="flex flex-col gap-6">
+          <FormSection title="Basics" description="Name and who can take it.">
+            <TextField control={form.control} name="name" label="Name" maxLength={120} placeholder="e.g. ICT mock test 1" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <SelectField
+                control={form.control}
+                name="required_plan"
+                label="Required plan"
+                options={[
+                  { value: "free", label: "Free" },
+                  { value: "paid", label: "Paid" },
+                ]}
+              />
+              <CheckField control={form.control} name="is_published" label="Published" description="Students can start published exams." />
+            </div>
+          </FormSection>
+          <FormSection title="Questions" description="Questions are always drawn at random.">
+            <TemplateTypePicker control={form.control} name="kind" label="Template type" options={kindOptions} />
+            {kind === "subject_custom" && (
+              <SelectField control={form.control} name="subject_id" label="Subject" options={subjectOptions} />
+            )}
+            {(kind === "topic_wise" || kind === "subject_random") && (
+              <p className="text-sm text-muted-foreground">
+                {kind === "topic_wise"
+                  ? "Students choose the topic on the exam card. Topics with too few questions cannot be started."
+                  : "Students choose the subject on the exam card. The system splits the total across its topics."}
+              </p>
+            )}
+          </FormSection>
+          {kind === "subject_custom" && subjectId && (
+            <FormSection
+              title="Questions per topic"
+              description={`Leave empty to skip a topic. Now ${sumOf(topicCounts ?? {})} of ${total || 0}.`}
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                {subjectTopics.map((t) => (
+                  <TextField key={t.id} control={form.control} name={`topic_counts.${t.id}`} label={t.name} inputMode="numeric" />
+                ))}
+              </div>
+              {subjectTopics.length === 0 && <p className="text-sm text-muted-foreground">This subject has no topics yet.</p>}
+              {errorText(errors.topic_counts) && (
+                <p role="alert" className="text-sm text-destructive">
+                  {errorText(errors.topic_counts)}
+                </p>
+              )}
+            </FormSection>
+          )}
+          {kind === "legacy_mix" && (
+            <FormSection
+              title="Subject mix"
+              description={`Questions per subject. Leave empty to skip a subject. Now ${sum} of ${total || 0}.`}
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                {subjects.map((s) => (
+                  <TextField key={s.id} control={form.control} name={`mix.${s.id}`} label={s.name} inputMode="numeric" />
+                ))}
+              </div>
+              {errorText(errors.mix) && (
+                <p role="alert" className="text-sm text-destructive">
+                  {errorText(errors.mix)}
+                </p>
+              )}
+            </FormSection>
+          )}
+          <FormSection title="Timing and marking">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <TextField control={form.control} name="total_questions" label="Total questions" inputMode="numeric" />
+              <TextField control={form.control} name="duration_minutes" label="Duration (minutes)" inputMode="numeric" />
+              <TextField control={form.control} name="negative_mark" label="Negative mark" description="Per wrong answer." inputMode="decimal" />
+            </div>
+          </FormSection>
+        </div>
+        <TemplateSummary
+          name={name}
+          published={published}
+          plan={plan}
+          total={Number(total) || 0}
+          allocated={kind === "subject_custom" ? sumOf(topicCounts ?? {}) : kind === "legacy_mix" ? sum : null}
+          rows={[
+            { label: "Type", value: KIND_LABELS[kind] },
+            { label: "Source", value: sourceLabel },
+            { label: "Questions", value: String(Number(total) || 0) },
+            { label: "Duration", value: `${Number(duration) || 0} min` },
+            { label: "Negative mark", value: String(Number(negative) || 0) },
           ]}
         />
-        <CheckField control={form.control} name="is_published" label="Published" description="Students can start published exams." />
-      </FormSection>
-      <FormSection title="Questions" description="Topic wise: the student picks one topic at start. Subject wise, random: the student picks a subject and the system splits the total across its topics. Subject wise, custom: you fix a subject and set the count per topic. Questions are always random.">
-        <SelectField control={form.control} name="kind" label="Template type" options={kindOptions} />
-        {kind === "subject_custom" && (
-          <SelectField control={form.control} name="subject_id" label="Subject" options={subjectOptions} />
-        )}
-        {kind === "subject_random" && (
-          <p className="text-sm text-muted-foreground">
-            The student picks the subject at start. The total is split across its topics by the system, then questions are drawn at random.
-          </p>
-        )}
-      </FormSection>
-      {kind === "subject_custom" && subjectId && (
-        <FormSection
-          title="Questions per topic"
-          description={`Leave empty to skip a topic. Now ${sumOf(topicCounts ?? {})} of ${total || 0}.`}
-        >
-          {subjectTopics.map((t) => (
-            <TextField key={t.id} control={form.control} name={`topic_counts.${t.id}`} label={t.name} inputMode="numeric" />
-          ))}
-          {subjectTopics.length === 0 && <p className="text-sm text-muted-foreground">This subject has no topics yet.</p>}
-          {errorText(errors.topic_counts) && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorText(errors.topic_counts)}
-            </p>
-          )}
-        </FormSection>
-      )}
-      {kind === "legacy_mix" && (
-        <FormSection
-          title="Subject mix"
-          description={`Questions per subject. Leave empty to skip a subject. Now ${sum} of ${total || 0}.`}
-        >
-          {subjects.map((s) => (
-            <TextField key={s.id} control={form.control} name={`mix.${s.id}`} label={s.name} inputMode="numeric" />
-          ))}
-          {errorText(errors.mix) && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorText(errors.mix)}
-            </p>
-          )}
-        </FormSection>
-      )}
+      </div>
     </ResourceForm>
   );
 }

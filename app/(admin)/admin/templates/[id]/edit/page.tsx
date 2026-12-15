@@ -9,7 +9,7 @@ export default async function EditTemplatePage({ params }: { params: Promise<{ i
   const [template, subjects, topics] = await Promise.all([getTemplate(id), listSubjects(), listTopics()]);
   if (!template) notFound();
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex max-w-5xl flex-col gap-6">
       <PageHeader title="Edit exam template" description={template.name} />
       <TemplateForm subjects={subjects} topics={topics} template={template} />
     </div>
