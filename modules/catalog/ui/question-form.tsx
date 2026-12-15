@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { CheckField, SelectField, TextareaField, TextField } from "@/shared/ui/fields";
+import { CheckField, SearchableSelectField, SelectField, TextareaField, TextField } from "@/shared/ui/fields";
 import { FormSection } from "@/shared/ui/form-section";
 import { ResourceForm, type SaveIntent } from "@/shared/ui/resource-form";
 import { saveQuestion } from "../actions/questions";
@@ -93,19 +93,21 @@ export function QuestionForm({ subjects, topics, question }: { subjects: Subject
         onAnother={() => form.reset({ ...EMPTY, subject_id: form.getValues("subject_id"), topic_id: form.getValues("topic_id") })}
       >
         <FormSection title="Question">
-          <SelectField
+          <SearchableSelectField
             control={form.control}
             name="subject_id"
             label="Subject"
             placeholder="Choose a subject"
+            searchPlaceholder="Search subjects…"
             options={subjects.map((s) => ({ value: s.id, label: s.name }))}
             onValueChange={() => form.setValue("topic_id", "")}
           />
-          <SelectField
+          <SearchableSelectField
             control={form.control}
             name="topic_id"
             label="Topic"
             placeholder={subjectId ? "Choose a topic" : "Choose a subject first"}
+            searchPlaceholder="Search topics…"
             disabled={!subjectId}
             options={topics.filter((t) => t.subject_id === subjectId).map((t) => ({ value: t.id, label: t.name }))}
           />

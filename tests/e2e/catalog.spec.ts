@@ -44,7 +44,7 @@ test.describe.serial("admin catalog", () => {
     await logInAsAdmin(page);
     await page.goto("/admin/subjects/new");
     await page.getByLabel("Name", { exact: true }).fill(subject);
-    await page.getByRole("button", { name: "Save" }).click();
+    await page.getByRole("button", { name: "Save subject", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/subjects/);
     await search(page, "Search subjects", subject);
     await expect(page.getByRole("link", { name: subject })).toBeVisible();
@@ -52,10 +52,23 @@ test.describe.serial("admin catalog", () => {
     await page.goto("/admin/topics/new");
     await choose(page, "Subject", subject);
     await page.getByLabel("Name", { exact: true }).fill(topic);
-    await page.getByRole("button", { name: "Save" }).click();
+    await page.getByRole("button", { name: "Save topic", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/topics/);
     await search(page, "Search topics", topic);
     await expect(page.getByRole("link", { name: topic })).toBeVisible();
+  });
+
+  test("finds a subject by typing in the topic form's subject list", async ({ page }) => {
+    await logInAsAdmin(page);
+    await page.goto("/admin/topics/new");
+    await page.getByLabel("Subject", { exact: true }).click();
+    await page.getByPlaceholder("Search subjects…").fill(subject);
+    await expect(page.getByRole("option")).toHaveCount(1);
+    await page.getByRole("option", { name: subject, exact: true }).click();
+    await expect(page.getByLabel("Subject", { exact: true })).toHaveText(subject);
+    await page.getByLabel("Subject", { exact: true }).click();
+    await page.getByPlaceholder("Search subjects…").fill("no-such-subject-zzz");
+    await expect(page.getByText("Nothing found.")).toBeVisible();
   });
 
   test("shows field errors and does not save an empty question", async ({ page }) => {

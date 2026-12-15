@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Alert } from "@/shared/ui/alert";
-import { SelectField, TextField } from "@/shared/ui/fields";
+import { SearchableSelectField, TextField } from "@/shared/ui/fields";
 import { FormSection } from "@/shared/ui/form-section";
 import { ResourceForm } from "@/shared/ui/resource-form";
 import { createTopic, updateTopic } from "../actions/subjects";
@@ -51,11 +51,12 @@ export function TopicForm({ subjects, topic }: { subjects: Subject[]; topic?: To
         </Alert>
       )}
       <FormSection title="Topic details" description="A topic is a smaller area inside a subject, such as Grammar under English.">
-        <SelectField
+        <SearchableSelectField
           control={form.control}
           name="subject_id"
           label="Subject"
           placeholder={subjects.length === 0 ? "No subjects yet" : "Choose a subject"}
+          searchPlaceholder="Search subjects…"
           disabled={subjects.length === 0}
           description="The subject this topic belongs to."
           options={subjects.map((s) => ({ value: s.id, label: s.name }))}

@@ -21,6 +21,7 @@ Our wrappers:
 - `confirm-dialog.tsx`: ConfirmDialog (confirmation; `tone` danger or default, custom cancel and confirm labels, optional `children` body). Also used for the exam submit and leave prompts.
 - `data-table.tsx`: DataTable (TanStack, server-driven: search, filters, sort, refresh button, column visibility, pagination, row actions incl. extra `rowActions` such as Publish, bulk delete) and TableSkeleton.
 - `audit-columns.tsx`: auditColumns() adds Created at, Updated at and Created by columns to every admin table; AuditFields type.
+- `combobox.tsx`: Combobox, a select with a search box for long lists (type to filter, arrows and Enter to pick, shows at most 100 rows). Used through `SearchableSelectField` in `fields.tsx`, e.g. subject and topic pickers.
 - `flash-toast.tsx`: FlashToast (success toast after a redirect with `?saved=1`).
 - `layouts/dashboard-layout.tsx`: DashboardLayout (collapsible grouped sidebar, breadcrumb top bar, user menu, mobile Sheet). Used by admin and by the student area (`app/(user)/(portal)`).
 - `layouts/exam-layout.tsx`: ExamLayout (sticky header with title, save status and timer; question area; side panel that becomes a Sheet below `lg`).
