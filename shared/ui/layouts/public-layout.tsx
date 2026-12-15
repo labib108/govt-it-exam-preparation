@@ -38,7 +38,7 @@ export function PublicLayout({ name, nav, footerLinks, promo, children }: Public
           <div className="space-y-4">
             <p className="font-display text-2xl font-extrabold text-background">{name}</p>
             <p className="max-w-sm text-sm leading-relaxed">
-              বাংলাদেশ ব্যাংকের সহকারী পরিচালক (আইসিটি) পরীক্ষার প্রস্তুতির জন্য মডেল টেস্ট, প্রশ্নব্যাংক আর ব্যাখ্যাসহ সমাধান—সবকিছু এক জায়গায়।
+              ৯ম গ্রেডের সরকারি আইসিটি চাকরির পরীক্ষার প্রস্তুতির জন্য মডেল টেস্ট, প্রশ্নব্যাংক আর ব্যাখ্যাসহ সমাধান—সবকিছু এক জায়গায়।
             </p>
             <Link
               href="/sample-mock"
@@ -60,7 +60,7 @@ export function PublicLayout({ name, nav, footerLinks, promo, children }: Public
         <div className="border-t border-background/10">
           <Container width="wide" className="flex flex-col gap-1 py-5 text-xs sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} {name}। সর্বস্বত্ব সংরক্ষিত।</p>
-            <p>এটি বাংলাদেশ ব্যাংকের অফিসিয়াল সাইট নয়।</p>
+            <p>এটি কোনো নিয়োগকারী প্রতিষ্ঠানের অফিসিয়াল সাইট নয়।</p>
           </Container>
         </div>
       </footer>
