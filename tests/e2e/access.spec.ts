@@ -49,10 +49,10 @@ test.describe("sign up and log in", () => {
     const email = `${randomUUID()}@test.local`;
     createdEmails.push(email);
     await page.goto("/signup");
-    await page.getByLabel("Name").fill("New Student");
-    await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Sign up" }).click();
+    await page.getByLabel("আপনার নাম").fill("New Student");
+    await page.getByLabel("ইমেইল").fill(email);
+    await page.getByLabel("পাসওয়ার্ড").fill(PASSWORD);
+    await page.getByRole("button", { name: "সাইন আপ করুন" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 

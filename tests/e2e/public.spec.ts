@@ -37,7 +37,7 @@ test.describe("public pages", () => {
     ["/notices", "Notices"],
     ["/contact", "Contact"],
     ["/login", "Log in"],
-    ["/signup", "Create your account"],
+    ["/signup", "ফ্রি অ্যাকাউন্ট খুলুন"],
   ];
 
   for (const [path, heading] of pages) {
