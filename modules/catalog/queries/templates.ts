@@ -15,16 +15,20 @@ export type ExamTemplate = {
   subject_mix: Record<string, number>;
 };
 
+export type AdminTemplate = ExamTemplate & { created_at: string; updated_at: string; created_by: string | null };
+
 export const TEMPLATE_COLUMNS =
   "id, name, duration_minutes, total_questions, negative_mark, required_plan, is_published, kind, config, subject_mix";
 const columns = TEMPLATE_COLUMNS;
+/** Admin list only: students never get audit columns. */
+const adminColumns = `${TEMPLATE_COLUMNS}, created_at, updated_at, created_by`;
 
-export async function listTemplates(): Promise<ExamTemplate[]> {
+export async function listTemplates(): Promise<AdminTemplate[]> {
   await requireAdmin();
   const supabase = await createServerSupabase();
-  const { data, error } = await supabase.from("exam_templates").select(columns).order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("exam_templates").select(adminColumns).order("created_at", { ascending: false });
   if (error) throw new Error("Could not load exam templates.");
-  return data as ExamTemplate[];
+  return data as unknown as AdminTemplate[];
 }
 
 export async function getTemplate(id: string): Promise<ExamTemplate | null> {

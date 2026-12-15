@@ -30,7 +30,7 @@ describe("admin users list", () => {
     const users = await identity.listUsers();
     expect(users.find((u) => u.id === boss.id)).toMatchObject({ role: "admin", plan: "free" });
     expect(users.find((u) => u.id === student.id)).toMatchObject({ role: "student", plan: "free" });
-    expect(Object.keys(users[0]).sort()).toEqual(["created_at", "id", "name", "plan", "role"]);
+    expect(Object.keys(users[0]).sort()).toEqual(["created_at", "id", "name", "plan", "role", "updated_at"]);
   });
 
   it("sends a student away", async () => {

@@ -2,10 +2,11 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
+import { auditColumns, type AuditFields } from "@/shared/ui/audit-columns";
 import { DataTable, type DeleteResult } from "@/shared/ui/data-table";
 import type { ListParams } from "@/shared/utils/list-params";
 
-type Row = { id: string; name: string; sort_order: number; topics: number };
+type Row = { id: string; name: string; sort_order: number; topics: number } & AuditFields;
 
 const columns: ColumnDef<Row>[] = [
   {
@@ -19,6 +20,7 @@ const columns: ColumnDef<Row>[] = [
   },
   { id: "topics", header: "Topics", cell: ({ row }) => row.original.topics },
   { id: "sort_order", header: "Order", cell: ({ row }) => row.original.sort_order },
+  ...auditColumns<Row>(),
 ];
 
 export function SubjectsTable(props: {
@@ -40,7 +42,7 @@ export function SubjectsTable(props: {
       sort={params.sort}
       dir={params.dir}
       q={params.q}
-      sortable={["name", "topics", "sort_order"]}
+      sortable={["name", "topics", "sort_order", "created_at", "updated_at"]}
       getRowId={(r) => r.id}
       editHref={(r) => `/admin/subjects/${r.id}/edit`}
       onDelete={props.onDelete}

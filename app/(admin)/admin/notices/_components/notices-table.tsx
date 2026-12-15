@@ -3,10 +3,11 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { Badge } from "@/shared/ui/badge";
+import { auditColumns, type AuditFields } from "@/shared/ui/audit-columns";
 import { DataTable, type DeleteResult } from "@/shared/ui/data-table";
 import type { ListParams } from "@/shared/utils/list-params";
 
-type Row = { id: string; title: string; slug: string; is_published: boolean; created_at: string };
+type Row = { id: string; title: string; slug: string; is_published: boolean } & AuditFields;
 
 const columns: ColumnDef<Row>[] = [
   {
@@ -24,7 +25,7 @@ const columns: ColumnDef<Row>[] = [
     header: "Status",
     cell: ({ row }) => <Badge variant={row.original.is_published ? "success" : "secondary"}>{row.original.is_published ? "Published" : "Draft"}</Badge>,
   },
-  { id: "created_at", header: "Created", cell: ({ row }) => row.original.created_at.slice(0, 10) },
+  ...auditColumns<Row>(),
 ];
 
 export function NoticesTable(props: {
@@ -46,7 +47,7 @@ export function NoticesTable(props: {
       sort={params.sort}
       dir={params.dir}
       q={params.q}
-      sortable={["title", "status", "created_at"]}
+      sortable={["title", "status", "created_at", "updated_at"]}
       filters={[
         {
           key: "status",

@@ -1,5 +1,5 @@
 import "server-only";
-import { requireAdmin } from "@/modules/identity";
+import { getUserNames, requireAdmin } from "@/modules/identity";
 import { createServerSupabase } from "@/shared/supabase/server";
 
 export const PAGE_SIZE = 25;
@@ -12,9 +12,11 @@ export type QuestionListItem = {
   subject_name: string;
   difficulty: number;
   created_at: string;
+  updated_at: string;
+  created_by_name: string | null;
 };
 
-export const QUESTION_SORTS = ["created_at", "text", "difficulty", "is_active"] as const;
+export const QUESTION_SORTS = ["created_at", "updated_at", "text", "difficulty", "is_active"] as const;
 
 export type QuestionDetail = {
   id: string;
@@ -34,6 +36,8 @@ type ListRow = {
   is_active: boolean;
   difficulty: number;
   created_at: string;
+  updated_at: string;
+  created_by: string | null;
   topics: { name: string; subjects: { name: string } | null } | null;
 };
 
@@ -53,7 +57,7 @@ export async function listQuestions(opts: {
   const pageSize = opts.pageSize ?? PAGE_SIZE;
   let query = supabase
     .from("questions")
-    .select("id, text, is_active, difficulty, created_at, topics!inner(name, subject_id, subjects(name))", { count: "exact" })
+    .select("id, text, is_active, difficulty, created_at, updated_at, created_by, topics!inner(name, subject_id, subjects(name))", { count: "exact" })
     .order(opts.sort ?? "created_at", { ascending: (opts.dir ?? "desc") === "asc" })
     .order("id")
     .range((page - 1) * pageSize, page * pageSize - 1);
@@ -66,12 +70,15 @@ export async function listQuestions(opts: {
   }
   const { data, count, error } = await query.overrideTypes<ListRow[], { merge: false }>();
   if (error) throw new Error("Could not load questions.");
+  const names = await getUserNames(data.map((r) => r.created_by));
   const rows: QuestionListItem[] = data.map((r) => ({
     id: r.id,
     text: r.text,
     is_active: r.is_active,
     difficulty: r.difficulty,
     created_at: r.created_at,
+    updated_at: r.updated_at,
+    created_by_name: r.created_by ? (names.get(r.created_by) ?? null) : null,
     topic_name: r.topics?.name ?? "",
     subject_name: r.topics?.subjects?.name ?? "",
   }));

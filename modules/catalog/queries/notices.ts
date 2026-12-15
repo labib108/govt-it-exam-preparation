@@ -11,9 +11,11 @@ export type Notice = {
   body: string;
   is_published: boolean;
   created_at: string;
+  updated_at: string;
+  created_by: string | null;
 };
 
-const columns = "id, title, slug, body, is_published, created_at";
+const columns = "id, title, slug, body, is_published, created_at, updated_at, created_by";
 
 export async function listNotices(): Promise<Notice[]> {
   await requireAdmin();

@@ -3,10 +3,11 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { Badge } from "@/shared/ui/badge";
+import { auditColumns } from "@/shared/ui/audit-columns";
 import { DataTable } from "@/shared/ui/data-table";
 import type { ListParams } from "@/shared/utils/list-params";
 
-type Row = { id: string; name: string; role: "admin" | "student"; plan: "free" | "paid"; created_at: string };
+type Row = { id: string; name: string; role: "admin" | "student"; plan: "free" | "paid"; created_at: string; updated_at: string };
 
 const columns: ColumnDef<Row>[] = [
   {
@@ -20,7 +21,7 @@ const columns: ColumnDef<Row>[] = [
   },
   { id: "role", header: "Role", cell: ({ row }) => <Badge variant={row.original.role === "admin" ? "info" : "outline"}>{row.original.role}</Badge> },
   { id: "plan", header: "Plan", cell: ({ row }) => <Badge variant={row.original.plan === "paid" ? "info" : "outline"}>{row.original.plan}</Badge> },
-  { id: "created_at", header: "Joined", cell: ({ row }) => row.original.created_at.slice(0, 10) },
+  ...auditColumns<Row>({ createdBy: false }),
 ];
 
 export function UsersTable(props: { rows: Row[]; total: number; page: number; params: ListParams }) {
@@ -36,7 +37,7 @@ export function UsersTable(props: { rows: Row[]; total: number; page: number; pa
       sort={params.sort}
       dir={params.dir}
       q={params.q}
-      sortable={["name", "role", "plan", "created_at"]}
+      sortable={["name", "role", "plan", "created_at", "updated_at"]}
       filters={[
         {
           key: "role",

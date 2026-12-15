@@ -60,7 +60,7 @@ imports 1-n questions; profiles 1-n attempts; exam_templates 1-n attempts; attem
 - Role is read from `profiles`, never from client input or editable user metadata.
 
 ## Conventions
-Snake_case, uuid PKs, `created_at` on all tables, index on every FK and on (`user_id`, `status`). Each migration enables RLS and ships with a policy test.
+Snake_case, uuid PKs, `created_at` and `updated_at` on all tables, `created_by uuid FK -> profiles null` on admin-managed tables (`subjects`, `topics`, `questions`, `exam_templates`, `notices`, `imports`; `profiles` has no `created_by`). A trigger sets `created_by` from `auth.uid()` on insert (never from client input; null for service-role writes), keeps it and `created_at` unchanged on update, and bumps `updated_at`. Index every `created_by`, index on every FK and on (`user_id`, `status`). Each migration enables RLS and ships with a policy test.
 
 ## Import and duplicates
 A duplicate is the same question text after `question_key()` (lower case, trimmed, whitespace collapsed), anywhere in the bank (any topic, any earlier import, added by hand) or earlier in the same file. Functions (security invoker, so RLS keeps them admin-only): `find_duplicates(rows)` for the preview, `import_questions(file, total, rows)` skips duplicates and stamps `import_id`, `undo_import(id)` deletes the import's questions and marks it undone; it is refused if any of them is used in an attempt.

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import { auditColumns, type AuditFields } from "@/shared/ui/audit-columns";
 import { DataTable, type DeleteResult } from "@/shared/ui/data-table";
 import type { ListParams } from "@/shared/utils/list-params";
 
@@ -17,8 +18,7 @@ type Row = {
   imported_count: number;
   duplicate_count: number;
   status: "active" | "undone";
-  created_at: string;
-};
+} & AuditFields;
 
 export function ImportsTable(props: {
   rows: Row[];
@@ -42,7 +42,7 @@ export function ImportsTable(props: {
       header: "Status",
       cell: ({ row }) => <Badge variant={row.original.status === "active" ? "success" : "secondary"}>{row.original.status === "active" ? "Active" : "Undone"}</Badge>,
     },
-    { id: "created_at", header: "Date", cell: ({ row }) => row.original.created_at.slice(0, 10) },
+    ...auditColumns<Row>(),
     {
       id: "undo",
       header: () => <span className="sr-only">Undo</span>,
@@ -83,7 +83,7 @@ export function ImportsTable(props: {
         sort={params.sort}
         dir={params.dir}
         q={params.q}
-        sortable={["file_name", "imported_count", "status", "created_at"]}
+        sortable={["file_name", "imported_count", "status", "created_at", "updated_at"]}
         filters={[
           {
             key: "status",

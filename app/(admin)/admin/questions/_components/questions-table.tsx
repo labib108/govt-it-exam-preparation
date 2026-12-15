@@ -3,6 +3,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { Badge } from "@/shared/ui/badge";
+import { auditColumns, type AuditFields } from "@/shared/ui/audit-columns";
 import { DataTable, type DeleteResult } from "@/shared/ui/data-table";
 import type { ListParams } from "@/shared/utils/list-params";
 
@@ -11,10 +12,9 @@ type Row = {
   text: string;
   is_active: boolean;
   difficulty: number;
-  created_at: string;
   topic_name: string;
   subject_name: string;
-};
+} & AuditFields;
 
 const DIFFICULTY = ["", "Easy", "Medium", "Hard"];
 
@@ -36,7 +36,7 @@ const columns: ColumnDef<Row>[] = [
     header: "Status",
     cell: ({ row }) => <Badge variant={row.original.is_active ? "success" : "secondary"}>{row.original.is_active ? "Active" : "Inactive"}</Badge>,
   },
-  { id: "created_at", header: "Added", cell: ({ row }) => row.original.created_at.slice(0, 10) },
+  ...auditColumns<Row>(),
 ];
 
 export function QuestionsTable(props: {
@@ -60,7 +60,7 @@ export function QuestionsTable(props: {
       sort={params.sort}
       dir={params.dir}
       q={params.q}
-      sortable={["text", "difficulty", "is_active", "created_at"]}
+      sortable={["text", "difficulty", "is_active", "created_at", "updated_at"]}
       filters={[
         { key: "subject", label: "Subject", options: props.subjects },
         { key: "topic", label: "Topic", options: props.topics },

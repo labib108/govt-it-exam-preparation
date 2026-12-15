@@ -20,6 +20,7 @@ Our wrappers:
 - `resource-form.tsx`: ResourceForm (RHF + Zod form shell: server action, field errors, disabled while saving, toast, Save & add another).
 - `confirm-dialog.tsx`: ConfirmDialog (confirmation; `tone` danger or default, custom cancel and confirm labels). Also used for the exam submit and leave prompts.
 - `data-table.tsx`: DataTable (TanStack, server-driven: search, filters, sort, column visibility, pagination, row actions, bulk delete) and TableSkeleton.
+- `audit-columns.tsx`: auditColumns() adds Created at, Updated at and Created by columns to every admin table; AuditFields type.
 - `flash-toast.tsx`: FlashToast (success toast after a redirect with `?saved=1`).
 - `layouts/dashboard-layout.tsx`: DashboardLayout (collapsible grouped sidebar, breadcrumb top bar, user menu, mobile Sheet). Used by admin and by the student area (`app/(user)/(portal)`).
 - `layouts/exam-layout.tsx`: ExamLayout (sticky header with title, save status and timer; question area; side panel that becomes a Sheet below `lg`).
@@ -38,7 +39,7 @@ Our wrappers:
 
 ## Feature
 - Module queries that feed admin lists (`pageSubjects`, `pageTopics`, `pageTemplates`, `pageNotices`, `pageImports`, identity `pageUsers`, scoring `pageAttempts`) keep routes thin.
-- `modules/catalog/ui/`: QuestionForm, OptionsEditor, QuestionPreview, SubjectForm, TopicForm, TemplateForm, NoticeForm.
+- `modules/catalog/ui/`: QuestionForm, OptionsEditor, QuestionPreview, SubjectForm, TopicForm, TemplateForm, TemplateTypePicker, TemplateSummary, NoticeForm.
 - `modules/exam/ui/`: ExamScreen, ExamCard (one published exam with its start button), AnswerOptions, QuestionPalette, SampleMockForm, StartButton.
 - `modules/scoring/ui/`: DashboardOverview (StatCards), RecentAttempts, WeakTopics, AccuracyTable, AttemptStatusBadge, ResultView (score StatCards, accuracy tables, review cards with verdict badges).
 

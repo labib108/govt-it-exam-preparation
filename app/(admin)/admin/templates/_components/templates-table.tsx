@@ -3,6 +3,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { Badge } from "@/shared/ui/badge";
+import { auditColumns, type AuditFields } from "@/shared/ui/audit-columns";
 import { DataTable, type DeleteResult } from "@/shared/ui/data-table";
 import type { ListParams } from "@/shared/utils/list-params";
 
@@ -15,7 +16,7 @@ type Row = {
   required_plan: "free" | "paid";
   is_published: boolean;
   kind: "topic_wise" | "subject_random" | "subject_custom" | "legacy_mix";
-};
+} & AuditFields;
 
 const KIND_LABEL = {
   topic_wise: "Topic wise",
@@ -48,6 +49,7 @@ const columns: ColumnDef<Row>[] = [
     header: "Status",
     cell: ({ row }) => <Badge variant={row.original.is_published ? "success" : "secondary"}>{row.original.is_published ? "Published" : "Draft"}</Badge>,
   },
+  ...auditColumns<Row>(),
 ];
 
 export function TemplatesTable(props: {
@@ -69,7 +71,7 @@ export function TemplatesTable(props: {
       sort={params.sort}
       dir={params.dir}
       q={params.q}
-      sortable={["name", "total_questions", "duration_minutes", "required_plan"]}
+      sortable={["name", "total_questions", "duration_minutes", "required_plan", "created_at", "updated_at"]}
       filters={[
         {
           key: "plan",

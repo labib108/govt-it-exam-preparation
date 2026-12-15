@@ -10,6 +10,8 @@ export type ImportRecord = {
   duplicate_count: number;
   status: "active" | "undone";
   created_at: string;
+  updated_at: string;
+  created_by: string | null;
 };
 
 export async function listImports(): Promise<ImportRecord[]> {
@@ -17,7 +19,7 @@ export async function listImports(): Promise<ImportRecord[]> {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("imports")
-    .select("id, file_name, total_rows, imported_count, duplicate_count, status, created_at")
+    .select("id, file_name, total_rows, imported_count, duplicate_count, status, created_at, updated_at, created_by")
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) throw new Error("Could not load import history.");
