@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Container } from "@/shared/ui/container";
-import { SiteHeader, type SiteAccount, type SiteNavItem } from "@/shared/ui/layouts/site-header";
+import { SiteHeader, type SiteNavItem } from "@/shared/ui/layouts/site-header";
 
 export type PublicLayoutProps = {
   name: string;
@@ -9,13 +9,13 @@ export type PublicLayoutProps = {
   footerLinks: readonly SiteNavItem[];
   /** One line shown above the header. Optional link makes the whole line a call to action. */
   promo?: { text: string; href?: string; linkLabel?: string };
-  /** Signed-in user. Shows an avatar menu instead of Log in. */
-  account?: SiteAccount | null;
+  /** Header right slot (Log in or account menu). Wrap session reads in Suspense. */
+  headerActions?: React.ReactNode;
   children: React.ReactNode;
 };
 
 /** Shell of the public site: promo bar, sticky header, page content, footer. Pages only fill the content. */
-export function PublicLayout({ name, nav, footerLinks, promo, account, children }: PublicLayoutProps) {
+export function PublicLayout({ name, nav, footerLinks, promo, headerActions, children }: PublicLayoutProps) {
   return (
     <>
       {promo && (
@@ -32,7 +32,7 @@ export function PublicLayout({ name, nav, footerLinks, promo, account, children 
       )}
       {/* usePathname() in the header needs Suspense on routes with dynamic params. */}
       <Suspense fallback={<div className="h-16 border-b border-border" />}>
-        <SiteHeader name={name} nav={nav} account={account} />
+        <SiteHeader name={name} nav={nav} actions={headerActions} />
       </Suspense>
       <main id="main">{children}</main>
       <footer className="border-t-4 border-accent bg-ink text-background/80">

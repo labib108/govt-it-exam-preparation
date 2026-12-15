@@ -10,7 +10,7 @@ import { cn } from "@/shared/utils/cn";
 
 export type SiteNavItem = { href: string; label: string };
 /** Signed-in user shown in the header: home link, role label, server action for log out. */
-export type SiteAccount = { href: string; label: string; logoutAction: () => void | Promise<void> };
+export type SiteAccount = { href: string; name: string; label: string; logoutAction: () => void | Promise<void> };
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -42,16 +42,56 @@ function Logo({ name }: { name: string }) {
   );
 }
 
+export function LoginButton() {
+  return (
+    <Button asChild>
+      <Link href="/login">Log in</Link>
+    </Button>
+  );
+}
+
+/** Avatar dropdown for a signed-in user. */
+export function AccountMenu({ account }: { account: SiteAccount }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="secondary" size="icon" aria-label="Account menu" className="rounded-full">
+          <UserRound aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-44">
+        <DropdownMenuLabel className="flex flex-col">
+          <span>Hi, {account.name}</span>
+          <span className="text-xs font-normal text-muted-foreground">{account.label}</span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href={account.href}>
+            <LayoutDashboard aria-hidden /> Dashboard
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <form action={account.logoutAction}>
+            <Button type="submit" variant="ghost" className="w-full justify-start">
+              <LogOut aria-hidden /> Log out
+            </Button>
+          </form>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 /** Public site header: logo left, nav centered, login right. Menu sheet below lg. */
 export function SiteHeader({
   name,
   nav,
-  account,
+  actions,
 }: {
   name: string;
   nav: readonly SiteNavItem[];
-  /** Set when a user is signed in: replaces the Log in button with an avatar menu. */
-  account?: SiteAccount | null;
+  /** Right-side slot (Log in button or account menu). Pass a server component to keep the header static. */
+  actions?: React.ReactNode;
 }) {
   const pathname = usePathname();
   return (
@@ -77,35 +117,7 @@ export function SiteHeader({
         </nav>
 
         <div className="flex items-center gap-2 justify-self-end">
-          {account ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="secondary" size="icon" aria-label="Account menu" className="rounded-full">
-                  <UserRound aria-hidden />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-44">
-                <DropdownMenuLabel>{account.label}</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href={account.href}>
-                    <LayoutDashboard aria-hidden /> Dashboard
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <form action={account.logoutAction}>
-                    <Button type="submit" variant="ghost" className="w-full justify-start">
-                      <LogOut aria-hidden /> Log out
-                    </Button>
-                  </form>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <Button asChild>
-              <Link href="/login">Log in</Link>
-            </Button>
-          )}
+          {actions ?? <LoginButton />}
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="secondary" size="icon" aria-label="Open menu" className="lg:hidden">

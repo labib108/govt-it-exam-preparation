@@ -4,7 +4,7 @@ export const PLANS = ["free", "paid"] as const;
 export type Role = (typeof ROLES)[number];
 export type Plan = (typeof PLANS)[number];
 
-export type Identity = { id: string; role: Role; plan: Plan };
+export type Identity = { id: string; name: string; role: Role; plan: Plan };
 
 export function isRole(value: unknown): value is Role {
   return typeof value === "string" && (ROLES as readonly string[]).includes(value);

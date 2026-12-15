@@ -1,5 +1,6 @@
-import { getIdentity, homeFor, logOut } from "@/modules/identity";
+import { Suspense } from "react";
 import { SITE_NAME } from "@/shared/config/seo";
+import { HeaderAccount } from "./_components/header-account";
 import { PublicLayout } from "@/shared/ui/layouts/public-layout";
 
 const nav = [
@@ -21,13 +22,19 @@ const footerLinks = [
 
 const promo = { text: "Free sample mock: 10 questions, no account needed.", href: "/sample-mock", linkLabel: "Try it now" };
 
-export default async function Layout({ children }: { children: React.ReactNode }) {
-  const identity = await getIdentity();
-  const account = identity
-    ? { href: homeFor(identity.role), label: identity.role === "admin" ? "Administrator" : "Student", logoutAction: logOut }
-    : null;
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <PublicLayout name={SITE_NAME} nav={nav} footerLinks={footerLinks} promo={promo} account={account}>
+    <PublicLayout
+      name={SITE_NAME}
+      nav={nav}
+      footerLinks={footerLinks}
+      promo={promo}
+      headerActions={
+        <Suspense fallback={<div className="size-11 rounded-full bg-muted" aria-hidden />}>
+          <HeaderAccount />
+        </Suspense>
+      }
+    >
       {children}
     </PublicLayout>
   );

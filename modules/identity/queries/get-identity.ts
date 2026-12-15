@@ -15,10 +15,10 @@ export async function getIdentity(): Promise<Identity | null> {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, role, plan")
+    .select("id, name, role, plan")
     .eq("id", auth.user.id)
     .maybeSingle();
   if (!profile || !isRole(profile.role) || !isPlan(profile.plan)) return null;
 
-  return { id: profile.id, role: profile.role, plan: profile.plan };
+  return { id: profile.id, name: profile.name, role: profile.role, plan: profile.plan };
 }
