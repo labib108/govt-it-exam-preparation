@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { profileSchema } from "./profile";
 
-const ok = { name: "Rafi", password: "", confirm: "" };
+const ok = { name: "Rafi", current: "", password: "", confirm: "" };
 
 describe("profileSchema", () => {
   it("accepts a name with no password change", () => {
@@ -14,13 +14,16 @@ describe("profileSchema", () => {
   it("rejects a name over 100 characters", () => {
     expect(profileSchema.safeParse({ ...ok, name: "a".repeat(101) }).success).toBe(false);
   });
+  it("rejects a new password without the current one", () => {
+    expect(profileSchema.safeParse({ ...ok, password: "longenough1", confirm: "longenough1" }).success).toBe(false);
+  });
   it("rejects a short password", () => {
-    expect(profileSchema.safeParse({ ...ok, password: "short", confirm: "short" }).success).toBe(false);
+    expect(profileSchema.safeParse({ ...ok, current: "old", password: "short", confirm: "short" }).success).toBe(false);
   });
   it("rejects a mismatched confirmation", () => {
-    expect(profileSchema.safeParse({ ...ok, password: "longenough1", confirm: "different1" }).success).toBe(false);
+    expect(profileSchema.safeParse({ ...ok, current: "old", password: "longenough1", confirm: "different1" }).success).toBe(false);
   });
-  it("accepts a matching 8+ character password", () => {
-    expect(profileSchema.safeParse({ ...ok, password: "longenough1", confirm: "longenough1" }).success).toBe(true);
+  it("accepts a matching 8+ character password with the current one", () => {
+    expect(profileSchema.safeParse({ ...ok, current: "old", password: "longenough1", confirm: "longenough1" }).success).toBe(true);
   });
 });

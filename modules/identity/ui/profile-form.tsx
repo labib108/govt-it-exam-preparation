@@ -14,7 +14,7 @@ type Values = ProfileValues;
 export function ProfileForm({ name, returnHref }: { name: string; returnHref: string }) {
   const form = useForm<Values>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { name, password: "", confirm: "" },
+    defaultValues: { name, current: "", password: "", confirm: "" },
   });
   return (
     <ResourceForm
@@ -23,6 +23,7 @@ export function ProfileForm({ name, returnHref }: { name: string; returnHref: st
       toFormData={(v) => {
         const fd = new FormData();
         fd.set("name", v.name);
+        fd.set("current", v.current);
         fd.set("password", v.password);
         fd.set("confirm", v.confirm);
         return fd;
@@ -33,7 +34,8 @@ export function ProfileForm({ name, returnHref }: { name: string; returnHref: st
       <FormSection title="Your details" description="This name is shown in the top menu.">
         <TextField control={form.control} name="name" label="Name" maxLength={100} autoComplete="name" />
       </FormSection>
-      <FormSection title="Password" description="Leave both fields empty to keep your current password.">
+      <FormSection title="Password" description="To change it, enter your current password first. Leave all three fields empty to keep it.">
+        <TextField control={form.control} name="current" label="Current password" type="password" maxLength={72} autoComplete="current-password" />
         <TextField
           control={form.control}
           name="password"
