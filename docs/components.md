@@ -29,7 +29,7 @@ Our wrappers:
 - `prose.tsx`: Prose (readable running text; `plain` keeps line breaks and shows text as written, used for notice bodies).
 - `bullet-list.tsx`: BulletList (bulleted `<ul>` with standard spacing; `size` sm or md).
 - `layouts/public-layout.tsx`: PublicLayout (promo bar, sticky SiteHeader, main, footer). Used by `app/(public)/layout.tsx`.
-- `layouts/site-header.tsx`: SiteHeader (logo, centered nav with active state, Log in button, Sheet menu below `lg`). Used by PublicLayout.
+- `layouts/site-header.tsx`: SiteHeader (logo, centered nav with active state, Log in button or, when signed in, an avatar menu with Dashboard and Log out, Sheet menu below `lg`). Used by PublicLayout.
 - `layouts/auth-layout.tsx`: AuthLayout (centered card with title, description and a footer link). Used by log in and sign up.
 - `action-form.tsx`, `submit-button.tsx`, `auth-form.tsx`: simple server-action forms for login, sign up and small actions.
 

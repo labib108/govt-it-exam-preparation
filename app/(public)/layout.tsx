@@ -1,3 +1,4 @@
+import { getIdentity, homeFor, logOut } from "@/modules/identity";
 import { SITE_NAME } from "@/shared/config/seo";
 import { PublicLayout } from "@/shared/ui/layouts/public-layout";
 
@@ -20,9 +21,13 @@ const footerLinks = [
 
 const promo = { text: "Free sample mock: 10 questions, no account needed.", href: "/sample-mock", linkLabel: "Try it now" };
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const identity = await getIdentity();
+  const account = identity
+    ? { href: homeFor(identity.role), label: identity.role === "admin" ? "Administrator" : "Student", logoutAction: logOut }
+    : null;
   return (
-    <PublicLayout name={SITE_NAME} nav={nav} footerLinks={footerLinks} promo={promo}>
+    <PublicLayout name={SITE_NAME} nav={nav} footerLinks={footerLinks} promo={promo} account={account}>
       {children}
     </PublicLayout>
   );

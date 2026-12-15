@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GraduationCap, Menu } from "lucide-react";
+import { GraduationCap, LayoutDashboard, LogOut, Menu, UserRound } from "lucide-react";
 import { Button } from "@/shared/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/shared/ui/dropdown-menu";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/shared/ui/sheet";
 import { cn } from "@/shared/utils/cn";
 
 export type SiteNavItem = { href: string; label: string };
+/** Signed-in user shown in the header: home link, role label, server action for log out. */
+export type SiteAccount = { href: string; label: string; logoutAction: () => void | Promise<void> };
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -40,7 +43,16 @@ function Logo({ name }: { name: string }) {
 }
 
 /** Public site header: logo left, nav centered, login right. Menu sheet below lg. */
-export function SiteHeader({ name, nav }: { name: string; nav: readonly SiteNavItem[] }) {
+export function SiteHeader({
+  name,
+  nav,
+  account,
+}: {
+  name: string;
+  nav: readonly SiteNavItem[];
+  /** Set when a user is signed in: replaces the Log in button with an avatar menu. */
+  account?: SiteAccount | null;
+}) {
   const pathname = usePathname();
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background">
@@ -65,9 +77,35 @@ export function SiteHeader({ name, nav }: { name: string; nav: readonly SiteNavI
         </nav>
 
         <div className="flex items-center gap-2 justify-self-end">
-          <Button asChild>
-            <Link href="/login">Log in</Link>
-          </Button>
+          {account ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="secondary" size="icon" aria-label="Account menu" className="rounded-full">
+                  <UserRound aria-hidden />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-44">
+                <DropdownMenuLabel>{account.label}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href={account.href}>
+                    <LayoutDashboard aria-hidden /> Dashboard
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <form action={account.logoutAction}>
+                    <Button type="submit" variant="ghost" className="w-full justify-start">
+                      <LogOut aria-hidden /> Log out
+                    </Button>
+                  </form>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button asChild>
+              <Link href="/login">Log in</Link>
+            </Button>
+          )}
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="secondary" size="icon" aria-label="Open menu" className="lg:hidden">
