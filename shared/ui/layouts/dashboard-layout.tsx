@@ -217,7 +217,9 @@ export function DashboardLayout({
                 );
               })}
               <DropdownMenuItem asChild>
-                <Link href="/">View site</Link>
+                <Link href="/">
+                  <Globe aria-hidden /> View site
+                </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <form action={logoutAction}>
