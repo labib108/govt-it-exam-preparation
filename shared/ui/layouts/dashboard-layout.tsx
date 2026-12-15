@@ -269,7 +269,8 @@ export function DashboardLayout({
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
+              {/* preventDefault keeps the menu mounted so the form submits */}
+              <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                 <form action={logoutAction}>
                   <Button type="submit" variant="ghost" className="w-full justify-start">
                     <LogOut /> Log out

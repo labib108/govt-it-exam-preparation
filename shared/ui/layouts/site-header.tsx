@@ -70,7 +70,8 @@ export function AccountMenu({ account }: { account: SiteAccount }) {
             <LayoutDashboard aria-hidden /> Dashboard
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
+        {/* preventDefault keeps the menu open so the form is not unmounted before it submits */}
+        <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
           <form action={account.logoutAction}>
             <Button type="submit" variant="ghost" className="w-full justify-start">
               <LogOut aria-hidden /> Log out
