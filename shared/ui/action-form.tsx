@@ -1,8 +1,9 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { Alert } from "./alert";
 import { Button } from "./button";
+import { ConfirmDialog } from "./confirm-dialog";
 
 export type ActionState = { error?: string; message?: string; details?: string[] };
 
@@ -16,22 +17,61 @@ export function ActionForm({
   submitLabel,
   variant = "primary",
   className = "",
+  submitDisabled = false,
+  submitPosition = "bottom",
+  summary,
+  confirm,
   children,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   submitLabel: string;
   variant?: "primary" | "secondary";
   className?: string;
+  /** Keeps the submit button off until the form is ready (for example, nothing chosen yet). */
+  submitDisabled?: boolean;
+  /** Where the submit button sits relative to the fields. */
+  submitPosition?: "top" | "bottom";
+  /** Shown beside the submit button in a bar (for example, what is selected). */
+  summary?: React.ReactNode;
+  /** Asks first: the form is only submitted after the user confirms in a dialog. */
+  confirm?: { title: string; description: string; confirmLabel?: string; cancelLabel?: string; content?: React.ReactNode };
   children?: React.ReactNode;
 }) {
   const [state, dispatch, pending] = useActionState(action, {});
+  const [asking, setAsking] = useState(false);
+  const held = useRef<FormData | null>(null);
+  const send = (formData: FormData) => startTransition(() => dispatch(formData));
+  const button = (
+    <Button
+      type="submit"
+      variant={variant}
+      size={summary ? "lg" : "default"}
+      className={summary ? "w-full shrink-0 sm:w-auto" : undefined}
+      disabled={pending || submitDisabled}
+      aria-busy={pending}
+    >
+      {pending ? "Please wait…" : submitLabel}
+    </Button>
+  );
+  const submit = summary ? (
+    <div className="flex flex-col gap-3 rounded-control border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+      <div className="min-w-0 text-sm">{summary}</div>
+      {button}
+    </div>
+  ) : (
+    button
+  );
   return (
+    <>
     <form
       className={className}
       onSubmit={(event) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
-        startTransition(() => dispatch(formData));
+        if (confirm) {
+          held.current = formData;
+          setAsking(true);
+        } else send(formData);
       }}
     >
       {state.error && <Alert tone="danger">{state.error}</Alert>}
@@ -43,10 +83,27 @@ export function ActionForm({
         </ul>
       )}
       {state.message && <Alert tone="success">{state.message}</Alert>}
+      {submitPosition === "top" && submit}
       {children}
-      <Button type="submit" variant={variant} disabled={pending} aria-busy={pending}>
-        {pending ? "Please wait…" : submitLabel}
-      </Button>
+      {submitPosition === "bottom" && submit}
     </form>
+    {confirm && (
+      <ConfirmDialog
+        open={asking}
+        onOpenChange={setAsking}
+        title={confirm.title}
+        description={confirm.description}
+        confirmLabel={confirm.confirmLabel ?? "OK"}
+        cancelLabel={confirm.cancelLabel ?? "Cancel"}
+        tone="default"
+        onConfirm={() => {
+          setAsking(false);
+          if (held.current) send(held.current);
+        }}
+      >
+        {confirm.content}
+      </ConfirmDialog>
+    )}
+    </>
   );
 }

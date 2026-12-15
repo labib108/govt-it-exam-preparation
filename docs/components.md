@@ -18,7 +18,7 @@ Our wrappers:
 - `form-section.tsx`: FormSection (card with title for a group of fields).
 - `fields.tsx`: TextField, TextareaField, SelectField, CheckField (label, control, description, error message bound to react-hook-form).
 - `resource-form.tsx`: ResourceForm (RHF + Zod form shell: server action, field errors, disabled while saving, toast, Save & add another).
-- `confirm-dialog.tsx`: ConfirmDialog (confirmation; `tone` danger or default, custom cancel and confirm labels). Also used for the exam submit and leave prompts.
+- `confirm-dialog.tsx`: ConfirmDialog (confirmation; `tone` danger or default, custom cancel and confirm labels, optional `children` body). Also used for the exam submit and leave prompts.
 - `data-table.tsx`: DataTable (TanStack, server-driven: search, filters, sort, refresh button, column visibility, pagination, row actions incl. extra `rowActions` such as Publish, bulk delete) and TableSkeleton.
 - `audit-columns.tsx`: auditColumns() adds Created at, Updated at and Created by columns to every admin table; AuditFields type.
 - `flash-toast.tsx`: FlashToast (success toast after a redirect with `?saved=1`).
@@ -40,7 +40,7 @@ Our wrappers:
 ## Feature
 - Module queries that feed admin lists (`pageSubjects`, `pageTopics`, `pageTemplates`, `pageNotices`, `pageImports`, identity `pageUsers`, scoring `pageAttempts`) keep routes thin.
 - `modules/catalog/ui/`: QuestionForm, OptionsEditor, QuestionPreview, SubjectForm, TopicForm, TemplateForm, TemplateTypePicker, TemplateSummary, NoticeForm.
-- `modules/exam/ui/`: ExamScreen, ExamCard (one published exam with its start button), AnswerOptions, QuestionPalette, SampleMockForm, StartButton.
+- `modules/exam/ui/`: ExamScreen, ExamCard (one published exam with its start button), AnswerOptions, QuestionPalette, SampleMockForm, StartButton (asks with the rules popup first), ExamRules + `startConfirm` (the popup), TopicPicker (topics by subject, search), TopicExamList (topic-wise student page), ExamList (generic list by kind).
 - `modules/scoring/ui/`: DashboardOverview (StatCards), RecentAttempts, WeakTopics, AccuracyTable, AttemptStatusBadge, ResultView (score StatCards, accuracy tables, review cards with verdict badges).
 
 ## Config

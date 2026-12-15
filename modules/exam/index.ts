@@ -39,3 +39,5 @@ export {
 export { submitSampleMock, type SampleState, type SampleReview } from "./actions/sample-mock";
 export { loadSampleMock, SAMPLE_SIZE, type SampleMock } from "./queries/sample";
 export { SampleMockForm } from "./ui/sample-mock-form";
+export { ExamList } from "./ui/exam-list";
+export { TopicExamList } from "./ui/topic-exam-list";

@@ -20,7 +20,7 @@ export function ExamCard({ template, resume, options }: { template: Template; re
         </div>
       </CardHeader>
       <CardContent>
-        <StartButton templateId={template.id} kind={template.kind} resume={resume} options={options} />
+        <StartButton templateId={template.id} kind={template.kind} resume={resume} options={options} rules={{ questions: template.total_questions, minutes: template.duration_minutes, negativeMark: template.negative_mark }} />
       </CardContent>
     </Card>
   );

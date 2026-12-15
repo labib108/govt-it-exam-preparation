@@ -5,6 +5,7 @@ import { ActionForm } from "@/shared/ui/action-form";
 import { Label } from "@/shared/ui/label";
 import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/shared/ui/native-select";
 import { startExam } from "../actions/start-attempt";
+import { startConfirm, type ExamRulesInput } from "./exam-rules";
 
 /**
  * Start or resume button. Topic-wise exams ask for a topic and subject-wise
@@ -15,17 +16,19 @@ export function StartButton({
   kind,
   resume,
   options,
+  rules,
 }: {
   templateId: string;
   kind: string;
   resume: boolean;
   options: StartOptions;
+  rules: ExamRulesInput;
 }) {
   const needsTopic = !resume && kind === "topic_wise";
   const needsSubject = !resume && kind === "subject_random";
   const fieldId = `choice-${templateId}`;
   return (
-    <ActionForm action={startExam} submitLabel={resume ? "Resume exam" : "Start exam"} className="space-y-3">
+    <ActionForm action={startExam} submitLabel={resume ? "Resume exam" : "Start exam"} className="space-y-3" confirm={resume ? undefined : startConfirm(rules)}>
       <input type="hidden" name="template_id" value={templateId} />
       {needsTopic && (
         <div className="flex flex-col gap-1.5">
