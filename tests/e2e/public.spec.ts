@@ -25,7 +25,11 @@ test.afterAll(async () => {
 
 test.describe("public pages", () => {
   const pages: [string, string][] = [
-    ["/", "Bangladesh Bank AD ICT — Live MCQ Exam"],
+    ["/", "Practise like it is the real exam"],
+    ["/courses", "Courses"],
+    ["/cse-job-preparation", "CSE Job Preparation"],
+    ["/question-bank", "Question Bank"],
+    ["/circular", "Circular"],
     ["/about", "About"],
     ["/syllabus", "Syllabus"],
     ["/sample-mock", "Free sample mock"],
@@ -48,8 +52,8 @@ test.describe("public pages", () => {
 
   test("the main menu reaches the other pages", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Pricing" }).click();
-    await expect(page).toHaveURL(/\/pricing$/);
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Question Bank" }).click();
+    await expect(page).toHaveURL(/\/question-bank$/);
   });
 
   test("the home page fits a 360px screen", async ({ page }) => {
