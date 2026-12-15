@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { logOut, requireAdmin } from "@/modules/identity";
+import { getIdentity, logOut, requireAdmin } from "@/modules/identity";
 import { TableSkeleton } from "@/shared/ui/data-table";
 import { DashboardLayout, type NavGroup } from "@/shared/ui/layouts/dashboard-layout";
 
@@ -38,15 +38,24 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
   return children;
 }
 
+// Shell needs the profile name for the user menu, so it reads the session too.
+async function AdminShell({ children }: { children: React.ReactNode }) {
+  await connection();
+  const identity = await getIdentity();
+  return (
+    <DashboardLayout title="Admin" root="/admin" groups={groups} userLabel={identity?.name.trim() || "Admin"} userRole="Administrator" logoutAction={logOut}>
+      <Suspense fallback={<TableSkeleton />}>
+        <AdminGate>{children}</AdminGate>
+      </Suspense>
+    </DashboardLayout>
+  );
+}
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    // The shell reads the URL (active link, breadcrumb), so it streams in under Suspense too.
+    // The shell reads the URL (active link, breadcrumb) and the session, so it streams in under Suspense.
     <Suspense fallback={<TableSkeleton />}>
-      <DashboardLayout title="Admin" root="/admin" groups={groups} userLabel="Admin" userRole="Administrator" logoutAction={logOut}>
-        <Suspense fallback={<TableSkeleton />}>
-          <AdminGate>{children}</AdminGate>
-        </Suspense>
-      </DashboardLayout>
+      <AdminShell>{children}</AdminShell>
     </Suspense>
   );
 }

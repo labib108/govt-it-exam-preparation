@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { logOut, requireUser } from "@/modules/identity";
+import { getIdentity, logOut, requireUser } from "@/modules/identity";
 import { TableSkeleton } from "@/shared/ui/data-table";
 import { DashboardLayout, type NavGroup } from "@/shared/ui/layouts/dashboard-layout";
 
@@ -21,15 +21,24 @@ async function UserGate({ children }: { children: React.ReactNode }) {
   return children;
 }
 
+// Shell needs the profile name for the user menu, so it reads the session too.
+async function PortalShell({ children }: { children: React.ReactNode }) {
+  await connection();
+  const identity = await getIdentity();
+  return (
+    <DashboardLayout title="Dashboard" root="/dashboard" groups={groups} userLabel={identity?.name.trim() || "Student"} userRole="Student account" logoutAction={logOut}>
+      <Suspense fallback={<TableSkeleton />}>
+        <UserGate>{children}</UserGate>
+      </Suspense>
+    </DashboardLayout>
+  );
+}
+
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   return (
-    // The shell reads the URL (active link, breadcrumb), so it streams in under Suspense too.
+    // The shell reads the URL (active link, breadcrumb) and the session, so it streams in under Suspense.
     <Suspense fallback={<TableSkeleton />}>
-      <DashboardLayout title="Dashboard" root="/dashboard" groups={groups} userLabel="Student" userRole="Student account" logoutAction={logOut}>
-        <Suspense fallback={<TableSkeleton />}>
-          <UserGate>{children}</UserGate>
-        </Suspense>
-      </DashboardLayout>
+      <PortalShell>{children}</PortalShell>
     </Suspense>
   );
 }
