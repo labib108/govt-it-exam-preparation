@@ -30,6 +30,7 @@ export function ExamScreen({ view }: { view: Running }) {
   const total = view.questions.length;
   const endsAtMs = new Date(view.endsAt).getTime();
 
+  /** Question nearest the top of the screen; drives the palette highlight. */
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>(view.answers);
   const [flags, setFlags] = useState<Set<string>>(new Set());
@@ -37,6 +38,8 @@ export function ExamScreen({ view }: { view: Running }) {
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  /** What happens after the student confirms leaving: reload the page or go back. */
+  const leaveTarget = useRef<"reload" | "back">("reload");
   const [error, setError] = useState<string | null>(null);
   // Remaining time at the first paint comes from the server values alone.
   const [remaining, setRemaining] = useState(() => remainingMs(endsAtMs, view.serverNow));
@@ -46,7 +49,6 @@ export function ExamScreen({ view }: { view: Running }) {
   const flushing = useRef(false);
   const ended = useRef(false);
   const leaveConfirmed = useRef(false);
-  const answeredRef = useRef(0);
   const flagKey = `exam-flags:${view.attemptId}`;
 
   // Flags are browser state only (not stored on the server).
@@ -165,19 +167,15 @@ export function ExamScreen({ view }: { view: Running }) {
     if (timer.current) clearTimeout(timer.current);
   }, []);
 
-  const question = view.questions[index];
   const level = timerLevel(remaining);
   const answeredCount = view.questions.filter((q) => answers[q.id]).length;
   const flaggedCount = view.questions.filter((q) => flags.has(q.id)).length;
-
-  useEffect(() => {
-    answeredRef.current = answeredCount;
-  }, [answeredCount]);
 
   const leavePayload = () => leaveBody(pending.current);
 
   /** Student confirmed leaving: save, submit what is answered, then reload. */
   const leaveNow = async () => {
+    const target = leaveTarget.current;
     leaveConfirmed.current = true;
     ended.current = true;
     if (timer.current) clearTimeout(timer.current);
@@ -185,6 +183,12 @@ export function ExamScreen({ view }: { view: Running }) {
       await fetch(`/api/exam/${view.attemptId}/leave`, { method: "POST", body: leavePayload(), keepalive: true });
     } catch {
       /* the server still closes it at ends_at */
+    }
+    if (target === "back") {
+      // two entries back: the extra guard entry we pushed, then the exam page itself
+      window.history.go(-2);
+      setTimeout(() => router.push("/dashboard"), 1500); // nothing to go back to
+      return;
     }
     window.location.reload();
   };
@@ -195,10 +199,8 @@ export function ExamScreen({ view }: { view: Running }) {
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
       if (leaveConfirmed.current || ended.current) return;
-      if (answeredRef.current > 0 || pending.current.size > 0) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
+      e.preventDefault();
+      e.returnValue = "";
     };
     const out = () => {
       if (ended.current || leaveConfirmed.current) return;
@@ -207,11 +209,22 @@ export function ExamScreen({ view }: { view: Running }) {
     // F5 / Ctrl+R / Cmd+R: our own popup instead of reloading at once.
     const keys = (e: KeyboardEvent) => {
       const reload = e.key === "F5" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r");
-      if (reload && answeredRef.current > 0) {
+      if (reload) {
         e.preventDefault();
+        leaveTarget.current = "reload";
         setLeaving(true);
       }
     };
+    // Back button: stay on the page and ask first. A guard history entry makes
+    // "back" land on this page again instead of leaving it.
+    window.history.pushState({ examGuard: true }, "", window.location.href);
+    const back = () => {
+      if (ended.current || leaveConfirmed.current) return;
+      window.history.pushState({ examGuard: true }, "", window.location.href);
+      leaveTarget.current = "back";
+      setLeaving(true);
+    };
+    window.addEventListener("popstate", back);
     window.addEventListener("beforeunload", warn);
     window.addEventListener("pagehide", out);
     window.addEventListener("keydown", keys);
@@ -219,6 +232,7 @@ export function ExamScreen({ view }: { view: Running }) {
       window.removeEventListener("beforeunload", warn);
       window.removeEventListener("pagehide", out);
       window.removeEventListener("keydown", keys);
+      window.removeEventListener("popstate", back);
     };
   }, [view.attemptId]);
 
@@ -230,6 +244,23 @@ export function ExamScreen({ view }: { view: Running }) {
     return () => events.forEach((n) => document.removeEventListener(n, block));
   }, []);
 
+  // Highlight the question that is at the top of the screen while scrolling.
+  useEffect(() => {
+    const seen = new Set<number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const i = Number((e.target as HTMLElement).dataset.index);
+          if (e.isIntersecting) seen.add(i);
+          else seen.delete(i);
+        }
+        if (seen.size > 0) setIndex(Math.min(...seen));
+      },
+      { rootMargin: "-96px 0px -55% 0px" },
+    );
+    document.querySelectorAll("section[data-index]").forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
   const answeredIds = new Set(Object.keys(answers));
   const palette = (
     <QuestionPalette
@@ -238,7 +269,10 @@ export function ExamScreen({ view }: { view: Running }) {
       answered={answeredIds}
       flagged={flags}
       submitting={submitting}
-      onSelect={setIndex}
+      onSelect={(i) => {
+        setIndex(i);
+        document.getElementById(`q-${view.questions[i].id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }}
       onSubmit={() => setConfirming(true)}
     />
   );
@@ -267,32 +301,36 @@ export function ExamScreen({ view }: { view: Running }) {
       >
         <div className="flex flex-col gap-4">
           {error && <Alert tone="danger">{error}</Alert>}
-          <section aria-label={`Question ${index + 1} of ${total}`} className="flex flex-col gap-4">
-            <p className="text-sm text-muted">
-              Question {index + 1} of {total}
-            </p>
-            <p className="whitespace-pre-wrap text-lg" data-testid="question-text">
-              {question.text}
-            </p>
-            <AnswerOptions questionId={question.id} options={question.options} value={answers[question.id]} onChange={(optionId) => choose(question.id, optionId)} />
-
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0}>
-                Previous
-              </Button>
-              <Button variant="secondary" onClick={() => setIndex((i) => Math.min(total - 1, i + 1))} disabled={index === total - 1}>
-                Next
-              </Button>
-              <Button variant="secondary" onClick={() => toggleFlag(question.id)} aria-pressed={flags.has(question.id)}>
-                {flags.has(question.id) ? "Remove flag" : "Flag for review"}
-              </Button>
-              {answers[question.id] && (
-                <Button variant="secondary" onClick={() => choose(question.id, null)}>
-                  Clear answer
+          {view.questions.map((q, i) => (
+            <section
+              key={q.id}
+              id={`q-${q.id}`}
+              data-index={i}
+              aria-label={`Question ${i + 1} of ${total}`}
+              className="flex scroll-mt-24 flex-col gap-4 rounded-lg border border-border p-4 sm:p-5"
+            >
+              <p className="text-sm text-muted">
+                Question {i + 1} of {total}
+              </p>
+              <p className="whitespace-pre-wrap text-lg" data-testid="question-text">
+                {q.text}
+              </p>
+              <AnswerOptions questionId={q.id} options={q.options} value={answers[q.id]} onChange={(optionId) => choose(q.id, optionId)} />
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" onClick={() => toggleFlag(q.id)} aria-pressed={flags.has(q.id)}>
+                  {flags.has(q.id) ? "Remove flag" : "Flag for review"}
                 </Button>
-              )}
-            </div>
-          </section>
+                {answers[q.id] && (
+                  <Button variant="secondary" onClick={() => choose(q.id, null)}>
+                    Clear answer
+                  </Button>
+                )}
+              </div>
+            </section>
+          ))}
+          <Button className="w-full sm:w-auto sm:self-end" onClick={() => setConfirming(true)} disabled={submitting}>
+            Submit exam
+          </Button>
         </div>
       </ExamLayout>
 
@@ -300,8 +338,8 @@ export function ExamScreen({ view }: { view: Running }) {
         open={leaving}
         onOpenChange={setLeaving}
         title="Leave the exam?"
-        description={`You are leaving the exam page. Your ${answeredCount} answered question(s) will be submitted automatically and you cannot continue.`}
-        confirmLabel="Leave and submit"
+        description={`You are leaving the exam area. Your ${answeredCount} answered question(s) will be submitted automatically and you cannot continue.`}
+        confirmLabel="OK, leave and submit"
         cancelLabel="Stay in the exam"
         tone="default"
         onConfirm={() => void leaveNow()}

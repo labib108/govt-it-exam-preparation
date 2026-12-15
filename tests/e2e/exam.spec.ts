@@ -48,6 +48,9 @@ const openExam = async (page: Page) => {
   await page.goto("/dashboard");
   const card = page.locator('[data-slot="card"]', { has: page.getByRole("heading", { name: templateName }) });
   await card.getByRole("button", { name: /^(Start|Resume) exam$/ }).click();
+  // a new attempt asks first; the popup lists the rules
+  const rules = page.getByRole("alertdialog", { name: "You are about to enter the exam room" });
+  if (await rules.isVisible().catch(() => false)) await rules.getByRole("button", { name: "OK, start exam" }).click();
   await expect(page).toHaveURL(/\/exam\/[0-9a-f-]{36}$/);
   await expect(page.getByText(/Question \d+ of 5/).first()).toBeVisible();
 };
@@ -68,14 +71,14 @@ test("a full exam ends in a marked result and shows on the dashboard", async ({ 
   await logIn(page);
   await openExam(page);
   // B is the correct option of every seeded question: 3 right, 1 wrong, 1 skipped
-  const pick = async (n: number) => page.getByRole("radio").nth(n).check();
-  await pick(1);
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await pick(1);
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await pick(1);
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await pick(0);
+  // all questions are on one page: no Next button
+  const pick = async (question: number, n: number) =>
+    page.locator(`section[aria-label="Question ${question} of 5"]`).getByRole("radio").nth(n).check();
+  await expect(page.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
+  await pick(1, 1);
+  await pick(2, 1);
+  await pick(3, 1);
+  await pick(4, 0);
   await expect(page.getByTestId("save-status")).toHaveText("All answers saved");
   await openPalette(page);
   await page.getByRole("button", { name: "Submit exam" }).click();
@@ -147,9 +150,9 @@ test.describe.serial("leaving and refreshing", () => {
   test("F5 with an answer asks first; staying keeps everything", async ({ page }) => {
     await logIn(page);
     await openExam(page);
-    await page.getByRole("radio").nth(1).check();
-    await page.getByRole("button", { name: "Next", exact: true }).click();
-    await page.getByRole("button", { name: "Flag for review" }).click();
+    const q = (n: number) => page.locator(`section[aria-label="Question ${n} of 5"]`);
+    await q(1).getByRole("radio").nth(1).check();
+    await q(2).getByRole("button", { name: "Flag for review" }).click();
     await expect(page.getByTestId("save-status")).toHaveText("All answers saved");
 
     await page.keyboard.press("F5");
@@ -159,8 +162,8 @@ test.describe.serial("leaving and refreshing", () => {
     await expect(dialog).toHaveCount(0);
     expect(await statusOf()).toBe("running");
     await openPalette(page);
-    await expect(page.getByRole("button", { name: "Question 2, current" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Question 1, answered" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Question 2, flagged" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Question 1, (answered|current)$/ })).toBeVisible();
   });
 
   test("F5 then Leave submits the answered questions and ends the exam", async ({ page }) => {
@@ -169,7 +172,7 @@ test.describe.serial("leaving and refreshing", () => {
     await page.getByRole("radio").nth(1).check();
     await expect(page.getByTestId("save-status")).toHaveText("All answers saved");
     await page.keyboard.press("F5");
-    await page.getByRole("alertdialog", { name: "Leave the exam?" }).getByRole("button", { name: "Leave and submit" }).click();
+    await page.getByRole("alertdialog", { name: "Leave the exam?" }).getByRole("button", { name: "OK, leave and submit" }).click();
     await expect(page.getByRole("heading", { name: "Result", exact: true })).toBeVisible();
     expect(await statusOf()).toBe("submitted");
   });
