@@ -7,49 +7,100 @@ import { CheckField, SelectField, TextField } from "@/shared/ui/fields";
 import { FormSection } from "@/shared/ui/form-section";
 import { ResourceForm } from "@/shared/ui/resource-form";
 import { saveTemplate } from "../actions/templates";
-import type { Subject } from "../queries/subjects";
+import type { Subject, Topic } from "../queries/subjects";
 import type { ExamTemplate } from "../queries/templates";
 
 const whole = (min: number, max: number) =>
   z.string().regex(/^\d+$/, "Use a whole number.").refine((v) => Number(v) >= min && Number(v) <= max, `Use ${min} to ${max}.`);
 
+const counts = z.record(z.string(), z.string().regex(/^\d*$/, "Use whole numbers."));
+const sumOf = (c: Record<string, string>) => Object.values(c).reduce((a, v) => a + Number(v || 0), 0);
+
+const KIND_LABELS = {
+  topic_wise: "Topic wise",
+  subject_random: "Subject wise, random",
+  subject_custom: "Subject wise, custom",
+  legacy_mix: "Old subject mix",
+} as const;
+
 const schema = z
   .object({
     name: z.string().trim().min(1, "Name is required.").max(120),
+    kind: z.enum(["topic_wise", "subject_random", "subject_custom", "legacy_mix"]),
     duration_minutes: whole(1, 600),
     total_questions: whole(1, 500),
     negative_mark: z.string().regex(/^\d+(\.\d+)?$/, "Use a number like 0.25.").refine((v) => Number(v) <= 5, "Use 0 to 5."),
     required_plan: z.enum(["free", "paid"]),
     is_published: z.boolean(),
-    mix: z.record(z.string(), z.string().regex(/^\d*$/, "Use whole numbers.")),
+    topic_id: z.string(),
+    subject_id: z.string(),
+    topic_counts: counts,
+    mix: counts,
   })
   .superRefine((t, ctx) => {
-    const sum = Object.values(t.mix).reduce((a, v) => a + Number(v || 0), 0);
-    if (sum === 0) ctx.addIssue({ code: "custom", path: ["mix"], message: "Add at least one subject." });
-    else if (sum !== Number(t.total_questions)) {
-      ctx.addIssue({ code: "custom", path: ["mix"], message: `Subject counts add up to ${sum}, but total questions is ${t.total_questions}.` });
+    const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+    if (t.kind === "topic_wise" && !t.topic_id) issue("topic_id", "Choose a topic.");
+    if ((t.kind === "subject_random" || t.kind === "subject_custom") && !t.subject_id) issue("subject_id", "Choose a subject.");
+    if (t.kind === "subject_custom" && t.subject_id) {
+      const sum = sumOf(t.topic_counts);
+      if (sum === 0) issue("topic_counts", "Add at least one topic.");
+      else if (sum !== Number(t.total_questions)) {
+        issue("topic_counts", `Topic counts add up to ${sum}, but total questions is ${t.total_questions}.`);
+      }
+    }
+    if (t.kind === "legacy_mix") {
+      const sum = sumOf(t.mix);
+      if (sum === 0) issue("mix", "Add at least one subject.");
+      else if (sum !== Number(t.total_questions)) {
+        issue("mix", `Subject counts add up to ${sum}, but total questions is ${t.total_questions}.`);
+      }
     }
   });
 type Values = z.infer<typeof schema>;
 
-export function TemplateForm({ subjects, template }: { subjects: Subject[]; template?: ExamTemplate }) {
+const errorText = (e: { message?: unknown; root?: { message?: unknown } } | undefined) =>
+  [e?.message, e?.root?.message].find((m): m is string => typeof m === "string");
+
+export function TemplateForm({
+  subjects,
+  topics,
+  template,
+}: {
+  subjects: Subject[];
+  topics: Topic[];
+  template?: ExamTemplate;
+}) {
+  const config = (template?.config ?? {}) as { topic_id?: string; subject_id?: string; topic_counts?: Record<string, number> };
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: template?.name ?? "",
+      kind: template?.kind ?? "topic_wise",
       duration_minutes: String(template?.duration_minutes ?? 60),
       total_questions: String(template?.total_questions ?? 100),
       negative_mark: String(template?.negative_mark ?? 0.25),
       required_plan: template?.required_plan ?? "free",
       is_published: template?.is_published ?? false,
+      topic_id: config.topic_id ?? "",
+      subject_id: config.subject_id ?? "",
+      topic_counts: Object.fromEntries(
+        topics.map((t) => [t.id, config.topic_counts?.[t.id] ? String(config.topic_counts[t.id]) : ""]),
+      ),
       mix: Object.fromEntries(subjects.map((s) => [s.id, template?.subject_mix[s.id] ? String(template.subject_mix[s.id]) : ""])),
     },
   });
-  const mix = useWatch({ control: form.control, name: "mix" });
-  const total = useWatch({ control: form.control, name: "total_questions" });
-  const mixErrors = form.formState.errors.mix;
-  const mixError = [mixErrors?.message, mixErrors?.root?.message].find((m): m is string => typeof m === "string");
-  const sum = Object.values(mix ?? {}).reduce((a, v) => a + Number(v || 0), 0);
+  const [kind, mix, total, subjectId, topicCounts] = useWatch({
+    control: form.control,
+    name: ["kind", "mix", "total_questions", "subject_id", "topic_counts"],
+  });
+  const errors = form.formState.errors;
+  const sum = sumOf(mix ?? {});
+  const subjectName = new Map(subjects.map((s) => [s.id, s.name]));
+  const subjectTopics = topics.filter((t) => t.subject_id === subjectId);
+  const kindOptions = (Object.keys(KIND_LABELS) as (keyof typeof KIND_LABELS)[])
+    .filter((k) => k !== "legacy_mix" || template?.kind === "legacy_mix")
+    .map((k) => ({ value: k, label: KIND_LABELS[k] }));
+  const subjectOptions = subjects.map((s) => ({ value: s.id, label: s.name }));
 
   return (
     <ResourceForm
@@ -58,9 +109,15 @@ export function TemplateForm({ subjects, template }: { subjects: Subject[]; temp
       toFormData={(v) => {
         const fd = new FormData();
         if (template) fd.set("id", template.id);
-        for (const key of ["name", "duration_minutes", "total_questions", "negative_mark", "required_plan"] as const) fd.set(key, v[key]);
+        for (const key of ["name", "kind", "duration_minutes", "total_questions", "negative_mark", "required_plan"] as const) fd.set(key, v[key]);
         if (v.is_published) fd.set("is_published", "on");
-        for (const [id, count] of Object.entries(v.mix)) fd.set(`mix_${id}`, count);
+        if (v.kind === "topic_wise") fd.set("topic_id", v.topic_id);
+        if (v.kind === "subject_random" || v.kind === "subject_custom") fd.set("subject_id", v.subject_id);
+        if (v.kind === "subject_custom") {
+          const chosen = new Set(topics.filter((t) => t.subject_id === v.subject_id).map((t) => t.id));
+          for (const [id, count] of Object.entries(v.topic_counts)) if (chosen.has(id)) fd.set(`tc_${id}`, count);
+        }
+        if (v.kind === "legacy_mix") for (const [id, count] of Object.entries(v.mix)) fd.set(`mix_${id}`, count);
         return fd;
       }}
       listHref="/admin/templates"
@@ -81,19 +138,56 @@ export function TemplateForm({ subjects, template }: { subjects: Subject[]; temp
         />
         <CheckField control={form.control} name="is_published" label="Published" description="Students can start published exams." />
       </FormSection>
-      <FormSection
-        title="Subject mix"
-        description={`Questions per subject. Leave empty to skip a subject. Now ${sum} of ${total || 0}.`}
-      >
-        {subjects.map((s) => (
-          <TextField key={s.id} control={form.control} name={`mix.${s.id}`} label={s.name} inputMode="numeric" />
-        ))}
-        {mixError && (
-          <p role="alert" className="text-sm text-destructive">
-            {mixError}
+      <FormSection title="Questions" description="Topic wise: one topic. Subject wise, random: the system splits the total across topics. Subject wise, custom: you set the count per topic. Questions are always random.">
+        <SelectField control={form.control} name="kind" label="Template type" options={kindOptions} />
+        {kind === "topic_wise" && (
+          <SelectField
+            control={form.control}
+            name="topic_id"
+            label="Topic"
+            options={topics.map((t) => ({ value: t.id, label: `${subjectName.get(t.subject_id) ?? ""} / ${t.name}` }))}
+          />
+        )}
+        {(kind === "subject_random" || kind === "subject_custom") && (
+          <SelectField control={form.control} name="subject_id" label="Subject" options={subjectOptions} />
+        )}
+        {kind === "subject_random" && (
+          <p className="text-sm text-muted-foreground">
+            At each start the total is split across this subject&apos;s topics by the system, then questions are drawn at random.
           </p>
         )}
       </FormSection>
+      {kind === "subject_custom" && subjectId && (
+        <FormSection
+          title="Questions per topic"
+          description={`Leave empty to skip a topic. Now ${sumOf(topicCounts ?? {})} of ${total || 0}.`}
+        >
+          {subjectTopics.map((t) => (
+            <TextField key={t.id} control={form.control} name={`topic_counts.${t.id}`} label={t.name} inputMode="numeric" />
+          ))}
+          {subjectTopics.length === 0 && <p className="text-sm text-muted-foreground">This subject has no topics yet.</p>}
+          {errorText(errors.topic_counts) && (
+            <p role="alert" className="text-sm text-destructive">
+              {errorText(errors.topic_counts)}
+            </p>
+          )}
+        </FormSection>
+      )}
+      {kind === "legacy_mix" && (
+        <FormSection
+          title="Subject mix"
+          description={`Questions per subject. Leave empty to skip a subject. Now ${sum} of ${total || 0}.`}
+        >
+          {subjects.map((s) => (
+            <TextField key={s.id} control={form.control} name={`mix.${s.id}`} label={s.name} inputMode="numeric" />
+          ))}
+          {errorText(errors.mix) && (
+            <p role="alert" className="text-sm text-destructive">
+              {errorText(errors.mix)}
+            </p>
+          )}
+        </FormSection>
+      )}
     </ResourceForm>
   );
 }

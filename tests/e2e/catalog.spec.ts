@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import "../integration/setup";
-import { admin, createUser, deleteUser, type TestUser } from "../integration/helpers";
+import { admin, createUser, deleteUser, seedQuestions, type TestUser } from "../integration/helpers";
 
 const tag = randomUUID().slice(0, 8);
 const subject = `E2E Subject ${tag}`;
@@ -167,20 +167,38 @@ test.describe.serial("admin catalog", () => {
     await expect(page.getByText(`Imported one ${tag}`)).toHaveCount(0);
   });
 
-  test("creates an exam template with a valid mix and rejects a bad one", async ({ page }) => {
+  test("creates a subject-wise custom template and rejects counts that do not add up", async ({ page }) => {
+    // Earlier tests delete or undo their questions; templates need an active one.
+    const row = await admin().from("topics").select("id").eq("name", topic).single();
+    await seedQuestions(row.data?.id as string, 2);
     await logInAsAdmin(page);
     await page.goto("/admin/templates/new");
     await page.getByLabel("Name", { exact: true }).fill(`Template ${tag}`);
-    await page.getByLabel("Total questions").fill("10");
-    await page.getByLabel(subject, { exact: true }).fill("7");
+    await page.getByLabel("Total questions").fill("1");
+    await choose(page, "Template type", "Subject wise, custom");
+    await choose(page, "Subject", subject);
+    await page.getByLabel(topic, { exact: true }).fill("2");
     await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("add up to 7, but total questions is 10")).toBeVisible();
+    await expect(page.getByText("add up to 2, but total questions is 1")).toBeVisible();
 
-    await page.getByLabel(subject, { exact: true }).fill("10");
+    await page.getByLabel(topic, { exact: true }).fill("1");
     await page.getByRole("button", { name: "Save" }).click();
-    await expect(page).toHaveURL(/\/admin\/templates/, { timeout: 20_000 });
+    await expect(page).toHaveURL(/\/admin\/templates(\?|$)/, { timeout: 20_000 });
     await search(page, "Search templates", `Template ${tag}`);
     await expect(page.getByRole("link", { name: `Template ${tag}` })).toBeVisible();
+    await expect(page.getByText("Subject, custom").first()).toBeVisible();
+  });
+
+  test("creates a topic-wise template", async ({ page }) => {
+    await logInAsAdmin(page);
+    await page.goto("/admin/templates/new");
+    await page.getByLabel("Name", { exact: true }).fill(`Topic template ${tag}`);
+    await page.getByLabel("Total questions").fill("1");
+    await choose(page, "Topic", `${subject} / ${topic}`);
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page).toHaveURL(/\/admin\/templates(\?|$)/, { timeout: 20_000 });
+    await search(page, "Search templates", `Topic template ${tag}`);
+    await expect(page.getByRole("link", { name: `Topic template ${tag}` })).toBeVisible();
   });
 });
 

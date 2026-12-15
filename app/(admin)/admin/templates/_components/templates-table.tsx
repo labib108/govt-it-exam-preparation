@@ -14,7 +14,15 @@ type Row = {
   negative_mark: number;
   required_plan: "free" | "paid";
   is_published: boolean;
+  kind: "topic_wise" | "subject_random" | "subject_custom" | "legacy_mix";
 };
+
+const KIND_LABEL = {
+  topic_wise: "Topic wise",
+  subject_random: "Subject, random",
+  subject_custom: "Subject, custom",
+  legacy_mix: "Subject mix (old)",
+} as const;
 
 const columns: ColumnDef<Row>[] = [
   {
@@ -26,6 +34,7 @@ const columns: ColumnDef<Row>[] = [
       </Link>
     ),
   },
+  { id: "kind", header: "Type", cell: ({ row }) => KIND_LABEL[row.original.kind] },
   { id: "total_questions", header: "Questions", cell: ({ row }) => row.original.total_questions },
   { id: "duration_minutes", header: "Minutes", cell: ({ row }) => row.original.duration_minutes },
   { id: "negative_mark", header: "Negative mark", cell: ({ row }) => row.original.negative_mark },
