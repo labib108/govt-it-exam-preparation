@@ -59,7 +59,7 @@ export function PublicLayout({ name, nav, footerLinks, promo, children }: Public
         </Container>
         <div className="border-t border-background/10">
           <Container width="wide" className="flex flex-col gap-1 py-5 text-xs sm:flex-row sm:items-center sm:justify-between">
-            <p>© {new Date().getFullYear()} {name}। সর্বস্বত্ব সংরক্ষিত।</p>
+            <p>© {name}। সর্বস্বত্ব সংরক্ষিত।</p>
             <p>এটি কোনো নিয়োগকারী প্রতিষ্ঠানের অফিসিয়াল সাইট নয়।</p>
           </Container>
         </div>
