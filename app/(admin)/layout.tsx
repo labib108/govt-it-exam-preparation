@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { getIdentity, logOut, requireAdmin } from "@/modules/identity";
 import { TableSkeleton } from "@/shared/ui/data-table";
-import { DashboardLayout, type NavGroup } from "@/shared/ui/layouts/dashboard-layout";
+import { DashboardLayout, type MenuLink, type NavGroup } from "@/shared/ui/layouts/dashboard-layout";
 
 const groups: NavGroup[] = [
   { label: "Overview", items: [{ href: "/admin", label: "Overview", icon: "overview" }] },
@@ -31,6 +31,8 @@ const groups: NavGroup[] = [
   { label: "Content", items: [{ href: "/admin/notices", label: "Notices", icon: "notices" }] },
 ];
 
+const menuLinks: MenuLink[] = [{ href: "/admin/settings", label: "Settings", icon: "settings" }];
+
 // Reads the session (runtime data), so it renders under Suspense.
 async function AdminGate({ children }: { children: React.ReactNode }) {
   await connection();
@@ -43,7 +45,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
   await connection();
   const identity = await getIdentity();
   return (
-    <DashboardLayout title="Admin" root="/admin" groups={groups} userLabel={identity?.name.trim() || "Admin"} userRole="Administrator" logoutAction={logOut}>
+    <DashboardLayout title="Admin" root="/admin" groups={groups} userLabel={identity?.name.trim() || "Admin"} userRole="Administrator" menuLinks={menuLinks} logoutAction={logOut}>
       <Suspense fallback={<TableSkeleton />}>
         <AdminGate>{children}</AdminGate>
       </Suspense>

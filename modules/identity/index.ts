@@ -1,6 +1,8 @@
 export { getIdentity } from "./queries/get-identity";
 export { requireUser, requireAdmin, assertPlan } from "./guards";
 export { signUp, logIn, logOut, type AuthState } from "./actions/auth";
+export { updateProfile, type ProfileState } from "./actions/profile";
+export { ProfileForm } from "./ui/profile-form";
 export { decideAccess, homeFor, type AccessDecision } from "./domain/access";
 export {
   canStartTemplate,
