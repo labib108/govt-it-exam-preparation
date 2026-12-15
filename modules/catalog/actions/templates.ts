@@ -37,26 +37,10 @@ async function checkSources(supabase: Supabase, t: TemplateInput): Promise<strin
       return Object.keys(t.subject_mix).some((sid) => !knownSubjects.has(sid))
         ? "The mix contains an unknown subject."
         : null;
-    case "topic_wise": {
-      const topicId = t.config.topic_id as string;
-      if (!topicSubject.has(topicId)) return "Choose a topic.";
-      const counts = await activeCounts(supabase, [topicId]);
-      if (!counts) return "Could not check the questions.";
-      return counts[topicId] < t.total_questions
-        ? `This topic has ${counts[topicId]} active question(s), but the exam needs ${t.total_questions}.`
-        : null;
-    }
-    case "subject_random": {
-      const subjectId = t.config.subject_id as string;
-      if (!knownSubjects.has(subjectId)) return "Choose a subject.";
-      const ids = topics.data.filter((x) => x.subject_id === subjectId).map((x) => x.id);
-      const counts = await activeCounts(supabase, ids);
-      if (!counts) return "Could not check the questions.";
-      const have = Object.values(counts).reduce((a, b) => a + b, 0);
-      return have < t.total_questions
-        ? `This subject has ${have} active question(s), but the exam needs ${t.total_questions}.`
-        : null;
-    }
+    case "topic_wise":
+    case "subject_random":
+      // The student picks the topic or subject at start; the start action checks the pool.
+      return null;
     case "subject_custom": {
       const subjectId = t.config.subject_id as string;
       if (!knownSubjects.has(subjectId)) return "Choose a subject.";

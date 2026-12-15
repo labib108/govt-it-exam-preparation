@@ -45,10 +45,10 @@ const count = z.coerce.number().int().min(1);
 export const TEMPLATE_KINDS = ["topic_wise", "subject_random", "subject_custom", "legacy_mix"] as const;
 export type TemplateKind = (typeof TEMPLATE_KINDS)[number];
 
-/** One topic, N random questions. */
-const topicWise = templateBase.extend({ kind: z.literal("topic_wise"), topic_id: id });
-/** One subject; the total is split across its topics at random at each start. */
-const subjectRandom = templateBase.extend({ kind: z.literal("subject_random"), subject_id: id });
+/** N random questions from one topic. The student picks the topic at start. */
+const topicWise = templateBase.extend({ kind: z.literal("topic_wise") });
+/** The student picks the subject at start; the total is split across its topics at random. */
+const subjectRandom = templateBase.extend({ kind: z.literal("subject_random") });
 /** One subject with a chosen count per topic. */
 const subjectCustom = templateBase.extend({
   kind: z.literal("subject_custom"),
@@ -87,9 +87,9 @@ export const templateSchema = z
     const row = { name, duration_minutes, total_questions, negative_mark, required_plan, is_published };
     switch (t.kind) {
       case "topic_wise":
-        return { ...row, kind: t.kind, config: { topic_id: t.topic_id }, subject_mix: {} };
+        return { ...row, kind: t.kind, config: {}, subject_mix: {} };
       case "subject_random":
-        return { ...row, kind: t.kind, config: { subject_id: t.subject_id }, subject_mix: {} };
+        return { ...row, kind: t.kind, config: {}, subject_mix: {} };
       case "subject_custom":
         return {
           ...row,

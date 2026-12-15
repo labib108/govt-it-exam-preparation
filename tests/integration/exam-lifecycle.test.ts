@@ -43,9 +43,9 @@ const templates: string[] = [];
 const as = (u: TestUser) => {
   session.client = u.client;
 };
-const start = async (u: TestUser, templateId: string) => {
+const start = async (u: TestUser, templateId: string, choice: { topicId?: string; subjectId?: string } = {}) => {
   as(u);
-  return exam.startAttempt(templateId);
+  return exam.startAttempt(templateId, choice);
 };
 const freshTemplate = async () => {
   const t = await seedMixTemplate({ mix: { [a.subjectId]: 1 } });
@@ -197,16 +197,30 @@ describe("starting by template kind", () => {
   });
 
   it("topic-wise takes every question from the one topic", async () => {
-    const t = await seedKindTemplate({ kind: "topic_wise", config: { topic_id: a.topicId }, total: 5 });
+    const t = await seedKindTemplate({ kind: "topic_wise", config: {}, total: 5 });
     templates.push(t);
-    const counts = await countBy(attemptId(await start(alice, t)));
+    const counts = await countBy(attemptId(await start(alice, t, { topicId: a.topicId })));
     expect(counts).toEqual({ [a.topicId]: 5 });
   });
 
   it("topic-wise fails clearly when the topic is short", async () => {
-    const t = await seedKindTemplate({ kind: "topic_wise", config: { topic_id: a.topicId }, total: 9 });
+    const t = await seedKindTemplate({ kind: "topic_wise", config: {}, total: 9 });
     templates.push(t);
-    expect(await start(alice, t)).toEqual({ error: expect.stringMatching(/not have enough questions/) });
+    expect(await start(alice, t, { topicId: a.topicId })).toEqual({
+      error: expect.stringMatching(/not have enough questions/),
+    });
+  });
+
+  it("topic-wise asks the student to choose a topic", async () => {
+    const t = await seedKindTemplate({ kind: "topic_wise", config: {}, total: 5 });
+    templates.push(t);
+    expect(await start(alice, t)).toEqual({ error: "Choose a topic to start this exam." });
+  });
+
+  it("subject-random asks the student to choose a subject", async () => {
+    const t = await seedKindTemplate({ kind: "subject_random", config: {}, total: 5 });
+    templates.push(t);
+    expect(await start(alice, t)).toEqual({ error: "Choose a subject to start this exam." });
   });
 
   it("subject-custom follows the per-topic counts", async () => {
@@ -221,17 +235,19 @@ describe("starting by template kind", () => {
   });
 
   it("subject-random returns the total from the subject's topics, with each topic present", async () => {
-    const t = await seedKindTemplate({ kind: "subject_random", config: { subject_id: a.subjectId }, total: 7 });
+    const t = await seedKindTemplate({ kind: "subject_random", config: {}, total: 7 });
     templates.push(t);
-    const counts = await countBy(attemptId(await start(alice, t)));
+    const counts = await countBy(attemptId(await start(alice, t, { subjectId: a.subjectId })));
     expect(Object.values(counts).reduce((x, y) => x + y, 0)).toBe(7);
     expect(Object.keys(counts).sort()).toEqual([a.topicId, secondTopic].sort());
   });
 
   it("subject-random fails clearly when the subject is short", async () => {
-    const t = await seedKindTemplate({ kind: "subject_random", config: { subject_id: a.subjectId }, total: 40 });
+    const t = await seedKindTemplate({ kind: "subject_random", config: {}, total: 40 });
     templates.push(t);
-    expect(await start(alice, t)).toEqual({ error: expect.stringMatching(/not have enough questions/) });
+    expect(await start(alice, t, { subjectId: a.subjectId })).toEqual({
+      error: expect.stringMatching(/not have enough questions/),
+    });
   });
 
   it("skips inactive questions when drawing from a topic", async () => {
@@ -239,9 +255,11 @@ describe("starting by template kind", () => {
     await seedQuestions(only.topicId, 2);
     const [extra] = await seedQuestions(only.topicId, 1);
     await admin().from("questions").update({ is_active: false }).eq("id", extra);
-    const t = await seedKindTemplate({ kind: "topic_wise", config: { topic_id: only.topicId }, total: 4 });
+    const t = await seedKindTemplate({ kind: "topic_wise", config: {}, total: 4 });
     templates.push(t);
-    expect(await start(alice, t)).toEqual({ error: expect.stringMatching(/enough questions/) });
+    expect(await start(alice, t, { topicId: only.topicId })).toEqual({
+      error: expect.stringMatching(/enough questions/),
+    });
   });
 });
 

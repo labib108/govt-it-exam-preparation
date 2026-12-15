@@ -207,14 +207,20 @@ describe("exam templates", () => {
 
   it("rejects a template whose config does not fit its kind", async () => {
     const bad = [
-      kindRow("topic_wise", {}),
-      kindRow("subject_random", { topic_id: q.topicId }),
+      kindRow("subject_custom", {}),
       kindRow("subject_custom", { subject_id: q.subjectId }),
       kindRow("mystery", {}),
     ];
     for (const row of bad) {
       const { error } = await boss.client.from("exam_templates").insert(row);
       expect(error).not.toBeNull();
+    }
+  });
+
+  it("accepts topic-wise and subject-random templates with an empty config", async () => {
+    for (const kind of ["topic_wise", "subject_random"]) {
+      const { error } = await boss.client.from("exam_templates").insert(kindRow(kind, {}));
+      expect(error).toBeNull();
     }
   });
 });

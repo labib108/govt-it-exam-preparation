@@ -32,15 +32,13 @@ const schema = z
     negative_mark: z.string().regex(/^\d+(\.\d+)?$/, "Use a number like 0.25.").refine((v) => Number(v) <= 5, "Use 0 to 5."),
     required_plan: z.enum(["free", "paid"]),
     is_published: z.boolean(),
-    topic_id: z.string(),
     subject_id: z.string(),
     topic_counts: counts,
     mix: counts,
   })
   .superRefine((t, ctx) => {
     const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
-    if (t.kind === "topic_wise" && !t.topic_id) issue("topic_id", "Choose a topic.");
-    if ((t.kind === "subject_random" || t.kind === "subject_custom") && !t.subject_id) issue("subject_id", "Choose a subject.");
+    if (t.kind === "subject_custom" && !t.subject_id) issue("subject_id", "Choose a subject.");
     if (t.kind === "subject_custom" && t.subject_id) {
       const sum = sumOf(t.topic_counts);
       if (sum === 0) issue("topic_counts", "Add at least one topic.");
@@ -70,7 +68,7 @@ export function TemplateForm({
   topics: Topic[];
   template?: ExamTemplate;
 }) {
-  const config = (template?.config ?? {}) as { topic_id?: string; subject_id?: string; topic_counts?: Record<string, number> };
+  const config = (template?.config ?? {}) as { subject_id?: string; topic_counts?: Record<string, number> };
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -81,7 +79,6 @@ export function TemplateForm({
       negative_mark: String(template?.negative_mark ?? 0.25),
       required_plan: template?.required_plan ?? "free",
       is_published: template?.is_published ?? false,
-      topic_id: config.topic_id ?? "",
       subject_id: config.subject_id ?? "",
       topic_counts: Object.fromEntries(
         topics.map((t) => [t.id, config.topic_counts?.[t.id] ? String(config.topic_counts[t.id]) : ""]),
@@ -95,7 +92,6 @@ export function TemplateForm({
   });
   const errors = form.formState.errors;
   const sum = sumOf(mix ?? {});
-  const subjectName = new Map(subjects.map((s) => [s.id, s.name]));
   const subjectTopics = topics.filter((t) => t.subject_id === subjectId);
   const kindOptions = (Object.keys(KIND_LABELS) as (keyof typeof KIND_LABELS)[])
     .filter((k) => k !== "legacy_mix" || template?.kind === "legacy_mix")
@@ -111,9 +107,8 @@ export function TemplateForm({
         if (template) fd.set("id", template.id);
         for (const key of ["name", "kind", "duration_minutes", "total_questions", "negative_mark", "required_plan"] as const) fd.set(key, v[key]);
         if (v.is_published) fd.set("is_published", "on");
-        if (v.kind === "topic_wise") fd.set("topic_id", v.topic_id);
-        if (v.kind === "subject_random" || v.kind === "subject_custom") fd.set("subject_id", v.subject_id);
         if (v.kind === "subject_custom") {
+          fd.set("subject_id", v.subject_id);
           const chosen = new Set(topics.filter((t) => t.subject_id === v.subject_id).map((t) => t.id));
           for (const [id, count] of Object.entries(v.topic_counts)) if (chosen.has(id)) fd.set(`tc_${id}`, count);
         }
@@ -138,22 +133,14 @@ export function TemplateForm({
         />
         <CheckField control={form.control} name="is_published" label="Published" description="Students can start published exams." />
       </FormSection>
-      <FormSection title="Questions" description="Topic wise: one topic. Subject wise, random: the system splits the total across topics. Subject wise, custom: you set the count per topic. Questions are always random.">
+      <FormSection title="Questions" description="Topic wise: the student picks one topic at start. Subject wise, random: the student picks a subject and the system splits the total across its topics. Subject wise, custom: you fix a subject and set the count per topic. Questions are always random.">
         <SelectField control={form.control} name="kind" label="Template type" options={kindOptions} />
-        {kind === "topic_wise" && (
-          <SelectField
-            control={form.control}
-            name="topic_id"
-            label="Topic"
-            options={topics.map((t) => ({ value: t.id, label: `${subjectName.get(t.subject_id) ?? ""} / ${t.name}` }))}
-          />
-        )}
-        {(kind === "subject_random" || kind === "subject_custom") && (
+        {kind === "subject_custom" && (
           <SelectField control={form.control} name="subject_id" label="Subject" options={subjectOptions} />
         )}
         {kind === "subject_random" && (
           <p className="text-sm text-muted-foreground">
-            At each start the total is split across this subject&apos;s topics by the system, then questions are drawn at random.
+            The student picks the subject at start. The total is split across its topics by the system, then questions are drawn at random.
           </p>
         )}
       </FormSection>

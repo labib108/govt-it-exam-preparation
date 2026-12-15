@@ -116,12 +116,15 @@ const topicCounts = (config: Record<string, unknown>): Record<string, number> =>
   return raw as Record<string, number>;
 };
 
-export function poolSource(t: TemplateShape): PoolSource {
+/** What the student picked at start: a topic for topic wise, a subject for subject wise random. */
+export type StartChoice = { topicId?: string; subjectId?: string };
+
+export function poolSource(t: TemplateShape, choice: StartChoice = {}): PoolSource {
   switch (t.kind) {
     case "topic_wise":
-      return { by: "topic", ids: [asString(t.config.topic_id)] };
+      return { by: "topic", ids: [asString(choice.topicId)] };
     case "subject_random":
-      return { by: "subject-topics", subjectId: asString(t.config.subject_id) };
+      return { by: "subject-topics", subjectId: asString(choice.subjectId) };
     case "subject_custom":
       return { by: "topic", ids: Object.keys(topicCounts(t.config)) };
     default:
@@ -137,11 +140,12 @@ export function poolSource(t: TemplateShape): PoolSource {
 export function selectForTemplate(
   t: TemplateShape,
   pools: QuestionPools,
+  choice: StartChoice = {},
   random: () => number = Math.random,
 ): string[] {
   switch (t.kind) {
     case "topic_wise":
-      return selectQuestions({ [asString(t.config.topic_id)]: t.total_questions }, pools, random);
+      return selectQuestions({ [asString(choice.topicId)]: t.total_questions }, pools, random);
     case "subject_custom":
       return selectQuestions(topicCounts(t.config), pools, random);
     case "subject_random": {

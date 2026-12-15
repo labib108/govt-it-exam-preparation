@@ -61,6 +61,49 @@ export async function listActiveQuestionIds(subjectIds: string[]): Promise<Recor
   return pools;
 }
 
+export type StartOptions = {
+  subjects: { id: string; name: string; questions: number }[];
+  topics: { id: string; subject_id: string; name: string; questions: number }[];
+};
+
+/**
+ * Subjects and topics a student can choose when starting a topic-wise or
+ * subject-wise exam, each with its active question count. Only those with
+ * questions are listed. Counts need the service role (students cannot read
+ * `questions`); it returns names and numbers only, after a login check.
+ */
+export async function listStartOptions(): Promise<StartOptions> {
+  await requireUser();
+  const svc = createAdminSupabase();
+  const [subjects, topics] = await Promise.all([
+    svc.from("subjects").select("id, name").order("sort_order").order("name"),
+    svc.from("topics").select("id, subject_id, name").order("name"),
+  ]);
+  if (subjects.error || topics.error) throw new Error("Could not load topics.");
+
+  const perTopic: Record<string, number> = {};
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await svc
+      .from("questions")
+      .select("id, topic_id")
+      .eq("is_active", true)
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error("Could not load topics.");
+    for (const row of data) perTopic[row.topic_id] = (perTopic[row.topic_id] ?? 0) + 1;
+    if (data.length < PAGE) break;
+  }
+  const withCount = topics.data
+    .map((t) => ({ ...t, questions: perTopic[t.id] ?? 0 }))
+    .filter((t) => t.questions > 0);
+  const perSubject: Record<string, number> = {};
+  for (const t of withCount) perSubject[t.subject_id] = (perSubject[t.subject_id] ?? 0) + t.questions;
+  return {
+    subjects: subjects.data.map((s) => ({ ...s, questions: perSubject[s.id] ?? 0 })).filter((s) => s.questions > 0),
+    topics: withCount,
+  };
+}
+
 /** Which pools an attempt needs: by subject, by listed topics, or every topic of one subject. */
 export type PoolSource =
   | { by: "subject"; ids: string[] }

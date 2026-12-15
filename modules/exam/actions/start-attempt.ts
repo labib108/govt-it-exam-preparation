@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getPublishedTemplate, listPools } from "@/modules/catalog";
 import { canStartTemplate, requireUser } from "@/modules/identity";
 import { createAdminSupabase } from "@/shared/supabase/admin";
-import { NotEnoughQuestionsError, poolSource, selectForTemplate } from "../domain/selection";
+import { NotEnoughQuestionsError, poolSource, selectForTemplate, type StartChoice } from "../domain/selection";
 import { expireOverdueAttempts } from "../queries/expire";
 
 export type StartResult = { attemptId: string } | { error: string };
@@ -15,7 +15,7 @@ export type StartResult = { attemptId: string } | { error: string };
  * Checks login, a published template and the plan, then freezes the selected
  * questions into `attempt_questions` and sets `ends_at` from the server clock.
  */
-export async function startAttempt(templateId: string): Promise<StartResult> {
+export async function startAttempt(templateId: string, choice: StartChoice = {}): Promise<StartResult> {
   const identity = await requireUser();
   const id = z.uuid().safeParse(templateId);
   if (!id.success) return { error: "Exam not found." };
@@ -40,10 +40,17 @@ export async function startAttempt(templateId: string): Promise<StartResult> {
     .maybeSingle();
   if (existing.data) return { attemptId: existing.data.id };
 
+  if (template.kind === "topic_wise" && !z.uuid().safeParse(choice.topicId).success) {
+    return { error: "Choose a topic to start this exam." };
+  }
+  if (template.kind === "subject_random" && !z.uuid().safeParse(choice.subjectId).success) {
+    return { error: "Choose a subject to start this exam." };
+  }
+
   let questionIds: string[];
   try {
-    const pools = await listPools(poolSource(template));
-    questionIds = selectForTemplate(template, pools);
+    const pools = await listPools(poolSource(template, choice));
+    questionIds = selectForTemplate(template, pools, choice);
   } catch (e) {
     if (e instanceof NotEnoughQuestionsError) {
       return { error: "This exam cannot start yet: it does not have enough questions. Please try later." };
@@ -98,7 +105,11 @@ export type StartState = { error?: string };
 
 /** Form action for the Start / Resume buttons. */
 export async function startExam(_prev: StartState, formData: FormData): Promise<StartState> {
-  const result = await startAttempt(String(formData.get("template_id") ?? ""));
+  const pick = (key: string) => String(formData.get(key) ?? "") || undefined;
+  const result = await startAttempt(String(formData.get("template_id") ?? ""), {
+    topicId: pick("topic_id"),
+    subjectId: pick("subject_id"),
+  });
   if ("error" in result) return { error: result.error };
   redirect(`/exam/${result.attemptId}`);
 }

@@ -20,7 +20,7 @@ export default function DashboardPage() {
 // Reads the session and the clock, so it renders at request time under Suspense.
 async function Dashboard() {
   await connection();
-  const [{ templates, running }, dashboard] = await Promise.all([listExams(), getDashboard()]);
+  const [{ templates, running, options }, dashboard] = await Promise.all([listExams(), getDashboard()]);
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title="Dashboard" description="Your mock exams and how you are doing." />
@@ -33,7 +33,7 @@ async function Dashboard() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {templates.map((t) => (
-              <ExamCard key={t.id} template={t} resume={!!running[t.id]} />
+              <ExamCard key={t.id} template={t} resume={!!running[t.id]} options={options} />
             ))}
           </div>
         )}

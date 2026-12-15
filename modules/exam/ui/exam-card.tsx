@@ -1,3 +1,4 @@
+import type { StartOptions } from "@/modules/catalog";
 import type { ExamListing } from "../queries/attempts";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -6,7 +7,7 @@ import { StartButton } from "./start-button";
 type Template = ExamListing["templates"][number];
 
 /** A published mock exam: its rules at a glance and the start or resume button. */
-export function ExamCard({ template, resume }: { template: Template; resume: boolean }) {
+export function ExamCard({ template, resume, options }: { template: Template; resume: boolean; options: StartOptions }) {
   return (
     <Card>
       <CardHeader>
@@ -19,7 +20,7 @@ export function ExamCard({ template, resume }: { template: Template; resume: boo
         </div>
       </CardHeader>
       <CardContent>
-        <StartButton templateId={template.id} resume={resume} />
+        <StartButton templateId={template.id} kind={template.kind} resume={resume} options={options} />
       </CardContent>
     </Card>
   );

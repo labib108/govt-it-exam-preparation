@@ -8,7 +8,7 @@ A live attempt has 100 questions in 60 minutes, chosen by the template's kind (s
 - If the user already has a running attempt for the template, resume it instead of creating another.
 
 ## Question selection (by template `kind`)
-- `topic_wise`: `total_questions` random active questions from the one topic in `config.topic_id`.
+- `topic_wise`: `config` is `{}`. The student picks the topic at start; `total_questions` random active questions come from it.
 - `subject_random`: split `total_questions` across the subject's topics in proportion to their active question counts (at least 1 per topic with questions, sum exact). The split is drawn fresh at every start. Then random questions per topic.
 - `subject_custom`: `config.topic_counts` maps topic -> count (sums to `total_questions`). Random questions per topic.
 - `legacy_mix`: `subject_mix` maps subject -> count (example: ICT 60 / English 20 / Math 20). Random questions per subject.

@@ -1,5 +1,5 @@
 import "server-only";
-import { listPublishedTemplates, type ExamTemplate } from "@/modules/catalog";
+import { listPublishedTemplates, listStartOptions, type ExamTemplate, type StartOptions } from "@/modules/catalog";
 import { requireUser } from "@/modules/identity";
 import { createServerSupabase } from "@/shared/supabase/server";
 import { expireOverdueAttempts } from "./expire";
@@ -18,13 +18,15 @@ export type ExamListing = {
   /** template id -> running attempt id */
   running: Record<string, string>;
   attempts: AttemptSummary[];
+  /** Topics and subjects a student can pick when starting a topic-wise or subject-wise exam. */
+  options: StartOptions;
 };
 
 /** Exams the user can start, plus their attempts. Overdue attempts are auto-submitted first. */
 export async function listExams(): Promise<ExamListing> {
   const identity = await requireUser();
   await expireOverdueAttempts(identity.id);
-  const templates = await listPublishedTemplates();
+  const [templates, options] = await Promise.all([listPublishedTemplates(), listStartOptions()]);
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("attempts")
@@ -37,7 +39,7 @@ export async function listExams(): Promise<ExamListing> {
   })[]).map(({ exam_templates, ...a }) => ({ ...a, template_name: exam_templates?.name ?? "Exam" }));
   const running: Record<string, string> = {};
   for (const a of attempts) if (a.status === "running") running[a.template_id] = a.id;
-  return { templates, running, attempts };
+  return { templates, running, attempts, options };
 }
 
 export type ExamQuestion = {

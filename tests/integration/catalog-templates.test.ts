@@ -151,34 +151,22 @@ describe("template kinds", () => {
   };
   const save = (name: string, over: Record<string, string>) => catalog.saveTemplate({}, kindForm(name, over));
 
-  it("saves a topic-wise template", async () => {
-    await expect(save("Topic", { kind: "topic_wise", topic_id: k1.topicId })).rejects.toThrow("REDIRECT:");
+  it("saves a topic-wise template without binding a topic", async () => {
+    await expect(save("Topic", { kind: "topic_wise" })).rejects.toThrow("REDIRECT:");
     const [t] = await byName(`Topic ${tag}`);
-    expect(t).toMatchObject({ kind: "topic_wise", config: { topic_id: k1.topicId }, subject_mix: {} });
+    expect(t).toMatchObject({ kind: "topic_wise", config: {}, subject_mix: {} });
   });
 
-  it("rejects a topic-wise template when the topic has too few questions", async () => {
-    const r = await save("TopicShort", { kind: "topic_wise", topic_id: k1.topicId, total_questions: "50" });
-    expect(r.error).toContain("needs 50");
-    expect(await byName(`TopicShort ${tag}`)).toHaveLength(0);
+  it("ignores a topic sent with a topic-wise template", async () => {
+    await expect(save("TopicIgnored", { kind: "topic_wise", topic_id: k1.topicId })).rejects.toThrow("REDIRECT:");
+    const [t] = await byName(`TopicIgnored ${tag}`);
+    expect(t.config).toEqual({});
   });
 
-  it("rejects a topic-wise template with no topic", async () => {
-    const r = await save("TopicNone", { kind: "topic_wise" });
-    expect(r.error).toBeTruthy();
-  });
-
-  it("saves a subject-random template", async () => {
-    await expect(save("Random", { kind: "subject_random", subject_id: k1.subjectId, total_questions: "12" })).rejects.toThrow(
-      "REDIRECT:",
-    );
+  it("saves a subject-random template without binding a subject", async () => {
+    await expect(save("Random", { kind: "subject_random", total_questions: "12" })).rejects.toThrow("REDIRECT:");
     const [t] = await byName(`Random ${tag}`);
-    expect(t).toMatchObject({ kind: "subject_random", config: { subject_id: k1.subjectId } });
-  });
-
-  it("rejects a subject-random template larger than the subject", async () => {
-    const r = await save("RandomShort", { kind: "subject_random", subject_id: k1.subjectId, total_questions: "40" });
-    expect(r.error).toContain("needs 40");
+    expect(t).toMatchObject({ kind: "subject_random", config: {} });
   });
 
   it("saves a subject-custom template whose counts add up", async () => {

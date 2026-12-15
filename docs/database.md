@@ -26,8 +26,8 @@ Postgres on Supabase. Migrations in `supabase/migrations/`. RLS enabled on every
 `id uuid PK`, `name text`, `duration_minutes int`, `total_questions int`, `negative_mark numeric`, `kind text` ('topic_wise' | 'subject_random' | 'subject_custom' | 'legacy_mix', default 'legacy_mix'), `config jsonb` (shape per kind, below), `subject_mix jsonb` (only for `legacy_mix`: subject_id -> count, sums to `total_questions`; `{}` otherwise), `required_plan text` ('free' | 'paid'), `is_published bool`, `created_at`.
 
 Template `config` per kind (`total_questions` is always the stored total):
-- `topic_wise`: `{ "topic_id": uuid }`. N random questions from that one topic.
-- `subject_random`: `{ "subject_id": uuid }`. At each start the total is split across the subject's topics in proportion to topic size (at least 1 per topic with questions), then random questions per topic.
+- `topic_wise`: `{}`. The student picks the topic at start; N random questions from that topic.
+- `subject_random`: `{}`. The student picks the subject at start; the total is split across the subject's topics in proportion to topic size (at least 1 per topic with questions), then random questions per topic.
 - `subject_custom`: `{ "subject_id": uuid, "topic_counts": { "<topic_id>": n } }`. Counts sum to `total_questions`; random questions per topic.
 - `legacy_mix`: the old `subject_mix` map; config is `{}`. Kept so templates made before kinds still start.
 Ids and sums are checked in catalog code; the DB checks only the shape.

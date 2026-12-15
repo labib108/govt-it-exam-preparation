@@ -136,14 +136,14 @@ describe("selectForTemplate", () => {
   });
 
   it("topic_wise takes the total from the one topic", () => {
-    const ids = selectForTemplate(shape("topic_wise", { topic_id: "t1" }), topics);
+    const ids = selectForTemplate(shape("topic_wise", {}), topics, { topicId: "t1" });
     expect(ids).toHaveLength(20);
     expect(ids.every((i) => i.startsWith("a"))).toBe(true);
     expect(new Set(ids).size).toBe(20);
   });
 
   it("topic_wise fails when the topic is short", () => {
-    expect(() => selectForTemplate(shape("topic_wise", { topic_id: "t3" }), topics)).toThrow(
+    expect(() => selectForTemplate(shape("topic_wise", {}), topics, { topicId: "t3" })).toThrow(
       NotEnoughQuestionsError,
     );
   });
@@ -159,9 +159,10 @@ describe("selectForTemplate", () => {
   });
 
   it("subject_random returns the total with no repeats and a different mix per attempt", () => {
-    const t = shape("subject_random", { subject_id: "s" });
-    const a = selectForTemplate(t, topics, seeded(1));
-    const b = selectForTemplate(t, topics, seeded(2));
+    const t = shape("subject_random", {});
+    const pick = { subjectId: "s" };
+    const a = selectForTemplate(t, topics, pick, seeded(1));
+    const b = selectForTemplate(t, topics, pick, seeded(2));
     expect(a).toHaveLength(20);
     expect(new Set(a).size).toBe(20);
     const mix = (ids: string[]) => ["a", "b", "c"].map((p) => ids.filter((i) => i.startsWith(p)).length);
@@ -169,7 +170,7 @@ describe("selectForTemplate", () => {
   });
 
   it("subject_random fails when the subject holds too few questions", () => {
-    expect(() => selectForTemplate(shape("subject_random", { subject_id: "s" }, 100), topics)).toThrow(
+    expect(() => selectForTemplate(shape("subject_random", {}, 100), topics, { subjectId: "s" })).toThrow(
       NotEnoughQuestionsError,
     );
   });
@@ -182,8 +183,11 @@ describe("selectForTemplate", () => {
     expect(ids).toHaveLength(3);
   });
 
-  it("rejects a config that does not fit its kind", () => {
+  it("topic_wise needs the student's topic", () => {
     expect(() => selectForTemplate(shape("topic_wise", {}), topics)).toThrow("config is invalid");
+  });
+
+  it("rejects a config that does not fit its kind", () => {
     expect(() => selectForTemplate(shape("subject_custom", {}), topics)).toThrow("config is invalid");
   });
 });
@@ -196,12 +200,18 @@ describe("poolSource", () => {
       subject_mix,
       config,
     });
-    expect(poolSource(t("topic_wise", { topic_id: "x" }))).toEqual({ by: "topic", ids: ["x"] });
-    expect(poolSource(t("subject_random", { subject_id: "s" }))).toEqual({ by: "subject-topics", subjectId: "s" });
+    expect(poolSource(t("topic_wise", {}), { topicId: "x" })).toEqual({ by: "topic", ids: ["x"] });
+    expect(poolSource(t("subject_random", {}), { subjectId: "s" })).toEqual({ by: "subject-topics", subjectId: "s" });
     expect(poolSource(t("subject_custom", { subject_id: "s", topic_counts: { a: 1, b: 2 } }))).toEqual({
       by: "topic",
       ids: ["a", "b"],
     });
     expect(poolSource(t("legacy_mix", {}, { s1: 2 }))).toEqual({ by: "subject", ids: ["s1"] });
+  });
+
+  it("topic_wise and subject_random throw without the student's choice", () => {
+    const t = (kind: string) => ({ kind, total_questions: 1, subject_mix: {}, config: {} });
+    expect(() => poolSource(t("topic_wise"))).toThrow("config is invalid");
+    expect(() => poolSource(t("subject_random"))).toThrow("config is invalid");
   });
 });

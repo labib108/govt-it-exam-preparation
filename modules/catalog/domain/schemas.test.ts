@@ -61,14 +61,14 @@ describe("checkSubjectMix / templateSchema", () => {
 describe("templateSchema kinds", () => {
   const base = { name: "T", duration_minutes: 15, total_questions: 50, required_plan: "free" };
 
-  it("builds the row for a topic-wise template", () => {
+  it("builds the row for a topic-wise template with no topic bound", () => {
     const r = templateSchema.parse({ ...base, kind: "topic_wise", topic_id: id1 });
-    expect(r).toMatchObject({ kind: "topic_wise", config: { topic_id: id1 }, subject_mix: {} });
+    expect(r).toMatchObject({ kind: "topic_wise", config: {}, subject_mix: {} });
   });
 
-  it("builds the row for a subject-random template", () => {
+  it("builds the row for a subject-random template with no subject bound", () => {
     const r = templateSchema.parse({ ...base, kind: "subject_random", subject_id: id1 });
-    expect(r).toMatchObject({ kind: "subject_random", config: { subject_id: id1 } });
+    expect(r).toMatchObject({ kind: "subject_random", config: {} });
   });
 
   it("builds the row for a subject-custom template when counts add up", () => {
@@ -91,9 +91,9 @@ describe("templateSchema kinds", () => {
     expect(r.success).toBe(false);
   });
 
-  it("rejects a missing topic, a missing subject and an unknown kind", () => {
-    expect(templateSchema.safeParse({ ...base, kind: "topic_wise" }).success).toBe(false);
-    expect(templateSchema.safeParse({ ...base, kind: "subject_random" }).success).toBe(false);
+  it("accepts topic-wise and subject-random without a topic or subject, and rejects an unknown kind", () => {
+    expect(templateSchema.safeParse({ ...base, kind: "topic_wise" }).success).toBe(true);
+    expect(templateSchema.safeParse({ ...base, kind: "subject_random" }).success).toBe(true);
     expect(templateSchema.safeParse({ ...base, kind: "mystery" }).success).toBe(false);
   });
 
