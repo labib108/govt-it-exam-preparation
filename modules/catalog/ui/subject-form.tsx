@@ -32,10 +32,34 @@ export function SubjectForm({ subject }: { subject?: Subject }) {
         return fd;
       }}
       listHref="/admin/subjects"
+      submitLabel={subject ? "Save changes" : "Save subject"}
+      anotherLabel={subject ? undefined : "Save & add another"}
+      onAnother={() => {
+        form.reset({ name: "", sort_order: String(Number(form.getValues("sort_order")) + 1) });
+        form.setFocus("name");
+      }}
     >
-      <FormSection title="Subject">
-        <TextField control={form.control} name="name" label="Name" maxLength={120} />
-        <TextField control={form.control} name="sort_order" label="Sort order" inputMode="numeric" description="Lower numbers come first." />
+      <FormSection title="Subject details" description="A subject groups related topics, such as English or General Knowledge.">
+        <TextField
+          control={form.control}
+          name="name"
+          label="Name"
+          maxLength={120}
+          placeholder="e.g. General Knowledge"
+          autoComplete="off"
+          autoFocus={!subject}
+          description="Shown to students and admins. Up to 120 characters."
+        />
+        <div className="sm:max-w-48">
+          <TextField
+            control={form.control}
+            name="sort_order"
+            label="Sort order"
+            inputMode="numeric"
+            placeholder="0"
+            description="Lower numbers come first."
+          />
+        </div>
       </FormSection>
     </ResourceForm>
   );
