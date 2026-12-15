@@ -11,8 +11,12 @@ import {
   History,
   LayoutDashboard,
   ListChecks,
+  ChevronRight,
+  ClipboardList,
   Gift,
+  GraduationCap,
   LogOut,
+  Package,
   Settings,
   TrendingUp,
   Users,
@@ -31,6 +35,7 @@ import {
   BreadcrumbSeparator,
 } from "../breadcrumb";
 import { Button } from "../button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../dropdown-menu";
 import { FlashToast } from "../flash-toast";
 import { Separator } from "../separator";
@@ -46,6 +51,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
@@ -66,11 +74,22 @@ const ICONS = {
   performance: TrendingUp,
   referral: Gift,
   settings: Settings,
+  exams: ClipboardList,
+  packages: Package,
+  learn: GraduationCap,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIcon = keyof typeof ICONS;
 export type MenuLink = { href: string; label: string; icon: NavIcon };
-export type NavGroup = { label: string; items: { href: string; label: string; icon: NavIcon }[] };
+export type NavItem = {
+  /** Link target. For an item with `children` it is only the base path used to mark it active. */
+  href: string;
+  label: string;
+  icon: NavIcon;
+  /** Sub-links. The item then expands and collapses instead of navigating. */
+  children?: { href: string; label: string }[];
+};
+export type NavGroup = { label: string; items: NavItem[] };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -130,6 +149,34 @@ export function DashboardLayout({
                 <SidebarMenu>
                   {group.items.map((item) => {
                     const Icon = ICONS[item.icon];
+                    if (item.children) {
+                      return (
+                        <Collapsible key={item.href} asChild defaultOpen={isActive(item.href)} className="group/collapsible">
+                          <SidebarMenuItem>
+                            <CollapsibleTrigger asChild>
+                              <SidebarMenuButton tooltip={item.label} isActive={isActive(item.href)}>
+                                <Icon />
+                                <span>{item.label}</span>
+                                <ChevronRight className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90" aria-hidden />
+                              </SidebarMenuButton>
+                            </CollapsibleTrigger>
+                            <CollapsibleContent>
+                              <SidebarMenuSub>
+                                {item.children.map((child) => (
+                                  <SidebarMenuSubItem key={child.href}>
+                                    <SidebarMenuSubButton asChild isActive={isActive(child.href)}>
+                                      <Link href={child.href} aria-current={isActive(child.href) ? "page" : undefined}>
+                                        <span>{child.label}</span>
+                                      </Link>
+                                    </SidebarMenuSubButton>
+                                  </SidebarMenuSubItem>
+                                ))}
+                              </SidebarMenuSub>
+                            </CollapsibleContent>
+                          </SidebarMenuItem>
+                        </Collapsible>
+                      );
+                    }
                     return (
                       <SidebarMenuItem key={item.href}>
                         <SidebarMenuButton asChild isActive={isActive(item.href)} tooltip={item.label}>

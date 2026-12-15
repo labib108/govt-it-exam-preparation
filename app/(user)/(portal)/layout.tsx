@@ -9,7 +9,19 @@ const groups: NavGroup[] = [
     label: "Study",
     items: [
       { href: "/dashboard", label: "Overview", icon: "overview" },
+      {
+        href: "/dashboard/exams",
+        label: "Exam",
+        icon: "exams",
+        children: [
+          { href: "/dashboard/exams/topics", label: "Topic wise" },
+          { href: "/dashboard/exams/subjects", label: "Subject wise" },
+          { href: "/dashboard/exams/question-bank", label: "Question bank" },
+        ],
+      },
       { href: "/dashboard/attempts", label: "My attempts", icon: "attempts" },
+      { href: "/dashboard/packages", label: "Packages", icon: "packages" },
+      { href: "/dashboard/learn", label: "Learn", icon: "learn" },
     ],
   },
 ];
