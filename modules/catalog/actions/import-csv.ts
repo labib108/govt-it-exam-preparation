@@ -5,7 +5,7 @@ import { requireAdmin } from "@/modules/identity";
 import { createServerSupabase } from "@/shared/supabase/server";
 import { parseQuestionCsv } from "../domain/csv";
 import { describeDuplicate, type DuplicateInfo, type DuplicateRow } from "../domain/duplicates";
-import { resolveRows, type TopicRef } from "../domain/resolve";
+import { resolveRows, subjectKey, topicKey, type ImportRow, type NewTopic, type ResolvedRow, type SubjectRef, type TopicRef } from "../domain/resolve";
 
 const MAX_BYTES = 1_000_000;
 const IMPORT_BATCH = 200;
@@ -15,6 +15,10 @@ export type ImportPreview = {
   fileName: string;
   totalRows: number;
   newCount: number;
+  /** Subjects and topics the import will create because the file names them but they do not exist. */
+  newTopics: NewTopic[];
+  /** The same, grouped by subject for display. */
+  newGroups: { subject: string; isNewSubject: boolean; topics: string[] }[];
   duplicates: DuplicateInfo[];
   /** Duplicates beyond the listed ones. */
   moreDuplicates: number;
@@ -46,15 +50,18 @@ export async function runCsvImport(_prev: ImportState, formData: FormData): Prom
   const problems = [...parsed.errors];
 
   const supabase = await createServerSupabase();
-  let resolved: ReturnType<typeof resolveRows>["resolved"] = [];
+  let resolved: ResolvedRow[] = [];
+  let newTopics: NewTopic[] = [];
+  let subjects: SubjectRef[] = [];
   if (parsed.rows.length > 0) {
-    const { data, error } = await supabase.from("topics").select("id, name, subjects(name)");
+    const { data, error } = await supabase.from("subjects").select("id, name, topics(id, name)");
     if (error) return { error: "Could not read the catalog." };
-    const catalog: TopicRef[] = (data as unknown as { id: string; name: string; subjects: { name: string } | null }[])
-      .filter((t) => t.subjects)
-      .map((t) => ({ topicId: t.id, topic: t.name, subject: t.subjects!.name }));
-    const resolution = resolveRows(parsed.rows, catalog);
+    const rows = data as unknown as { id: string; name: string; topics: { id: string; name: string }[] }[];
+    subjects = rows.map((s) => ({ subjectId: s.id, subject: s.name }));
+    const catalog: TopicRef[] = rows.flatMap((s) => s.topics.map((t) => ({ topicId: t.id, topic: t.name, subject: s.name })));
+    const resolution = resolveRows(parsed.rows, catalog, subjects);
     resolved = resolution.resolved;
+    newTopics = resolution.newTopics;
     problems.push(...resolution.errors);
   }
 
@@ -67,16 +74,29 @@ export async function runCsvImport(_prev: ImportState, formData: FormData): Prom
   if (resolved.length === 0) return { error: "The file has no question rows." };
 
   if (intent === "import") {
+    const created = await createMissingTopics(supabase, subjects, newTopics);
+    if ("error" in created) return { error: created.error };
+    const ids = created.topicIds;
+    for (const r of resolved) r.topic_id ??= ids.get(topicKey(r.subject, r.topic)) ?? null;
+    const rpcRows: ImportRow[] = resolved.map((r) => ({
+      topic_id: r.topic_id!,
+      text: r.text,
+      explanation: r.explanation,
+      options: r.options,
+      correct: r.correct,
+      difficulty: r.difficulty,
+      exam_tag: r.exam_tag,
+    }));
     // Batches stay under the API statement timeout. All batches share one import
     // record; if any batch fails the whole import is undone.
     let importId: string | null = null;
     let imported = 0;
     let duplicates = 0;
-    for (let i = 0; i < resolved.length; i += IMPORT_BATCH) {
+    for (let i = 0; i < rpcRows.length; i += IMPORT_BATCH) {
       const { data, error } = await supabase.rpc("import_questions", {
         p_file_name: fileName,
-        p_total_rows: resolved.length,
-        p_rows: resolved.slice(i, i + IMPORT_BATCH),
+        p_total_rows: rpcRows.length,
+        p_rows: rpcRows.slice(i, i + IMPORT_BATCH),
         ...(importId ? { p_import_id: importId } : {}),
       });
       if (error || !data) {
@@ -101,8 +121,9 @@ export async function runCsvImport(_prev: ImportState, formData: FormData): Prom
     const result = { imported, duplicates };
     revalidatePath("/admin/imports");
     revalidatePath("/admin/questions");
+    const made = newTopics.length > 0 ? ` Created ${newTopics.length} new topic(s).` : "";
     const skipped = result.duplicates > 0 ? ` Skipped ${result.duplicates} duplicate(s).` : "";
-    return { message: `Imported ${result.imported} new question(s).${skipped}` };
+    return { message: `Imported ${result.imported} new question(s).${made}${skipped}` };
   }
 
   const { data: dupData, error: dupError } = await supabase.rpc("find_duplicates", {
@@ -123,8 +144,44 @@ export async function runCsvImport(_prev: ImportState, formData: FormData): Prom
       fileName,
       totalRows: resolved.length,
       newCount: resolved.length - dups.length,
+      newTopics,
+      newGroups: groupNewTopics(newTopics),
       duplicates: dups.slice(0, MAX_LISTED),
       moreDuplicates: Math.max(0, dups.length - MAX_LISTED),
     },
   };
+}
+
+type Db = Awaited<ReturnType<typeof createServerSupabase>>;
+
+/** Creates the subjects and topics the file names that do not exist yet; returns every topic id by name key. */
+async function createMissingTopics(supabase: Db, subjects: SubjectRef[], newTopics: NewTopic[]) {
+  const topicIds = new Map<string, string>();
+  if (newTopics.length === 0) return { topicIds };
+  const subjectIds = new Map(subjects.map((s) => [subjectKey(s.subject), s.subjectId]));
+  for (const t of newTopics) {
+    let subjectId = subjectIds.get(subjectKey(t.subject));
+    if (!subjectId) {
+      const { data, error } = await supabase.from("subjects").insert({ name: t.subject }).select("id").single();
+      if (error || !data) return { error: `Could not create the subject "${t.subject}". Nothing was imported.` };
+      subjectId = data.id as string;
+      subjectIds.set(subjectKey(t.subject), subjectId);
+    }
+    const { data, error } = await supabase.from("topics").insert({ subject_id: subjectId, name: t.topic }).select("id").single();
+    if (error || !data) return { error: `Could not create the topic "${t.topic}". Nothing was imported.` };
+    topicIds.set(topicKey(t.subject, t.topic), data.id as string);
+  }
+  revalidatePath("/admin/subjects");
+  return { topicIds };
+}
+
+function groupNewTopics(newTopics: NewTopic[]) {
+  const groups = new Map<string, { subject: string; isNewSubject: boolean; topics: string[] }>();
+  for (const t of newTopics) {
+    const g = groups.get(subjectKey(t.subject)) ?? { subject: t.subject, isNewSubject: false, topics: [] };
+    g.isNewSubject ||= t.newSubject;
+    g.topics.push(t.topic);
+    groups.set(subjectKey(t.subject), g);
+  }
+  return [...groups.values()];
 }

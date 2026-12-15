@@ -46,6 +46,14 @@ describe("import_questions", () => {
     expect(await questionsOf(data.import_id)).toHaveLength(2);
   });
 
+  it("saves difficulty and exam tag, and defaults to 2 and none when absent", async () => {
+    const { data } = await runImport([row("t1", a.topicId, { difficulty: 3, exam_tag: "BB AD 2024" }), row("t2")]);
+    const saved = (await admin().from("questions").select("text, difficulty, exam_tag").eq("import_id", data.import_id)).data ?? [];
+    const by = (n: string) => saved.find((q) => q.text.endsWith(` ${n}`));
+    expect(by("t1")).toMatchObject({ difficulty: 3, exam_tag: "BB AD 2024" });
+    expect(by("t2")).toMatchObject({ difficulty: 2, exam_tag: null });
+  });
+
   it("skips a duplicate of any question in the bank, in another topic, ignoring case and spacing", async () => {
     const existing = (await admin().from("questions").select("text").eq("id", b.questionId).single()).data!.text;
     const messy = `  ${existing.toUpperCase().replace(" ", "   ")} `;

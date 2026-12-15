@@ -2,6 +2,8 @@ import { z } from "zod";
 import { LABELS } from "./schemas";
 
 export const CSV_HEADERS = ["subject", "topic", "question", "A", "B", "C", "D", "correct", "explanation"] as const;
+/** Optional: files without these columns still import (difficulty 2, no tag). */
+export const CSV_OPTIONAL_HEADERS = ["difficulty", "tag"] as const;
 export const MAX_CSV_ROWS = 2000;
 
 /** RFC 4180 style parser: quoted fields, escaped quotes, commas and newlines in quotes. */
@@ -48,6 +50,8 @@ export type CsvQuestionRow = {
   options: [string, string, string, string];
   correct: (typeof LABELS)[number];
   explanation: string;
+  difficulty: 1 | 2 | 3;
+  tag: string | null;
 };
 export type CsvRowError = { line: number; message: string };
 export type CsvParseResult = { rows: CsvQuestionRow[]; errors: CsvRowError[] };
@@ -66,6 +70,18 @@ const rowSchema = z.object({
     .toUpperCase()
     .pipe(z.enum(LABELS, "correct must be A, B, C or D")),
   explanation: z.string().trim().max(4000),
+  // Blank means medium. Accepts 1-3 or easy/medium/hard.
+  difficulty: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .transform((v) => ({ "": 2, "1": 1, "2": 2, "3": 3, easy: 1, medium: 2, hard: 3 })[v])
+    .pipe(z.union([z.literal(1), z.literal(2), z.literal(3)], "difficulty must be 1, 2, 3, easy, medium or hard")),
+  tag: z
+    .string()
+    .trim()
+    .max(100, "tag is too long (max 100)")
+    .transform((v) => v || null),
 });
 
 /** Validates the file shape and every row. Never throws; problems come back as errors. */
@@ -86,7 +102,7 @@ export function parseQuestionCsv(input: string): CsvParseResult {
   const errors: CsvRowError[] = [];
   table.slice(1).forEach((cells, index) => {
     const line = index + 2;
-    const record = Object.fromEntries(header.map((h, i) => [h, cells[i] ?? ""]));
+    const record = { difficulty: "", tag: "", ...Object.fromEntries(header.map((h, i) => [h, cells[i] ?? ""])) };
     const parsed = rowSchema.safeParse(record);
     if (!parsed.success) {
       errors.push({ line, message: parsed.error.issues.map((i) => i.message).join("; ") });
@@ -101,6 +117,8 @@ export function parseQuestionCsv(input: string): CsvParseResult {
       options: [d.A, d.B, d.C, d.D],
       correct: d.correct,
       explanation: d.explanation,
+      difficulty: d.difficulty,
+      tag: d.tag,
     });
   });
   return { rows, errors };

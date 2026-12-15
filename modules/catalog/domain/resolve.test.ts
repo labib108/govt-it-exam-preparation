@@ -10,6 +10,8 @@ const row = (over: Partial<CsvQuestionRow> = {}): CsvQuestionRow => ({
   options: ["a", "b", "c", "d"],
   correct: "A",
   explanation: "",
+  difficulty: 2 as const,
+  tag: null,
   ...over,
 });
 const catalog = [{ topicId: "t1", topic: "Networking", subject: "ICT" }];
@@ -21,16 +23,19 @@ describe("resolveRows", () => {
     expect(r.resolved[0].topic_id).toBe("t1");
   });
 
-  it("reports an unknown subject or topic with its line and does not create it", () => {
-    const r = resolveRows([row({ line: 5, topic: "Databases" })], catalog);
-    expect(r.resolved).toEqual([]);
-    expect(r.errors).toHaveLength(1);
-    expect(r.errors[0]).toMatchObject({ line: 5 });
-    expect(r.errors[0].message).toContain("Databases");
+  it("lists an unknown topic under an existing subject to be created", () => {
+    const r = resolveRows([row({ line: 5, topic: "Databases" }), row({ topic: "databases" })], catalog, [{ subjectId: "s1", subject: "ICT" }]);
+    expect(r.errors).toEqual([]);
+    expect(r.resolved.map((x) => x.topic_id)).toEqual([null, null]);
+    expect(r.newTopics).toEqual([{ subject: "ICT", topic: "Databases", newSubject: false }]);
   });
 
-  it("does not match a topic under a different subject", () => {
-    const r = resolveRows([row({ subject: "Math" })], catalog);
-    expect(r.errors).toHaveLength(1);
+  it("flags a new subject once and links matched rows to the existing topic", () => {
+    const r = resolveRows([row({ subject: "Math", topic: "A" }), row({ subject: "math", topic: "B" }), row()], catalog, [{ subjectId: "s1", subject: "ICT" }]);
+    expect(r.newTopics).toEqual([
+      { subject: "Math", topic: "A", newSubject: true },
+      { subject: "math", topic: "B", newSubject: false },
+    ]);
+    expect(r.resolved[2].topic_id).toBe("t1");
   });
 });

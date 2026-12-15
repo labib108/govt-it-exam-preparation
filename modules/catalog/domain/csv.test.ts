@@ -32,6 +32,28 @@ describe("parseQuestionCsv", () => {
     });
   });
 
+  it("defaults difficulty to 2 and tag to null when columns are missing", () => {
+    const r = parseQuestionCsv(`${HEADER}
+ICT,Net,Q1,1,2,3,4,A,`);
+    expect(r.rows[0]).toMatchObject({ difficulty: 2, tag: null });
+  });
+
+  it("reads difficulty (number or word) and tag", () => {
+    const h = `${HEADER},difficulty,tag`;
+    const r = parseQuestionCsv(`${h}
+ICT,Net,Q1,1,2,3,4,A,,3,BB AD 2024
+ICT,Net,Q2,1,2,3,4,A,,Easy,
+ICT,Net,Q3,1,2,3,4,A,,,`);
+    expect(r.errors).toEqual([]);
+    expect(r.rows.map((x) => [x.difficulty, x.tag])).toEqual([[3, "BB AD 2024"], [1, null], [2, null]]);
+  });
+
+  it("rejects a bad difficulty with its line number", () => {
+    const r = parseQuestionCsv(`${HEADER},difficulty
+ICT,Net,Q1,1,2,3,4,A,,9`);
+    expect(r.errors).toEqual([{ line: 2, message: "difficulty must be 1, 2, 3, easy, medium or hard" }]);
+  });
+
   it("accepts Bangla text", () => {
     const r = parseQuestionCsv(`${HEADER}\nICT,নেটওয়ার্ক,আইপি কী?,ক,খ,গ,ঘ,A,`);
     expect(r.errors).toEqual([]);
