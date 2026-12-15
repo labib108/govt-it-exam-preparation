@@ -23,8 +23,10 @@ export async function ExamList({
 }) {
   await connection();
   const { templates, running, options } = await listExams();
-  const bankId = options.subjects.find((s) => s.name.trim().toLowerCase() === "question bank")?.id;
-  const onBank = (t: (typeof templates)[number]) => !!bankId && t.kind === "subject_custom" && t.config.subject_id === bankId;
+  const onBank = (t: (typeof templates)[number]) => {
+    const subjectId = t.kind === "subject_custom" ? String(t.config.subject_id ?? "") : "";
+    return (options.subjectNames[subjectId] ?? "").trim().toLowerCase() === "question bank";
+  };
   const shown = templates.filter(
     (t) => kinds.includes(t.kind) && (questionBank === "only" ? onBank(t) : questionBank === "exclude" ? !onBank(t) : true),
   );

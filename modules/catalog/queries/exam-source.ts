@@ -64,6 +64,8 @@ export async function listActiveQuestionIds(subjectIds: string[]): Promise<Recor
 export type StartOptions = {
   subjects: { id: string; name: string; questions: number }[];
   topics: { id: string; subject_id: string; name: string; questions: number }[];
+  /** Every subject id -> name, including subjects with no questions yet. */
+  subjectNames: Record<string, string>;
 };
 
 /**
@@ -101,6 +103,7 @@ export async function listStartOptions(): Promise<StartOptions> {
   return {
     subjects: subjects.data.map((s) => ({ ...s, questions: perSubject[s.id] ?? 0 })).filter((s) => s.questions > 0),
     topics: withCount,
+    subjectNames: Object.fromEntries(subjects.data.map((s) => [s.id, s.name])),
   };
 }
 

@@ -11,9 +11,9 @@ const LEGEND = [
 ];
 
 /** All four dashboard charts in one section, with the legend for the bar charts on top. */
-export function ChartsSection({ dashboard, now }: { dashboard: Dashboard; now: string }) {
+export function ChartsSection({ dashboard, now, title = "Your progress" }: { dashboard: Dashboard; now: string; title?: string }) {
   return (
-    <Section title="Your progress">
+    <Section title={title}>
       <ul aria-label="Legend" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
         {LEGEND.map((l) => (
           <li key={l.label} className="flex items-center gap-1.5">

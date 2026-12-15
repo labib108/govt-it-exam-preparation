@@ -42,7 +42,7 @@ Our wrappers:
 - Module queries that feed admin lists (`pageSubjects`, `pageTopics`, `pageTemplates`, `pageNotices`, `pageImports`, identity `pageUsers`, scoring `pageAttempts`) keep routes thin.
 - `modules/catalog/ui/`: QuestionForm, OptionsEditor, QuestionPreview, SubjectForm, TopicForm, TemplateForm, TemplateTypePicker, TemplateSummary, TopicCountsEditor, NoticeForm.
 - `modules/exam/ui/`: ExamScreen, ExamCard (one published exam with its start button), AnswerOptions, QuestionPalette, SampleMockForm, StartButton (asks with the rules popup first), ExamRules + `startConfirm` (the popup), TopicPicker (topics by subject, search), TopicExamList (topic-wise student page), ExamList (generic list by kind), ExamGrid (search + exam cards).
-- `modules/scoring/ui/`: DashboardOverview (StatCards), RecentAttempts, WeakTopics, AccuracyTable, AttemptStatusBadge, ResultView (score StatCards, accuracy tables, review cards with verdict badges).
+- `modules/scoring/ui/`: DashboardOverview (StatCards), ChartsSection (GrowthChart, DailyAttemptsChart with daily/weekly/monthly select, BreakdownChart by topic and subject), RecentAttempts, WeakTopics, AccuracyTable, AttemptStatusBadge, ResultView (score StatCards, accuracy tables, review cards with verdict badges).
 
 ## Config
 - `shared/config/seo.ts`: `pageMetadata({ title, description, path })` gives every public page its title, canonical link, Open Graph and Twitter tags.

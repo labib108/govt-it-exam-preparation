@@ -2,6 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
+import { Button } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
 import { auditColumns } from "@/shared/ui/audit-columns";
 import { DataTable } from "@/shared/ui/data-table";
@@ -22,6 +23,17 @@ const columns: ColumnDef<Row>[] = [
   { id: "role", header: "Role", cell: ({ row }) => <Badge variant={row.original.role === "admin" ? "info" : "outline"}>{row.original.role}</Badge> },
   { id: "plan", header: "Plan", cell: ({ row }) => <Badge variant={row.original.plan === "paid" ? "info" : "outline"}>{row.original.plan}</Badge> },
   ...auditColumns<Row>({ createdBy: false }),
+  {
+    id: "details",
+    header: () => <span className="sr-only">Details</span>,
+    cell: ({ row }) => (
+      <Button asChild variant="outline" size="sm">
+        <Link href={`/admin/users/${row.original.id}`} aria-label={`View details of ${row.original.name || "user"}`}>
+          View details
+        </Link>
+      </Button>
+    ),
+  },
 ];
 
 export function UsersTable(props: { rows: Row[]; total: number; page: number; params: ListParams }) {

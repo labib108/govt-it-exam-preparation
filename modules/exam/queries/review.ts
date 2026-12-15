@@ -1,6 +1,6 @@
 import "server-only";
 import { getQuestionDetails } from "@/modules/catalog";
-import { requireUser } from "@/modules/identity";
+import { requireAdmin, requireUser } from "@/modules/identity";
 import { createAdminSupabase } from "@/shared/supabase/admin";
 import { createServerSupabase } from "@/shared/supabase/server";
 import { expireOverdueAttempts } from "./expire";
@@ -169,13 +169,39 @@ export type FinishedAttempt = {
 export async function listFinishedAttempts(): Promise<FinishedAttempt[]> {
   const identity = await requireUser();
   await expireOverdueAttempts(identity.id);
+  return finishedAttemptsOf(identity.id);
+}
+
+/**
+ * Admin only. Any user's finished attempts, newest first. Read-only: overdue
+ * attempts are not closed here (they show as running until the student opens them).
+ */
+export async function listFinishedAttemptsOf(userId: string): Promise<FinishedAttempt[]> {
+  await requireAdmin();
+  return finishedAttemptsOf(userId);
+}
+
+/** Admin only. Number of attempts the user has not finished. */
+export async function countRunningAttemptsOf(userId: string): Promise<number> {
+  await requireAdmin();
+  const session = await createServerSupabase();
+  const { count, error } = await session
+    .from("attempts")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("status", "running");
+  if (error) throw new Error("Could not load attempts.");
+  return count ?? 0;
+}
+
+async function finishedAttemptsOf(userId: string): Promise<FinishedAttempt[]> {
   const session = await createServerSupabase();
   const { data, error } = await session
     .from("attempts")
     .select(
       "id, status, started_at, submitted_at, score, correct_count, wrong_count, skipped_count, exam_templates(name, total_questions)",
     )
-    .eq("user_id", identity.id)
+    .eq("user_id", userId)
     .neq("status", "running")
     .order("started_at", { ascending: false });
   if (error) throw new Error("Could not load attempts.");
@@ -206,11 +232,21 @@ export type TopicOutcomeRow = {
 /** Every question the user was asked in marked attempts, with how it went. */
 export async function listTopicOutcomes(): Promise<TopicOutcomeRow[]> {
   const identity = await requireUser();
+  return topicOutcomesOf(identity.id);
+}
+
+/** Admin only. Same as `listTopicOutcomes`, for any user. */
+export async function listTopicOutcomesOf(userId: string): Promise<TopicOutcomeRow[]> {
+  await requireAdmin();
+  return topicOutcomesOf(userId);
+}
+
+async function topicOutcomesOf(userId: string): Promise<TopicOutcomeRow[]> {
   const session = await createServerSupabase();
   const { data: marked } = await session
     .from("attempts")
     .select("id")
-    .eq("user_id", identity.id)
+    .eq("user_id", userId)
     .neq("status", "running")
     .not("score", "is", null);
   const ids = (marked ?? []).map((a) => a.id);

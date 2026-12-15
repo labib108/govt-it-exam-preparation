@@ -1,6 +1,15 @@
 import "server-only";
-import { listFinishedAttempts, listTopicOutcomes, type FinishedAttempt } from "@/modules/exam";
+import {
+  countRunningAttemptsOf,
+  listFinishedAttempts,
+  listFinishedAttemptsOf,
+  listTopicOutcomes,
+  listTopicOutcomesOf,
+  type FinishedAttempt,
+  type TopicOutcomeRow,
+} from "@/modules/exam";
 import { accuracyBy, overview, weakTopics, type Accuracy } from "../domain/accuracy";
+import { requireAdmin } from "@/modules/identity";
 import { ensureMarked } from "./result";
 
 export type Dashboard = {
@@ -29,7 +38,24 @@ export async function getDashboard(): Promise<Dashboard> {
     const m = marked.get(a.id)?.attempt;
     return m && m.score !== null ? { ...a, score: m.score, correct: m.correct, wrong: m.wrong, skipped: m.skipped } : a;
   });
-  const outcomes = await listTopicOutcomes();
+  return buildDashboard(attempts, await listTopicOutcomes());
+}
+
+/**
+ * Admin only. The same numbers for any user. Read-only: attempts that are not
+ * marked yet stay unmarked (the student's own dashboard marks them).
+ */
+export async function getUserProgress(userId: string): Promise<Dashboard & { running: number }> {
+  await requireAdmin();
+  const [attempts, outcomes, running] = await Promise.all([
+    listFinishedAttemptsOf(userId),
+    listTopicOutcomesOf(userId),
+    countRunningAttemptsOf(userId),
+  ]);
+  return { ...buildDashboard(attempts, outcomes), running };
+}
+
+function buildDashboard(attempts: FinishedAttempt[], outcomes: TopicOutcomeRow[]): Dashboard {
   const byVolume = (l: Accuracy[]) => [...l].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
   return {
     overview: overview(attempts.filter((a) => a.score !== null).map((a) => ({ score: a.score!, total: a.totalQuestions }))),
