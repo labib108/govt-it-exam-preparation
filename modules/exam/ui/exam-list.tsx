@@ -12,15 +12,22 @@ export async function ExamList({
   description,
   kinds,
   emptyTitle,
+  questionBank,
 }: {
   title: string;
   description: string;
   kinds: Kind[];
   emptyTitle: string;
+  /** "only": exams on the Question Bank subject; "exclude": all the others. Omit for no split. */
+  questionBank?: "only" | "exclude";
 }) {
   await connection();
   const { templates, running, options } = await listExams();
-  const shown = templates.filter((t) => kinds.includes(t.kind));
+  const bankId = options.subjects.find((s) => s.name.trim().toLowerCase() === "question bank")?.id;
+  const onBank = (t: (typeof templates)[number]) => !!bankId && t.kind === "subject_custom" && t.config.subject_id === bankId;
+  const shown = templates.filter(
+    (t) => kinds.includes(t.kind) && (questionBank === "only" ? onBank(t) : questionBank === "exclude" ? !onBank(t) : true),
+  );
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={title} description={description} />

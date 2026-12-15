@@ -12,6 +12,7 @@ export default function Page() {
         description="Practise a whole subject."
         kinds={["subject_random", "subject_custom", "legacy_mix"]}
         emptyTitle="No subject wise exams yet"
+        questionBank="exclude"
       />
     </Suspense>
   );
