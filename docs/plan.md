@@ -92,7 +92,7 @@ Finish one step, then stop and show the user before the next. Each step ends wit
 - [x] Result page: summary, subject and topic accuracy tables, answer review badges
 - [x] Exam screen: sticky header, question area, right palette, mobile Sheet palette
 ### 7c — Public site
-- [ ] Sticky header, promo bar, mobile Sheet menu, footer
-- [ ] Home sections (hero to final CTA) with real copy
-- [ ] Exams, Syllabus, Question Bank, Pricing, Notices, Contact, About, Login, Sign up
-- [ ] Per-page metadata and Open Graph, sitemap, robots, 360px check
+- [x] Sticky header, promo bar, mobile Sheet menu, footer
+- [x] Home sections (hero to final CTA) with real copy
+- [x] Exams, Syllabus, Question Bank, Pricing, Notices, Contact, About, Login, Sign up
+- [x] Per-page metadata and Open Graph, sitemap, robots, 360px check

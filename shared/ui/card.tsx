@@ -31,7 +31,7 @@ function CardTitle({
   as: Tag = "div",
   className,
   ...props
-}: React.ComponentProps<"div"> & { /** Use a heading element when the title names a section. */ as?: "div" | "h2" | "h3" }) {
+}: React.ComponentProps<"div"> & { /** Use a heading element when the title names a section. */ as?: "div" | "h1" | "h2" | "h3" }) {
   return (
     <Tag
       data-slot="card-title"

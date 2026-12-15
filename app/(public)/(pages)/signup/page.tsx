@@ -1,18 +1,30 @@
 import Link from "next/link";
 import { signUp } from "@/modules/identity";
+import { pageMetadata } from "@/shared/config/seo";
 import { AuthForm } from "@/shared/ui/auth-form";
-import { Card } from "@/shared/ui/legacy-card";
+import { Button } from "@/shared/ui/button";
+import { AuthLayout } from "@/shared/ui/layouts/auth-layout";
 
-export const metadata = { title: "Sign up" };
+export const metadata = pageMetadata({
+  title: "Sign up",
+  description: "Create a free account to take full mock exams.",
+  path: "/signup",
+});
 
 export default function SignUpPage() {
   return (
-    <Card className="mx-auto max-w-md">
-      <h1 className="mb-4 text-2xl font-semibold">Create your account</h1>
+    <AuthLayout
+      title="Create your account"
+      footer={
+        <>
+          Already registered?
+          <Button asChild variant="link" className="px-1">
+            <Link href="/login">Log in</Link>
+          </Button>
+        </>
+      }
+    >
       <AuthForm action={signUp} submitLabel="Sign up" withName />
-      <p className="mt-4 text-sm text-muted">
-        Already registered? <Link href="/login" className="text-primary underline">Log in</Link>
-      </p>
-    </Card>
+    </AuthLayout>
   );
 }

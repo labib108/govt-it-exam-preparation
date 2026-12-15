@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GraduationCap, Menu } from "lucide-react";
-import { buttonClass } from "@/shared/ui/button";
+import { Button } from "@/shared/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/shared/ui/sheet";
 import { cn } from "@/shared/utils/cn";
 
@@ -57,9 +57,9 @@ export function SiteHeader({ name, nav }: { name: string; nav: readonly SiteNavI
         </nav>
 
         <div className="flex items-center gap-2 justify-self-end">
-          <Link href="/login" className={buttonClass("primary")}>
-            Log in
-          </Link>
+          <Button asChild>
+            <Link href="/login">Log in</Link>
+          </Button>
           <Sheet>
             <SheetTrigger
               aria-label="Open menu"

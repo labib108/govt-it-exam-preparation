@@ -2,10 +2,20 @@
 
 import { useActionState } from "react";
 import { Alert } from "./alert";
-import { Input } from "./legacy-fields";
+import { Input } from "./input";
+import { Label } from "./label";
 import { SubmitButton } from "./submit-button";
 
 type State = { error?: string; message?: string };
+
+function Field({ id, label, ...props }: { id: string; label: string } & React.ComponentProps<"input">) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} name={id} {...props} />
+    </div>
+  );
+}
 
 export function AuthForm({
   action,
@@ -21,11 +31,10 @@ export function AuthForm({
     <form action={formAction} className="flex flex-col gap-4">
       {state.error && <Alert tone="danger">{state.error}</Alert>}
       {state.message && <Alert tone="success">{state.message}</Alert>}
-      {withName && <Input id="name" name="name" label="Name" autoComplete="name" required />}
-      <Input id="email" name="email" type="email" label="Email" autoComplete="email" required />
-      <Input
+      {withName && <Field id="name" label="Name" autoComplete="name" required />}
+      <Field id="email" type="email" label="Email" autoComplete="email" required />
+      <Field
         id="password"
-        name="password"
         type="password"
         label="Password"
         autoComplete={withName ? "new-password" : "current-password"}

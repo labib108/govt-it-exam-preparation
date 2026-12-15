@@ -52,6 +52,13 @@ Every resource has a list page and separate pages `/new` and `/[id]/edit`. No in
 - Result: PageHeader with a back link, four StatCards (score, correct, wrong, skipped), accuracy tables, then one review Card per question. Verdicts are Badges with a text label; the right answer is also labeled in text, never color alone.
 - Exam: sticky header with title, save status and timer; the palette is a side panel from `lg` and a Sheet below it (opened by the "Question palette" button, which also holds Submit). Submit and leave prompts are ConfirmDialogs.
 
+## Public site pattern (7c)
+- Shell: `PublicLayout` (promo bar, sticky `SiteHeader` with a Sheet menu below `lg`, footer) from `app/(public)/layout.tsx`. Content pages sit in `app/(public)/(pages)` inside a standard `Container`; the home page opts out for full-width sections.
+- Pages: `PageHeader`, then Cards, `Prose`, `BulletList`, `EmptyState`. Loading uses `Skeleton`. Log in and sign up use `AuthLayout`.
+- Links styled as buttons: `<Button asChild><Link/></Button>`. No bare styled anchors.
+- SEO: every page sets `pageMetadata({ title, description, path })` (canonical, Open Graph, Twitter). `app/sitemap.ts` lists the public paths; `app/robots.ts` blocks `/admin`, `/dashboard`, `/exam`, `/results`, `/api`. No Open Graph image yet.
+- Check at 360px: no horizontal scroll (E2E covers every public page).
+
 ## COMPONENT RULES
 Index of every global and feature component: `docs/components.md`. Update it whenever one is added or moved.
 

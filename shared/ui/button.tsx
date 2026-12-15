@@ -62,9 +62,4 @@ function Button({
   )
 }
 
-/** Class string for links styled as buttons (legacy call sites). */
-function buttonClass(variant: "primary" | "secondary" = "primary", extra = "") {
-  return cn(buttonVariants({ variant }), extra)
-}
-
-export { Button, buttonVariants, buttonClass }
+export { Button, buttonVariants }

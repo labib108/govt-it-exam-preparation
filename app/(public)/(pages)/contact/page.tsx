@@ -1,25 +1,27 @@
 import { publicEnv } from "@/shared/config/env";
+import { pageMetadata } from "@/shared/config/seo";
+import { Button } from "@/shared/ui/button";
+import { PageHeader } from "@/shared/ui/page-header";
+import { Prose } from "@/shared/ui/prose";
 
-export const metadata = {
-  title: "Contact",
-  description: "How to reach us.",
-};
+export const metadata = pageMetadata({ title: "Contact", description: "How to reach us.", path: "/contact" });
 
 export default function ContactPage() {
   const email = publicEnv().NEXT_PUBLIC_CONTACT_EMAIL;
   return (
-    <div className="max-w-2xl space-y-4">
-      <h1 className="text-2xl font-semibold">Contact</h1>
+    <div className="space-y-6">
+      <PageHeader title="Contact" />
       {email ? (
-        <p>
-          Questions, mistakes in a question, or ideas? Write to{" "}
-          <a href={`mailto:${email}`} className="text-primary underline">
-            {email}
-          </a>
-          .
-        </p>
+        <Prose>
+          <p>Questions, mistakes in a question, or ideas? Write to us.</p>
+          <Button asChild variant="link" className="px-0">
+            <a href={`mailto:${email}`}>{email}</a>
+          </Button>
+        </Prose>
       ) : (
-        <p className="text-muted">Contact details are coming soon.</p>
+        <Prose className="text-muted-foreground">
+          <p>Contact details are coming soon.</p>
+        </Prose>
       )}
     </div>
   );

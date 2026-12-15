@@ -1,13 +1,18 @@
 import Link from "next/link";
-import { BarChart3, CheckCircle2, Clock, ListChecks, ShieldCheck, Target } from "lucide-react";
-import { buttonClass } from "@/shared/ui/button";
+import { BarChart3, CheckCircle2, Clock, ListChecks, ShieldCheck } from "lucide-react";
+import { pageMetadata } from "@/shared/config/seo";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Container } from "@/shared/ui/container";
+import { Progress } from "@/shared/ui/progress";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Bangladesh Bank AD ICT — Live MCQ Mock Exam",
   description:
     "Practice the Bangladesh Bank Assistant Director (ICT) written exam: 100 MCQs in 60 minutes, server-timed, marked with negative marking, with explanations and weak-topic tracking.",
-};
+  path: "/",
+});
 
 const stats = [
   ["100", "Questions per exam"],
@@ -30,63 +35,70 @@ const steps = [
 ] as const;
 
 const previewRows = [
-  ["Computer Fundamentals", "82%"],
-  ["Networking", "74%"],
-  ["Database", "61%"],
+  ["Computer Fundamentals", 82],
+  ["Networking", 74],
+  ["Database", 61],
 ] as const;
+
+function SectionHeading({ id, title, text }: { id: string; title: string; text?: string }) {
+  return (
+    <div className="max-w-2xl space-y-2">
+      <h2 id={id} className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+        {title}
+      </h2>
+      {text && <p className="text-muted-foreground">{text}</p>}
+    </div>
+  );
+}
 
 export default function HomePage() {
   return (
     <>
       <section className="border-b border-border">
-        <Container width="wide" className="grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20">
+        <Container width="wide" className="grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">
           <div className="space-y-6">
-            <p className="inline-flex items-center rounded-full border border-border bg-primary-light px-3 py-1 text-xs font-medium text-primary">
-              Bangladesh Bank · Assistant Director (ICT)
-            </p>
-            <h1 className="text-4xl font-semibold tracking-tight text-text sm:text-5xl">
+            <Badge variant="info">Bangladesh Bank · Assistant Director (ICT)</Badge>
+            <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
               Practise like it is the real exam.
             </h1>
-            <p className="max-w-xl text-lg text-muted">
+            <p className="max-w-xl text-lg text-muted-foreground">
               Full-length mock exams that behave like the real one: timed, marked with negative marking, and explained
               question by question. Free to start.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/sample-mock" className={buttonClass("primary", "md:h-11 md:px-6")}>
-                Try a free sample
-              </Link>
-              <Link href="/signup" className={buttonClass("secondary", "md:h-11 md:px-6")}>
-                Create a free account
-              </Link>
+              <Button asChild size="lg">
+                <Link href="/sample-mock">Try a free sample</Link>
+              </Button>
+              <Button asChild size="lg" variant="secondary">
+                <Link href="/signup">Create a free account</Link>
+              </Button>
             </div>
           </div>
 
-          <div aria-hidden className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-            <div className="rounded-xl border border-border bg-background p-5">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold">Mock exam result</p>
-                <span className="inline-flex items-center gap-1.5 text-xs text-muted">
-                  <Clock className="size-3.5" /> 54:12 used
-                </span>
-              </div>
-              <p className="mt-4 text-4xl font-semibold tracking-tight">
-                74.5 <span className="text-base font-normal text-muted">/ 100</span>
+          <Card aria-hidden className="bg-surface p-2 sm:p-4">
+            <CardHeader className="flex items-center justify-between">
+              <CardTitle>Mock exam result</CardTitle>
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Clock className="size-3.5" /> 54:12 used
+              </span>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <p className="text-4xl font-semibold tracking-tight">
+                74.5 <span className="text-base font-normal text-muted-foreground">/ 100</span>
               </p>
-              <ul className="mt-5 space-y-4">
+              <ul className="space-y-4">
                 {previewRows.map(([label, value]) => (
-                  <li key={label}>
+                  <li key={label} className="space-y-1.5">
                     <div className="flex justify-between text-sm">
                       <span>{label}</span>
-                      <span className="text-muted">{value}</span>
+                      <span className="text-muted-foreground">{value}%</span>
                     </div>
-                    <div className="mt-1.5 h-2 rounded-full bg-surface">
-                      <div className="h-2 rounded-full bg-primary" style={{ width: value }} />
-                    </div>
+                    <Progress value={value} label={`${label} accuracy`} />
                   </li>
                 ))}
               </ul>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         </Container>
       </section>
 
@@ -94,29 +106,30 @@ export default function HomePage() {
         <Container width="wide" className="grid grid-cols-2 gap-6 py-8 lg:grid-cols-4">
           {stats.map(([value, label]) => (
             <div key={label}>
-              <p className="text-2xl font-semibold tracking-tight">{value}</p>
-              <p className="text-sm text-muted">{label}</p>
+              <p className="text-2xl font-semibold tracking-tight text-foreground">{value}</p>
+              <p className="text-sm text-muted-foreground">{label}</p>
             </div>
           ))}
         </Container>
       </section>
 
       <section aria-labelledby="features-title">
-        <Container width="wide" className="space-y-8 py-14 lg:py-20">
-          <div className="max-w-2xl space-y-2">
-            <h2 id="features-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Everything you need to prepare
-            </h2>
-            <p className="text-muted">Built around the way the real exam is run and marked.</p>
-          </div>
+        <Container width="wide" className="space-y-8 py-12 lg:py-20">
+          <SectionHeading id="features-title" title="Everything you need to prepare" text="Built around the way the real exam is run and marked." />
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {features.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="rounded-xl border border-border bg-background p-5">
-                <span className="flex size-10 items-center justify-center rounded-lg bg-primary-light text-primary">
-                  <Icon className="size-5" aria-hidden />
-                </span>
-                <h3 className="mt-4 text-base font-semibold">{title}</h3>
-                <p className="mt-1 text-sm text-muted">{text}</p>
+              <li key={title}>
+                <Card className="h-full">
+                  <CardHeader>
+                    <span className="flex size-10 items-center justify-center rounded-lg bg-primary-light text-primary">
+                      <Icon className="size-5" aria-hidden />
+                    </span>
+                    <CardTitle as="h3" className="pt-2">
+                      {title}
+                    </CardTitle>
+                    <CardDescription>{text}</CardDescription>
+                  </CardHeader>
+                </Card>
               </li>
             ))}
           </ul>
@@ -124,18 +137,20 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="steps-title" className="border-y border-border bg-surface">
-        <Container width="wide" className="space-y-8 py-14 lg:py-20">
-          <h2 id="steps-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            How it works
-          </h2>
+        <Container width="wide" className="space-y-8 py-12 lg:py-20">
+          <SectionHeading id="steps-title" title="How it works" />
           <ol className="grid gap-4 md:grid-cols-3">
             {steps.map(([title, text], i) => (
-              <li key={title} className="rounded-xl border border-border bg-background p-5">
-                <span className="flex size-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-                  {i + 1}
-                </span>
-                <h3 className="mt-4 text-base font-semibold">{title}</h3>
-                <p className="mt-1 text-sm text-muted">{text}</p>
+              <li key={title}>
+                <Card className="h-full">
+                  <CardHeader>
+                    <Badge className="size-8 justify-center rounded-full text-sm">{i + 1}</Badge>
+                    <CardTitle as="h3" className="pt-2">
+                      {title}
+                    </CardTitle>
+                    <CardDescription>{text}</CardDescription>
+                  </CardHeader>
+                </Card>
               </li>
             ))}
           </ol>
@@ -143,18 +158,20 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="cta-title">
-        <Container width="wide" className="py-14 lg:py-20">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-border bg-primary-light p-8 md:flex-row md:items-center">
-            <div className="max-w-xl space-y-2">
-              <h2 id="cta-title" className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                <Target className="size-6 text-primary" aria-hidden /> Ready for your first mock?
-              </h2>
-              <p className="text-muted">Start with a free sample, no card needed.</p>
-            </div>
-            <Link href="/signup" className={buttonClass("primary", "md:h-11 md:px-6")}>
-              Create a free account
-            </Link>
-          </div>
+        <Container width="wide" className="py-12 lg:py-20">
+          <Card className="border-primary/30 bg-primary-light">
+            <CardHeader className="gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+              <div className="space-y-2">
+                <CardTitle as="h2" id="cta-title" className="text-2xl leading-tight">
+                  Ready for your first mock?
+                </CardTitle>
+                <CardDescription>Start with a free sample, no card needed.</CardDescription>
+              </div>
+              <Button asChild size="lg">
+                <Link href="/signup">Create a free account</Link>
+              </Button>
+            </CardHeader>
+          </Card>
         </Container>
       </section>
     </>

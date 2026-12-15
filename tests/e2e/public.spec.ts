@@ -56,10 +56,40 @@ test.describe("public pages", () => {
     await expect(page).toHaveURL(/\/question-bank$/);
   });
 
-  test("the home page fits a 360px screen", async ({ page }) => {
+  test("every public page fits a 360px screen", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    for (const [path] of pages) {
+      await page.goto(path);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), path).toBe(false);
+    }
+  });
+
+  test("the header, promo bar and footer show on every page", async ({ page }) => {
+    await page.goto("/about");
+    await expect(page.getByRole("note").getByRole("link", { name: "Try it now" })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("link", { name: "Log in" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Pricing" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" })).toBeVisible();
+  });
+
+  test("the mobile menu opens, lists the pages and closes after a choice", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto("/");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const menu = page.getByRole("dialog");
+    await expect(menu.getByRole("link", { name: "Question Bank" })).toBeVisible();
+    await menu.getByRole("link", { name: "Circular" }).click();
+    await expect(page).toHaveURL(/\/circular$/);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("pages carry a canonical link and Open Graph tags", async ({ page }) => {
+    await page.goto("/pricing");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/pricing$/);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Pricing");
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", /\/pricing$/);
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", /.+/);
   });
 
   test("the syllabus lists subjects and topics", async ({ page }) => {
@@ -72,7 +102,10 @@ test.describe("public pages", () => {
     const robots = await request.get("/robots.txt");
     expect(await robots.text()).toContain("Disallow: /admin");
     const sitemap = await request.get("/sitemap.xml");
-    expect(await sitemap.text()).toContain("/sample-mock");
+    const xml = await sitemap.text();
+    for (const path of ["/sample-mock", "/courses", "/question-bank", "/circular", "/cse-job-preparation"]) {
+      expect(xml).toContain(path);
+    }
   });
 });
 

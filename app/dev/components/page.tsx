@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alert } from "@/shared/ui/alert";
 import { Badge } from "@/shared/ui/badge";
+import { BulletList } from "@/shared/ui/bullet-list";
 import { Button } from "@/shared/ui/button";
+import { Prose } from "@/shared/ui/prose";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Container } from "@/shared/ui/container";
 import { EmptyState } from "@/shared/ui/empty-state";
@@ -113,6 +115,23 @@ export default function ComponentsPage() {
         <Button asChild variant="secondary" className="self-start">
           <Link href="/dev/components/exam-layout">Open ExamLayout demo</Link>
         </Button>
+        <p className="text-sm text-muted-foreground">
+          PublicLayout, SiteHeader and AuthLayout are live on <Link href="/" className="text-primary underline">the public site</Link>,{" "}
+          <Link href="/login" className="text-primary underline">log in</Link> and{" "}
+          <Link href="/signup" className="text-primary underline">sign up</Link>.
+        </p>
+      </Section>
+
+      <Section title="Prose and BulletList">
+        <Prose>
+          <h2>Heading inside prose</h2>
+          <p>Running text with the standard width, size and spacing.</p>
+          <BulletList className="text-base">
+            <li>First point</li>
+            <li>Second point</li>
+          </BulletList>
+        </Prose>
+        <Prose plain>{"Plain text keeps\nline breaks and shows <b>tags</b> as written."}</Prose>
       </Section>
 
       <Section title="EmptyState and Skeleton">

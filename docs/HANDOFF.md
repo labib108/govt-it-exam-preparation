@@ -35,7 +35,7 @@ Step 7a (UI redesign: design system and admin) is done and waiting for user revi
 
 
 ## Next
-0. User reviews 7a. Then 7b (user dashboard, ExamLayout) and 7c (public site, PublicLayout, AuthLayout) per `docs/plan.md`. They must also remove `shared/ui/legacy-card.tsx` and `legacy-fields.tsx` and the old inline styles on user and public pages.
+0. User reviews 7c. Legacy adapters (`legacy-card`, `legacy-fields`) and `buttonClass()` are gone. Public header nav has Courses, CSE Job Preparation, Question Bank and Circular as "Coming soon" placeholders (`ComingSoon`); fill them when content exists. No Open Graph image yet.
 1. User reviews Step 5, then start Step 6 (`docs/plan.md`). CI has never run: push first and watch it.
 2. Open items below (sample question leak, rate limits).
 
@@ -108,5 +108,7 @@ npm run typecheck
 npx supabase start
 ```
 
+- UI (7c): public site uses `PublicLayout` (promo bar, `SiteHeader`, footer) and `AuthLayout`; `pageMetadata()` in `shared/config/seo.ts` sets canonical and Open Graph per page; `SiteHeader` sits in Suspense because it calls `usePathname()`.
+
 ## Last updated
-2026-12-15 — Step 7b complete (student dashboard, result, exam screen). Next: 7c (public site) after review.
+2026-12-15 — Step 7c complete (public site). Step 7 (UI redesign) is done. Next: user review, then Step 6 deploy.

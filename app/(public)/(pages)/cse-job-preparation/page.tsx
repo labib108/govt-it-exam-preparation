@@ -1,28 +1,8 @@
-import Link from "next/link";
-import { buttonClass } from "@/shared/ui/button";
-import { EmptyState } from "@/shared/ui/empty-state";
-import { PageHeader } from "@/shared/ui/page-header";
+import { pageMetadata } from "@/shared/config/seo";
+import { ComingSoon } from "../_components/coming-soon";
 
-export const metadata = {
-  title: "CSE Job Preparation",
-  description: "Subject-wise preparation for CSE and ICT government job exams.",
-};
+export const metadata = pageMetadata({ title: "CSE Job Preparation", description: "Preparation material for CSE graduates applying to government and bank jobs.", path: "/cse-job-preparation" });
 
 export default function Page() {
-  return (
-    <div className="space-y-6">
-      <PageHeader title="CSE Job Preparation" description="Subject-wise preparation for CSE and ICT government job exams." />
-      <div className="rounded-xl border border-border">
-        <EmptyState
-          title="Coming soon"
-          description="Preparation material for CSE jobs is on the way. Meanwhile, try the free sample mock exam."
-          action={
-            <Link href="/sample-mock" className={buttonClass("primary")}>
-              Try a free sample
-            </Link>
-          }
-        />
-      </div>
-    </div>
-  );
+  return <ComingSoon title="CSE Job Preparation" description="Preparation material for CSE graduates applying to government and bank jobs." note="This section is being prepared. Meanwhile, try the free sample mock exam." />;
 }
