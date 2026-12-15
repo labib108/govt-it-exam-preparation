@@ -42,7 +42,6 @@ import { Separator } from "../separator";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -194,26 +193,6 @@ export function DashboardLayout({
           ))}
           </nav>
         </SidebarContent>
-        <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="View site">
-                <Link href="/">
-                  <Globe />
-                  <span>View site</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <form action={logoutAction}>
-                <SidebarMenuButton type="submit" tooltip="Log out">
-                  <LogOut />
-                  <span>Log out</span>
-                </SidebarMenuButton>
-              </form>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
         <SidebarRail />
       </Sidebar>
       <SidebarInset>
