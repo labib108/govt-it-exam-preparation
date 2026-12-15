@@ -26,7 +26,7 @@ describe("theme tokens", () => {
 
   it("defines every palette token from docs/ui.md", () => {
     const css = readFileSync(path.join(root, THEME_FILE), "utf8");
-    for (const hex of ["#ffffff", "#f8fafc", "#e2e8f0", "#0f172a", "#64748b", "#1d4ed8", "#1e40af", "#eff6ff", "#15803d", "#f0fdf4", "#b91c1c", "#fef2f2", "#b45309", "#fffbeb"]) {
+    for (const hex of ["#ffffff", "#f7f5ef", "#e4e0d2", "#10201a", "#5e6b64", "#06251c", "#097a57", "#086848", "#e6f6ef", "#c8b27a", "#f4eedc", "#10b981", "#15803d", "#f0fdf4", "#b91c1c", "#fef2f2", "#b45309", "#fffbeb"]) {
       expect(css.toLowerCase()).toContain(hex);
     }
   });

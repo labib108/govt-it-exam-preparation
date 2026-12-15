@@ -25,7 +25,7 @@ test.afterAll(async () => {
 
 test.describe("public pages", () => {
   const pages: [string, string][] = [
-    ["/", "Practise like it is the real exam"],
+    ["/", "পরীক্ষার হলের মতো করেই প্র্যাকটিস করুন"],
     ["/courses", "Courses"],
     ["/cse-job-preparation", "CSE Job Preparation"],
     ["/question-bank", "Question Bank"],

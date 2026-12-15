@@ -13,7 +13,7 @@ Our wrappers:
 - `section.tsx`: Section (title, description, action, content; `size="lg"` for page-level headings, `id` for aria-labelledby).
 - `container.tsx`: Container (centered, width narrow/default/wide).
 - `empty-state.tsx`: EmptyState (title, description, action).
-- `stat-card.tsx`: StatCard (label, value, hint, tone for correct/wrong, testId).
+- `stat-card.tsx`: StatCard (label, value, hint, tone: success/danger for correct/wrong, brand = display font + primary color for public marketing numbers, testId).
 - `progress.tsx`: Progress (0-100 meter with an accessible label; always shown beside a text value).
 - `form-section.tsx`: FormSection (card with title for a group of fields).
 - `fields.tsx`: TextField, TextareaField, SelectField, CheckField (label, control, description, error message bound to react-hook-form).

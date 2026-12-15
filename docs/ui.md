@@ -15,7 +15,7 @@ Defined once as Tailwind theme tokens. Never hard-coded elsewhere.
 | Text | #10201A |
 | Muted | #5E6B64 |
 | Ink (deep emerald, hero/footer) | #06251C |
-| Primary (emerald) | #0A7F5A (hover #086848) |
+| Primary (emerald) | #097a57 (hover #086848) |
 | Primary light | #E6F6EF |
 | Accent (brass, rare; dark text on it) | #C8B27A (hover #B39A5F) |
 | Accent light | #F4EEDC |

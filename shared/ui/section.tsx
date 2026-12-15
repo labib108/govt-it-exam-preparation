@@ -4,6 +4,7 @@ import { cn } from "@/shared/utils/cn";
 export function Section({
   id,
   size = "default",
+  align = "left",
   title,
   description,
   action,
@@ -14,6 +15,8 @@ export function Section({
   id?: string;
   /** `lg` is a page-level section heading (home page). */
   size?: "default" | "lg";
+  /** `center` centers the heading block (marketing sections). */
+  align?: "left" | "center";
   title?: string;
   description?: string;
   action?: React.ReactNode;
@@ -23,8 +26,8 @@ export function Section({
   return (
     <section className={cn("flex flex-col gap-4", className)}>
       {(title || action) && (
-        <div className="flex items-start justify-between gap-3">
-          <div>
+        <div className={cn("flex items-start justify-between gap-3", align === "center" && "justify-center text-center")}>
+          <div className={align === "center" ? "mx-auto max-w-2xl" : undefined}>
             {title && <h2
                 id={id}
                 className={cn(
@@ -34,7 +37,9 @@ export function Section({
               >
                 {title}
               </h2>}
-            {description && <p className="text-sm text-muted-foreground">{description}</p>}
+            {description && (
+              <p className={cn("text-muted-foreground", size === "lg" ? "mt-2 text-base" : "text-sm")}>{description}</p>
+            )}
           </div>
           {action}
         </div>

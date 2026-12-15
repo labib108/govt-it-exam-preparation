@@ -12,7 +12,7 @@
      stat numbers); put dark text (text-ink) on it. Bright emerald is for
      highlights on dark (ink) backgrounds only. */
   --color-ink: #06251c;
-  --color-primary: #0a7f5a;
+  --color-primary: #097a57;
   --color-primary-hover: #086848;
   --color-primary-light: #e6f6ef;
   --color-accent: #c8b27a;
@@ -27,6 +27,8 @@
   --color-warning-bg: #fffbeb;
 
   --font-sans: var(--font-inter), var(--font-bengali), system-ui, sans-serif;
+  /* Big numbers and hero accents on public pages. */
+  --font-display: var(--font-anek), var(--font-bengali), system-ui, sans-serif;
 
   --radius-control: 0.5rem;
 }

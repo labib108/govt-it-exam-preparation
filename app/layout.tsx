@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Hind_Siliguri, Inter } from "next/font/google";
+import { Anek_Bangla, Hind_Siliguri, Inter } from "next/font/google";
 import { publicEnv } from "@/shared/config/env";
 import { SITE_NAME } from "@/shared/config/seo";
 import { Toaster } from "@/shared/ui/sonner";
@@ -14,6 +14,13 @@ const bengali = Hind_Siliguri({
   display: "swap",
 });
 
+const display = Anek_Bangla({
+  subsets: ["bengali", "latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-anek",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(publicEnv().NEXT_PUBLIC_SITE_URL),
   title: "Bangladesh Bank AD ICT — Live MCQ Exam",
@@ -23,7 +30,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${bengali.variable}`}>
+    <html lang="en" className={`${inter.variable} ${bengali.variable} ${display.variable}`}>
       <body className="min-h-screen antialiased">
         <a
           href="#main"
