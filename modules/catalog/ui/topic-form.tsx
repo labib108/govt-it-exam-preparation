@@ -1,8 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { Alert } from "@/shared/ui/alert";
 import { SelectField, TextField } from "@/shared/ui/fields";
 import { FormSection } from "@/shared/ui/form-section";
 import { ResourceForm } from "@/shared/ui/resource-form";
@@ -32,16 +34,41 @@ export function TopicForm({ subjects, topic }: { subjects: Subject[]; topic?: To
         return fd;
       }}
       listHref="/admin/topics"
+      submitLabel={topic ? "Save changes" : "Save topic"}
+      anotherLabel={topic ? undefined : "Save & add another"}
+      onAnother={() => {
+        form.reset({ subject_id: form.getValues("subject_id"), name: "" });
+        form.setFocus("name");
+      }}
     >
-      <FormSection title="Topic">
+      {subjects.length === 0 && (
+        <Alert tone="warning">
+          A topic belongs to a subject, and there are no subjects yet.{" "}
+          <Link href="/admin/subjects/new" className="font-medium underline">
+            Add a subject first
+          </Link>
+          .
+        </Alert>
+      )}
+      <FormSection title="Topic details" description="A topic is a smaller area inside a subject, such as Grammar under English.">
         <SelectField
           control={form.control}
           name="subject_id"
           label="Subject"
-          placeholder="Choose a subject"
+          placeholder={subjects.length === 0 ? "No subjects yet" : "Choose a subject"}
+          disabled={subjects.length === 0}
+          description="The subject this topic belongs to."
           options={subjects.map((s) => ({ value: s.id, label: s.name }))}
         />
-        <TextField control={form.control} name="name" label="Name" maxLength={120} />
+        <TextField
+          control={form.control}
+          name="name"
+          label="Name"
+          maxLength={120}
+          placeholder="e.g. Grammar"
+          autoComplete="off"
+          description="Shown to students and admins. Up to 120 characters."
+        />
       </FormSection>
     </ResourceForm>
   );
