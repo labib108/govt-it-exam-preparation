@@ -24,6 +24,7 @@ export function ResourceForm<V extends FieldValues>({
   submitLabel = "Save",
   anotherLabel,
   onAnother,
+  showCancel = true,
   children,
 }: {
   form: UseFormReturn<V, unknown, V>;
@@ -34,6 +35,8 @@ export function ResourceForm<V extends FieldValues>({
   /** Adds a "Save & add another" button that stays on the page. */
   anotherLabel?: string;
   onAnother?: () => void;
+  /** Hide the Cancel button (for pages that are not reached from a list). */
+  showCancel?: boolean;
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -81,9 +84,11 @@ export function ResourceForm<V extends FieldValues>({
               {pending && intent === "another" ? "Saving…" : anotherLabel}
             </Button>
           )}
-          <Button variant="ghost" disabled={pending} onClick={() => router.push(listHref)}>
-            Cancel
-          </Button>
+          {showCancel && (
+            <Button variant="ghost" disabled={pending} onClick={() => router.push(listHref)}>
+              Cancel
+            </Button>
+          )}
         </div>
       </form>
     </Form>

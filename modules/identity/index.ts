@@ -1,8 +1,11 @@
 export { getIdentity } from "./queries/get-identity";
 export { requireUser, requireAdmin, assertPlan } from "./guards";
 export { signUp, logIn, logOut, type AuthState } from "./actions/auth";
-export { updateProfile, type ProfileState } from "./actions/profile";
+export { updateName, changePassword, type ProfileState } from "./actions/profile";
+export { getOwnEmail } from "./queries/own-email";
+export { AccountSummary } from "./ui/account-summary";
 export { ProfileForm } from "./ui/profile-form";
+export { PasswordForm } from "./ui/password-form";
 export { decideAccess, homeFor, type AccessDecision } from "./domain/access";
 export {
   canStartTemplate,

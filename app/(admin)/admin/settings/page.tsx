@@ -1,14 +1,17 @@
-import { getIdentity, ProfileForm } from "@/modules/identity";
+import { AccountSummary, getIdentity, getOwnEmail, PasswordForm, ProfileForm } from "@/modules/identity";
 import { PageHeader } from "@/shared/ui/page-header";
 
 export const metadata = { title: "Settings" };
 
 export default async function AdminSettingsPage() {
-  const identity = await getIdentity();
+  const [identity, email] = await Promise.all([getIdentity(), getOwnEmail()]);
+  const name = identity?.name.trim() ?? "";
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <PageHeader title="Settings" description="Update your name and password." />
-      <ProfileForm name={identity?.name ?? ""} returnHref="/admin/settings" />
+      <PageHeader title="Settings" description="Manage your profile and keep your account secure." />
+      <AccountSummary name={name} email={email} roleLabel="Administrator" />
+      <ProfileForm name={name} email={email} returnHref="/admin/settings" />
+      <PasswordForm returnHref="/admin/settings" />
     </div>
   );
 }
