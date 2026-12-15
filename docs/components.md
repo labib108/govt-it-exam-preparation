@@ -8,9 +8,9 @@ Our wrappers:
 - `button.tsx`: Button. Links styled as buttons use `<Button asChild><Link/></Button>`. Variants: default/primary (alias), secondary (white, bordered), outline, ghost, destructive, link.
 - `badge.tsx`: adds meaning variants success, danger, warning, info.
 - `alert.tsx`: inline message, tone danger/success/warning.
-- `page-header.tsx`: PageHeader (title, description, action).
+- `page-header.tsx`: PageHeader (title, description, action; `size="hero"` for the home title).
 - `card.tsx` (shadcn): CardTitle takes `as="h1"|"h2"|"h3"` when it names a section.
-- `section.tsx`: Section (title, description, action, content).
+- `section.tsx`: Section (title, description, action, content; `size="lg"` for page-level headings, `id` for aria-labelledby).
 - `container.tsx`: Container (centered, width narrow/default/wide).
 - `empty-state.tsx`: EmptyState (title, description, action).
 - `stat-card.tsx`: StatCard (label, value, hint, tone for correct/wrong, testId).
@@ -23,8 +23,11 @@ Our wrappers:
 - `flash-toast.tsx`: FlashToast (success toast after a redirect with `?saved=1`).
 - `layouts/dashboard-layout.tsx`: DashboardLayout (collapsible grouped sidebar, breadcrumb top bar, user menu, mobile Sheet). Used by admin and by the student area (`app/(user)/(portal)`).
 - `layouts/exam-layout.tsx`: ExamLayout (sticky header with title, save status and timer; question area; side panel that becomes a Sheet below `lg`).
+- `icon-tile.tsx`: IconTile (tinted square for an icon or step number).
+- `field.tsx`: Field (label plus input for plain, non-RHF forms such as log in).
+- `link-list.tsx`: LinkList (card of divided link rows with a title and hint; notices).
 - `prose.tsx`: Prose (readable running text; `plain` keeps line breaks and shows text as written, used for notice bodies).
-- `bullet-list.tsx`: BulletList (bulleted `<ul>` with standard spacing).
+- `bullet-list.tsx`: BulletList (bulleted `<ul>` with standard spacing; `size` sm or md).
 - `layouts/public-layout.tsx`: PublicLayout (promo bar, sticky SiteHeader, main, footer). Used by `app/(public)/layout.tsx`.
 - `layouts/site-header.tsx`: SiteHeader (logo, centered nav with active state, Log in button, Sheet menu below `lg`). Used by PublicLayout.
 - `layouts/auth-layout.tsx`: AuthLayout (centered card with title, description and a footer link). Used by log in and sign up.
@@ -46,6 +49,8 @@ Our wrappers:
 - `app/(admin)/admin/imports/new/_components/import-form.tsx`: CSV upload, preview and confirm.
 - `app/(admin)/admin/_components/recent-imports.tsx`: overview table.
 - `app/(user)/(portal)/dashboard/attempts/_components/attempts-table.tsx`: column definitions for the student's attempts list.
+- `app/(public)/_components/home-sections.tsx`: Hero, Stats, Features, Steps, FinalCta for the home page.
+- `app/dev/components/public-layout/page.tsx` shows PublicLayout, SiteHeader, AuthLayout and AuthForm (dev only, 404 in production).
 - `app/(public)/(pages)/_components/coming-soon.tsx`: ComingSoon placeholder shared by Courses, CSE Job Preparation, Question Bank and Circular.
 - `app/dev/components/exam-layout/page.tsx` shows ExamLayout with stub content (dev only, 404 in production).
 - `app/dev/components/_components/demos.tsx`: client demos for the component page.

@@ -13,13 +13,28 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Nav item. Extra props go to the link, so SheetClose asChild can close the menu on click. */
+function NavLink({ active, className, children, ...link }: React.ComponentProps<typeof Link> & { active: boolean }) {
+  return (
+    <Button
+      asChild
+      variant="ghost"
+      className={cn("justify-start", active && "bg-primary-light text-primary hover:bg-primary-light hover:text-primary", className)}
+    >
+      <Link aria-current={active ? "page" : undefined} {...link}>
+        {children}
+      </Link>
+    </Button>
+  );
+}
+
 function Logo({ name }: { name: string }) {
   return (
     <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 rounded-md">
       <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
         <GraduationCap className="size-5" aria-hidden />
       </span>
-      <span className="text-base font-semibold tracking-tight text-text">{name}</span>
+      <span className="text-base font-semibold tracking-tight text-foreground">{name}</span>
     </Link>
   );
 }
@@ -28,7 +43,7 @@ function Logo({ name }: { name: string }) {
 export function SiteHeader({ name, nav }: { name: string; nav: readonly SiteNavItem[] }) {
   const pathname = usePathname();
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-30 border-b border-border bg-background">
       <div className="mx-auto grid h-16 w-full max-w-7xl grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-6 lg:grid-cols-[1fr_auto_1fr]">
         <div className="justify-self-start">
           <Logo name={name} />
@@ -40,16 +55,9 @@ export function SiteHeader({ name, nav }: { name: string; nav: readonly SiteNavI
               const active = isActive(pathname, n.href);
               return (
                 <li key={n.href}>
-                  <Link
-                    href={n.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "inline-flex h-9 items-center rounded-md px-3 text-sm font-medium transition-colors",
-                      active ? "bg-primary-light text-primary" : "text-muted hover:bg-surface hover:text-text",
-                    )}
-                  >
+                  <NavLink href={n.href} active={active}>
                     {n.label}
-                  </Link>
+                  </NavLink>
                 </li>
               );
             })}
@@ -61,11 +69,10 @@ export function SiteHeader({ name, nav }: { name: string; nav: readonly SiteNavI
             <Link href="/login">Log in</Link>
           </Button>
           <Sheet>
-            <SheetTrigger
-              aria-label="Open menu"
-              className="inline-flex size-11 items-center justify-center rounded-md border border-border text-text hover:bg-surface lg:hidden"
-            >
-              <Menu className="size-5" aria-hidden />
+            <SheetTrigger asChild>
+              <Button variant="secondary" size="icon" aria-label="Open menu" className="lg:hidden">
+                <Menu aria-hidden />
+              </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-72 gap-0 p-0">
               <SheetTitle className="border-b border-border px-4 py-4 text-base font-semibold">{name}</SheetTitle>
@@ -76,16 +83,9 @@ export function SiteHeader({ name, nav }: { name: string; nav: readonly SiteNavI
                     return (
                       <li key={n.href}>
                         <SheetClose asChild>
-                          <Link
-                            href={n.href}
-                            aria-current={active ? "page" : undefined}
-                            className={cn(
-                              "flex min-h-11 items-center rounded-md px-3 text-sm font-medium",
-                              active ? "bg-primary-light text-primary" : "text-text hover:bg-surface",
-                            )}
-                          >
+                          <NavLink href={n.href} active={active} className="w-full">
                             {n.label}
-                          </Link>
+                          </NavLink>
                         </SheetClose>
                       </li>
                     );

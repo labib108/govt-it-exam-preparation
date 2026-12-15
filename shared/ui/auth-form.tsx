@@ -2,20 +2,10 @@
 
 import { useActionState } from "react";
 import { Alert } from "./alert";
-import { Input } from "./input";
-import { Label } from "./label";
+import { Field } from "./field";
 import { SubmitButton } from "./submit-button";
 
 type State = { error?: string; message?: string };
-
-function Field({ id, label, ...props }: { id: string; label: string } & React.ComponentProps<"input">) {
-  return (
-    <div className="grid gap-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Input id={id} name={id} {...props} />
-    </div>
-  );
-}
 
 export function AuthForm({
   action,

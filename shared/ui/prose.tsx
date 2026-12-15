@@ -10,7 +10,7 @@ export function Prose({
     <div
       className={cn(
         "max-w-2xl space-y-4 text-base leading-7 text-foreground [&_h2]:pt-2 [&_h2]:text-lg [&_h2]:font-semibold",
-        plain && "whitespace-pre-wrap",
+        plain && "whitespace-pre-wrap break-words",
         className,
       )}
       {...props}

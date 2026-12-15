@@ -21,7 +21,7 @@ export function PublicLayout({ name, nav, footerLinks, promo, children }: Public
           <Container width="wide" className="flex min-h-9 flex-wrap items-center justify-center gap-x-2 py-1.5 text-center text-sm">
             <span>{promo.text}</span>
             {promo.href && (
-              <Link href={promo.href} className="font-semibold underline underline-offset-4">
+              <Link href={promo.href} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 outline-offset-2 focus-visible:outline-background md:min-h-0">
                 {promo.linkLabel ?? "Learn more"}
               </Link>
             )}

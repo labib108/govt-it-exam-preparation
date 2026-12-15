@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { listPublishedNotices } from "@/modules/catalog";
 import { pageMetadata } from "@/shared/config/seo";
 import { Card } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { LinkList } from "@/shared/ui/link-list";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Skeleton } from "@/shared/ui/skeleton";
 
@@ -35,18 +35,5 @@ async function NoticeList() {
       </Card>
     );
   }
-  return (
-    <Card className="gap-0 py-0">
-      <ul className="divide-y divide-border">
-        {notices.map((n) => (
-          <li key={n.slug}>
-            <Link href={`/notices/${n.slug}`} className="block px-6 py-4 hover:bg-surface">
-              <span className="font-medium text-foreground">{n.title}</span>
-              <span className="block text-sm text-muted-foreground">{n.created_at.slice(0, 10)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
+  return <LinkList items={notices.map((n) => ({ href: `/notices/${n.slug}`, title: n.title, hint: n.created_at.slice(0, 10) }))} />;
 }

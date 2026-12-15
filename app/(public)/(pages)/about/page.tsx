@@ -19,7 +19,7 @@ export default function AboutPage() {
           independent practice site and is not run by Bangladesh Bank.
         </p>
         <h2>How an exam works</h2>
-        <BulletList className="text-base">
+        <BulletList size="md">
           <li>A mock has 100 questions and 60 minutes. The server starts and stops the clock.</li>
           <li>Questions are chosen at random by subject, following the exam&apos;s subject mix.</li>
           <li>Each answer is saved as you choose it, so a lost connection does not lose your work.</li>
