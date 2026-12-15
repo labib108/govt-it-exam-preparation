@@ -7,7 +7,7 @@ import {
   type ColumnDef,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, MoreHorizontal, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, MoreHorizontal, RefreshCw, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -76,6 +76,7 @@ export function DataTable<T>(props: Props<T>) {
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [confirm, setConfirm] = useState<string[] | null>(null);
   const [deleting, startDelete] = useTransition();
+  const [refreshing, startRefresh] = useTransition();
   const [draft, setDraft] = useState(q);
 
   const canDelete = Boolean(props.onDelete);
@@ -234,6 +235,16 @@ export function DataTable<T>(props: Props<T>) {
               Clear
             </Button>
           )}
+          <Button
+            variant="secondary"
+            size="icon"
+            aria-label={`Refresh ${entity}s`}
+            title="Refresh"
+            disabled={refreshing}
+            onClick={() => startRefresh(() => router.refresh())}
+          >
+            <RefreshCw className={cn(refreshing && "animate-spin")} />
+          </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="secondary">
