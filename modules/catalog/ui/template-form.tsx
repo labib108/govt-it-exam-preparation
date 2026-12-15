@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { CheckField, SelectField, TextField } from "@/shared/ui/fields";
+import { CheckField, SearchableSelectField, SelectField, TextField } from "@/shared/ui/fields";
 import { FormSection } from "@/shared/ui/form-section";
 import { ResourceForm } from "@/shared/ui/resource-form";
 import { TemplateSummary } from "./template-summary";
@@ -167,10 +167,11 @@ export function TemplateForm({
           <FormSection title="Questions" description="Questions are always drawn at random.">
             <TemplateTypePicker control={form.control} name="kind" label="Template type" options={kindOptions} />
             {kind === "subject_custom" && (
-              <SelectField
+              <SearchableSelectField
                 control={form.control}
                 name="subject_id"
                 label="Subject"
+                searchPlaceholder="Search subjects…"
                 options={subjectOptions}
                 onValueChange={() => form.setValue("topic_counts", {})}
               />

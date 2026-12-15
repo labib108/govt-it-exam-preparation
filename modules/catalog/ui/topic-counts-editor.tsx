@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import { Combobox } from "@/shared/ui/combobox";
 
 type Row = { topic: string; count: string };
 type Topic = { id: string; name: string };
@@ -55,20 +55,14 @@ export function TopicCountsEditor({
     <div className="flex flex-col gap-3">
       {shown.map((row, i) => (
         <div key={row.topic || `new-${i}`} className="grid grid-cols-[minmax(0,1fr)_6rem_auto] items-center gap-2">
-          <Select value={row.topic} onValueChange={(v) => update(i, { topic: v })}>
-            <SelectTrigger className="w-full" aria-label={`Topic ${i + 1}`}>
-              <SelectValue placeholder="Choose a topic…" />
-            </SelectTrigger>
-            <SelectContent>
-              {topics
-                .filter((t) => t.id === row.topic || !chosen.has(t.id))
-                .map((t) => (
-                  <SelectItem key={t.id} value={t.id}>
-                    {t.name}
-                  </SelectItem>
-                ))}
-            </SelectContent>
-          </Select>
+          <Combobox
+            aria-label={`Topic ${i + 1}`}
+            value={row.topic}
+            placeholder="Choose a topic…"
+            searchPlaceholder="Search topics…"
+            options={topics.filter((t) => t.id === row.topic || !chosen.has(t.id)).map((t) => ({ value: t.id, label: t.name }))}
+            onChange={(v) => update(i, { topic: v })}
+          />
           <Input
             inputMode="numeric"
             placeholder="Count"
