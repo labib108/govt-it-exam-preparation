@@ -108,6 +108,19 @@ test.describe("public pages", () => {
   });
 });
 
+test.describe("question bank", () => {
+  test("logged-out visitor sees exam names only and is sent to login", async ({ page }) => {
+    await page.goto("/question-bank");
+    await expect(page.getByRole("heading", { name: "Question Bank", level: 1 })).toBeVisible();
+    await expect(page.getByText(/Which of the following|Correct answer/i)).toHaveCount(0);
+    const exam = page.getByRole("link", { name: "Exam" }).first();
+    if (await exam.count()) {
+      await exam.click();
+      await expect(page).toHaveURL(/\/login/);
+    }
+  });
+});
+
 test.describe("notices", () => {
   test("lists published notices only and opens one as plain text", async ({ page }) => {
     await page.goto("/notices");

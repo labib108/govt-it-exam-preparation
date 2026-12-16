@@ -35,7 +35,7 @@ Step 7a (UI redesign: design system and admin) is done and waiting for user revi
 
 
 ## Next
-0. User reviews 7c. Legacy adapters (`legacy-card`, `legacy-fields`) and `buttonClass()` are gone. Public header nav has Courses, CSE Job Preparation, Question Bank and Circular as "Coming soon" placeholders (`ComingSoon`); fill them when content exists. No Open Graph image yet.
+0. User reviews 7c. Legacy adapters (`legacy-card`, `legacy-fields`) and `buttonClass()` are gone. Public header nav has CSE Job Preparation and Circular as "Coming soon" placeholders; Question Bank (`/question-bank`) lists the Question Bank subject topics as exam names, the Exam button goes to `/dashboard/exams/question-bank` (proxy sends logged-out visitors to login) (`ComingSoon`); fill them when content exists. No Open Graph image yet.
 1. User reviews Step 5, then start Step 6 (`docs/plan.md`). CI has never run: push first and watch it.
 2. Open items below (sample question leak, rate limits).
 

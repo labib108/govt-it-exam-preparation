@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { requireAdmin } from "@/modules/identity";
+import { isQuestionBankName } from "../domain/question-bank";
 import { createAdminSupabase } from "@/shared/supabase/admin";
 import { createServerSupabase } from "@/shared/supabase/server";
 
@@ -76,4 +77,15 @@ export async function listSyllabus(): Promise<SyllabusSubject[]> {
     ...s,
     topics: [...s.topics].sort((a, b) => a.name.localeCompare(b.name)),
   }));
+}
+
+export type QuestionBankExam = { id: string; name: string };
+
+/**
+ * Public Question Bank page: the topic names of the "Question Bank" subject
+ * (each topic is one exam name). Names only, never questions.
+ */
+export async function listQuestionBankExams(): Promise<QuestionBankExam[]> {
+  const subjects = await listSyllabus();
+  return subjects.filter((s) => isQuestionBankName(s.name)).flatMap((s) => s.topics);
 }

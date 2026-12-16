@@ -45,6 +45,8 @@ export {
   type Notice,
   type PublicNotice,
   type SyllabusSubject,
+  listQuestionBankExams,
+  type QuestionBankExam,
 } from "./queries/notices";
 export { slugify } from "./domain/notices";
 export { isQuestionBankName, withoutQuestionBank } from "./domain/question-bank";
