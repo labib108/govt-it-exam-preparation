@@ -15,7 +15,7 @@ export default function AboutPage() {
       <PageHeader title="About" />
       <Prose>
         <p>
-          BB AD ICT Mock helps candidates practice for the Bangladesh Bank Assistant Director (ICT) written exam. It is an
+          Govt. ICT Mock helps candidates practice for the Bangladesh Bank Assistant Director (ICT) written exam. It is an
           independent practice site and is not run by Bangladesh Bank.
         </p>
         <h2>How an exam works</h2>

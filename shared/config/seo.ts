@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const SITE_NAME = "BB AD ICT Mock";
+export const SITE_NAME = "Govt. ICT Mock";
 
 /**
  * Metadata for one public page: title, description, canonical URL and Open Graph.
