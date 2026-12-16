@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/shared/ui/card";
 
-export type Example = { text: string; options: readonly string[]; answer: number; explanation: string };
+export type Example = { topic: string; text: string; options: readonly string[]; answer: number; explanation: string };
 
 /** Static example: pick an option to see the right answer and explanation, styled like the review screen. */
 export function ExampleQuestion({ index, q }: { index: number; q: Example }) {
@@ -12,6 +12,7 @@ export function ExampleQuestion({ index, q }: { index: number; q: Example }) {
   return (
     <Card>
       <CardContent className="space-y-3 pt-4">
+        <p className="inline-block rounded-control bg-surface px-2 py-0.5 text-xs font-medium text-primary">{q.topic}</p>
         <h2 className="text-base font-semibold text-foreground">
           {index}. {q.text}
         </h2>
