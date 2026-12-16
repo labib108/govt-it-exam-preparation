@@ -65,7 +65,7 @@ test.describe("public pages", () => {
 
   test("the header, promo bar and footer show on every page", async ({ page }) => {
     await page.goto("/about");
-    await expect(page.getByRole("note").getByRole("link", { name: "Try it now" })).toBeVisible();
+    await expect(page.getByRole("note").getByRole("link", { name: "Sign up free" })).toBeVisible();
     await expect(page.getByRole("banner").getByRole("link", { name: "Log in" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "প্রস্তুতি" }).getByRole("link", { name: "Pricing" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" })).toBeVisible();

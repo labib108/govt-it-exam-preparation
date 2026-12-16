@@ -19,7 +19,7 @@ const footerLinks = [
   { href: "/about", label: "About" },
 ] as const;
 
-const promo = { text: "Free sample mock: 10 questions, no account needed.", href: "/sample-mock", linkLabel: "Try it now" };
+const promo = { text: "Everything is free for a limited time.", href: "/signup", linkLabel: "Sign up free" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
