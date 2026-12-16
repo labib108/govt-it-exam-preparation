@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { isQuestionBankName, withoutQuestionBank } from "@/modules/catalog";
 import { listExams } from "../queries/attempts";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { PageHeader } from "@/shared/ui/page-header";
@@ -25,7 +26,7 @@ export async function ExamList({
   const { templates, running, options } = await listExams();
   const onBank = (t: (typeof templates)[number]) => {
     const subjectId = t.kind === "subject_custom" ? String(t.config.subject_id ?? "") : "";
-    return (options.subjectNames[subjectId] ?? "").trim().toLowerCase() === "question bank";
+    return isQuestionBankName(options.subjectNames[subjectId]);
   };
   const shown = templates.filter(
     (t) => kinds.includes(t.kind) && (questionBank === "only" ? onBank(t) : questionBank === "exclude" ? !onBank(t) : true),
@@ -36,7 +37,7 @@ export async function ExamList({
       {shown.length === 0 ? (
         <EmptyState title={emptyTitle} description="New exams will appear here." />
       ) : (
-        <ExamGrid templates={shown} running={running} options={options} />
+        <ExamGrid templates={shown} running={running} options={withoutQuestionBank(options)} />
       )}
     </div>
   );

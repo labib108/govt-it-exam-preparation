@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { withoutQuestionBank } from "@/modules/catalog";
 import { listExams } from "../queries/attempts";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -32,7 +33,7 @@ export async function TopicExamList() {
               </div>
             </CardHeader>
             <CardContent>
-              <TopicPicker templateId={t.id} options={options} rules={{ questions: t.total_questions, minutes: t.duration_minutes, negativeMark: t.negative_mark }} />
+              <TopicPicker templateId={t.id} options={withoutQuestionBank(options)} rules={{ questions: t.total_questions, minutes: t.duration_minutes, negativeMark: t.negative_mark }} />
             </CardContent>
           </Card>
         ))
