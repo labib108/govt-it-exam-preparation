@@ -9,7 +9,6 @@ const paths = [
   "/about",
   "/syllabus",
   "/questions",
-  "/sample-mock",
   "/pricing",
   "/notices",
   "/contact",

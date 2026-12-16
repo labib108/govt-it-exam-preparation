@@ -20,7 +20,7 @@ describe("decideAccess", () => {
   });
 
   it("keeps the public pages open to everyone", () => {
-    for (const p of ["/", "/about", "/syllabus", "/sample-mock", "/pricing", "/notices", "/notices/x", "/contact"]) {
+    for (const p of ["/", "/about", "/syllabus", "/questions", "/pricing", "/notices", "/notices/x", "/contact"]) {
       expect(decideAccess(p, null)).toEqual({ allow: true });
     }
   });

@@ -50,7 +50,6 @@ export {
 } from "./queries/notices";
 export { slugify } from "./domain/notices";
 export { isQuestionBankName, withoutQuestionBank } from "./domain/question-bank";
-export { pickSampleQuestions, getSampleKeys, type SampleQuestion, type SampleKey } from "./queries/sample";
 export { getQuestionDetails, type QuestionDetail as QuestionReviewDetail } from "./queries/question-details";
 export { QuestionForm } from "./ui/question-form";
 export { SubjectForm } from "./ui/subject-form";

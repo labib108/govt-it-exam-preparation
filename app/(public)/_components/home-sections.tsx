@@ -49,7 +49,7 @@ export function Hero() {
           />
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/sample-mock">Try a free sample</Link>
+              <Link href="/questions">Try a free sample</Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
               <Link href="/signup">Create a free account</Link>
@@ -199,7 +199,7 @@ export function FinalCta() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button asChild size="lg" className="bg-accent text-ink hover:bg-accent-hover">
-            <Link href="/sample-mock">ফ্রি স্যাম্পল মক দিন</Link>
+            <Link href="/questions">ফ্রি স্যাম্পল মক দিন</Link>
           </Button>
           <Button
             asChild

@@ -14,7 +14,6 @@ const nav = [
 
 const footerLinks = [
   { href: "/syllabus", label: "Syllabus" },
-  { href: "/sample-mock", label: "Free sample" },
   { href: "/pricing", label: "Pricing" },
   { href: "/notices", label: "Notices" },
   { href: "/about", label: "About" },

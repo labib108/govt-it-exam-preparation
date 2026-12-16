@@ -15,7 +15,7 @@ export function ComingSoon({ title, description, note }: { title: string; descri
           description={note}
           action={
             <Button asChild>
-              <Link href="/sample-mock">Try a free sample</Link>
+              <Link href="/questions">See sample questions</Link>
             </Button>
           }
         />

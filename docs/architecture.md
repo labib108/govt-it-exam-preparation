@@ -4,7 +4,7 @@
 Reliable live exam for many students at once, strict server-side control of time and marking, free-tier hosting, clean base for a later subscription site.
 
 ## Areas and routes
-- **(public)**, server-rendered for SEO: Home, About, Syllabus, Pricing, Free sample mock, Notices/Blog, Contact, Login, Sign up.
+- **(public)**, server-rendered for SEO: Home, About, Syllabus, Pricing, Questions, Notices/Blog, Contact, Login, Sign up.
 - **(user)** under `/dashboard`, role student: Overview, Take exam, My attempts, Result and review, Weak topics, Profile, Subscription.
 - **(admin)** under `/admin`, role admin: Overview, Subjects and topics, Questions (add, edit, CSV import), Exam templates, Users, Site pages and notices. Plans and payments come later.
 

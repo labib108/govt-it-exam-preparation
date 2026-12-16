@@ -32,7 +32,6 @@ test.describe("public pages", () => {
     ["/circular", "Circular"],
     ["/about", "About"],
     ["/syllabus", "Syllabus"],
-    ["/sample-mock", "Free sample mock"],
     ["/pricing", "Pricing"],
     ["/notices", "Notices"],
     ["/contact", "Contact"],
@@ -103,7 +102,7 @@ test.describe("public pages", () => {
     expect(await robots.text()).toContain("Disallow: /admin");
     const sitemap = await request.get("/sitemap.xml");
     const xml = await sitemap.text();
-    for (const path of ["/sample-mock", "/question-bank", "/circular", "/cse-job-preparation"]) {
+    for (const path of ["/questions", "/question-bank", "/circular", "/cse-job-preparation"]) {
       expect(xml).toContain(path);
     }
   });
@@ -151,21 +150,5 @@ test.describe("notices", () => {
     await page.goto(`/notices/draft-${tag}`);
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
     await expect(page.getByText("secret")).toHaveCount(0);
-  });
-});
-
-test.describe("free sample mock", () => {
-  test("a visitor answers, checks and sees the score and explanations", async ({ page }) => {
-    await page.goto("/sample-mock");
-    const html = await page.content();
-    expect(html).not.toMatch(/is_correct|isCorrect/);
-    await expect(page.getByRole("radio")).toHaveCount(40);
-
-    for (const radio of (await page.getByRole("radio").all()).filter((_, i) => i % 4 === 1).slice(0, 6)) await radio.check();
-    await page.getByRole("button", { name: "Check my answers" }).click();
-
-    await expect(page.getByTestId("sample-score")).toContainText(/You got \d+ of 10 correct\. \d+ wrong, 4 skipped\./);
-    await expect(page.getByText("Correct answer", { exact: true })).toHaveCount(10);
-    await expect(page.getByRole("button", { name: "Check my answers" })).toHaveCount(0);
   });
 });

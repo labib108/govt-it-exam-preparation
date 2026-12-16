@@ -41,7 +41,7 @@ Our wrappers:
 ## Feature
 - Module queries that feed admin lists (`pageSubjects`, `pageTopics`, `pageTemplates`, `pageNotices`, `pageImports`, identity `pageUsers`, scoring `pageAttempts`) keep routes thin.
 - `modules/catalog/ui/`: QuestionForm, OptionsEditor, QuestionPreview, SubjectForm, TopicForm, TemplateForm, TemplateTypePicker, TemplateSummary, TopicCountsEditor, NoticeForm.
-- `modules/exam/ui/`: ExamScreen, ExamCard (one published exam with its start button), AnswerOptions, QuestionPalette, SampleMockForm, StartButton (asks with the rules popup first), ExamRules + `startConfirm` (the popup), TopicPicker (topics by subject, search), TopicExamList (topic-wise student page), ExamList (generic list by kind), ExamGrid (search + exam cards).
+- `modules/exam/ui/`: ExamScreen, ExamCard (one published exam with its start button), AnswerOptions, QuestionPalette, StartButton (asks with the rules popup first), ExamRules + `startConfirm` (the popup), TopicPicker (topics by subject, search), TopicExamList (topic-wise student page), ExamList (generic list by kind), ExamGrid (search + exam cards).
 - `modules/identity/ui/`: AccountSummary (avatar, name, email, role), ProfileForm (own name, read-only email), PasswordForm (own password, needs the current one). Used by `/admin/settings`.
 - `modules/scoring/ui/`: DashboardOverview (StatCards), ChartsSection (GrowthChart, DailyAttemptsChart with daily/weekly/monthly select, BreakdownChart by topic and subject), RecentAttempts, WeakTopics, AccuracyTable, AttemptStatusBadge, ResultView (score StatCards, accuracy tables, review cards with verdict badges).
 

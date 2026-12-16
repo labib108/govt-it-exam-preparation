@@ -43,7 +43,7 @@ export function PublicLayout({ name, nav, footerLinks, promo, headerActions, chi
               ৯ম গ্রেডের সরকারি আইসিটি চাকরির পরীক্ষার প্রস্তুতির জন্য মডেল টেস্ট, প্রশ্নব্যাংক আর ব্যাখ্যাসহ সমাধান—সবকিছু এক জায়গায়।
             </p>
             <Link
-              href="/sample-mock"
+              href="/questions"
               className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-semibold text-ink hover:bg-accent-hover md:min-h-9"
             >
               ফ্রি স্যাম্পল মক দিন
