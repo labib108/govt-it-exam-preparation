@@ -116,7 +116,7 @@ test.describe("questions page", () => {
     await page.getByRole("radio", { name: /Transport/ }).click();
     await expect(page.getByText("Correct answer").first()).toBeVisible();
     await expect(page.getByText("Your answer")).toBeVisible();
-    await expect(page.getByText("Explanation:").first()).toBeVisible();
+    await expect(page.getByText("Explanation", { exact: true })).toBeVisible();
     await page.getByRole("link", { name: "Start exam" }).click();
     await expect(page).toHaveURL(/\/login/);
   });

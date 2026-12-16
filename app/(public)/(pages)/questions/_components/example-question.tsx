@@ -41,14 +41,37 @@ export function ExampleQuestion({ index, q }: { index: number; q: Example }) {
           })}
         </div>
         {done && (
-          <div className="space-y-2 rounded-control bg-surface p-3 text-sm">
-            <p className="font-medium">Explanation:</p>
-            {q.explanation.split("\n\n").map((para) => (
-              <p key={para}>{para}</p>
+          <div className="space-y-3 rounded-control bg-surface p-4 text-sm leading-relaxed">
+            <p className="text-base font-semibold text-primary">Explanation</p>
+            {q.explanation.split("\n\n").map((para, k) => (
+              <p
+                key={para}
+                className={`border-l-4 pl-3 ${k === 0 ? "border-success bg-success-bg py-2" : "border-border text-muted-foreground"}`}
+              >
+                {k === 0 ? <span className="mr-1 font-semibold text-success">Why it is right:</span> : <span className="mr-1 font-semibold text-danger">Why not the others:</span>}
+                <Rich text={k === 0 ? para : para.replace(/^Why not the others:\s*/, "")} />
+              </p>
             ))}
           </div>
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/** Renders **bold** spans as highlighted text. */
+function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/\*\*(.+?)\*\*/g).map((part, i) =>
+        i % 2 === 1 ? (
+          <strong key={i} className="font-semibold text-primary">
+            {part}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
   );
 }
