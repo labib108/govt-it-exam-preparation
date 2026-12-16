@@ -8,6 +8,7 @@ const paths = [
   "/circular",
   "/about",
   "/syllabus",
+  "/questions",
   "/sample-mock",
   "/pricing",
   "/notices",

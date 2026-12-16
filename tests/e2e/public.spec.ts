@@ -27,6 +27,7 @@ test.describe("public pages", () => {
   const pages: [string, string][] = [
     ["/", "পরীক্ষার হলের মতো করেই প্র্যাকটিস করুন"],
     ["/cse-job-preparation", "CSE Job Preparation"],
+    ["/questions", "Questions"],
     ["/question-bank", "Question Bank"],
     ["/circular", "Circular"],
     ["/about", "About"],
@@ -105,6 +106,19 @@ test.describe("public pages", () => {
     for (const path of ["/sample-mock", "/question-bank", "/circular", "/cse-job-preparation"]) {
       expect(xml).toContain(path);
     }
+  });
+});
+
+test.describe("questions page", () => {
+  test("shows static examples and Start exam sends a visitor to login", async ({ page }) => {
+    await page.goto("/questions");
+    await expect(page.getByRole("heading", { name: "Questions", level: 1 })).toBeVisible();
+    await page.getByRole("radio", { name: /Transport/ }).click();
+    await expect(page.getByText("Correct answer").first()).toBeVisible();
+    await expect(page.getByText("Your answer")).toBeVisible();
+    await expect(page.getByText("Explanation:").first()).toBeVisible();
+    await page.getByRole("link", { name: "Start exam" }).click();
+    await expect(page).toHaveURL(/\/login/);
   });
 });
 

@@ -6,6 +6,7 @@ import { PublicLayout } from "@/shared/ui/layouts/public-layout";
 const nav = [
   { href: "/", label: "Home" },
   { href: "/cse-job-preparation", label: "CSE Job Preparation" },
+  { href: "/questions", label: "Questions" },
   { href: "/question-bank", label: "Question Bank" },
   { href: "/circular", label: "Circular" },
   { href: "/contact", label: "Contact" },
