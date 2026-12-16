@@ -26,7 +26,6 @@ test.afterAll(async () => {
 test.describe("public pages", () => {
   const pages: [string, string][] = [
     ["/", "পরীক্ষার হলের মতো করেই প্র্যাকটিস করুন"],
-    ["/courses", "Courses"],
     ["/cse-job-preparation", "CSE Job Preparation"],
     ["/question-bank", "Question Bank"],
     ["/circular", "Circular"],
@@ -103,7 +102,7 @@ test.describe("public pages", () => {
     expect(await robots.text()).toContain("Disallow: /admin");
     const sitemap = await request.get("/sitemap.xml");
     const xml = await sitemap.text();
-    for (const path of ["/sample-mock", "/courses", "/question-bank", "/circular", "/cse-job-preparation"]) {
+    for (const path of ["/sample-mock", "/question-bank", "/circular", "/cse-job-preparation"]) {
       expect(xml).toContain(path);
     }
   });

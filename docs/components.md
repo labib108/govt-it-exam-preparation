@@ -55,6 +55,6 @@ Our wrappers:
 - `app/(user)/(portal)/dashboard/attempts/_components/attempts-table.tsx`: column definitions for the student's attempts list.
 - `app/(public)/_components/home-sections.tsx`: Hero, Stats, Features, Steps, FinalCta for the home page.
 - `app/dev/components/public-layout/page.tsx` shows PublicLayout, SiteHeader, AuthLayout and AuthForm (dev only, 404 in production).
-- `app/(public)/(pages)/_components/coming-soon.tsx`: ComingSoon placeholder shared by Courses, CSE Job Preparation, Question Bank and Circular.
+- `app/(public)/(pages)/_components/coming-soon.tsx`: ComingSoon placeholder shared by CSE Job Preparation, Question Bank and Circular.
 - `app/dev/components/exam-layout/page.tsx` shows ExamLayout with stub content (dev only, 404 in production).
 - `app/dev/components/_components/demos.tsx`: client demos for the component page.

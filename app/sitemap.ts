@@ -3,7 +3,6 @@ import { publicEnv } from "@/shared/config/env";
 
 const paths = [
   "",
-  "/courses",
   "/cse-job-preparation",
   "/question-bank",
   "/circular",
